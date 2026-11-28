@@ -9,11 +9,10 @@
 //
 // Security model
 //   * create / reset_code: the caller's JWT is forwarded and get_my_access() is
-//     evaluated AS THE CALLER; the service role is used only after the same
-//     checks the database applies (admin.users in the clinic; clinic_admin role
-//     and administrative permissions only by super administrators).
-//   * reset_code: yourself, a super administrator, or an admin of a clinic the
-//     person belongs to. Other sessions of that person are ended.
+//     evaluated AS THE CALLER before the service role is used.
+//   * create: only the owner (super administrator) creates accounts.
+//   * reset_code: your own code, or anyone's if you are the owner. Other
+//     sessions of that person are ended.
 //   * bootstrap: only while no super administrator exists, and only with the
 //     SETUP_SECRET function secret (≥ 12 characters).
 //   * The code is returned once and never stored in clear.
@@ -155,7 +154,8 @@ Deno.serve(async (req) => {
     if (body.action === 'create') {
       const clinicId = str('clinic_id'), role = str('role');
       if (!clinicId || !role || !ROLES.includes(role)) return json({ error: 'Choose a clinic and role' }, 400);
-      if (!adminOf(clinicId)) return json({ error: 'Forbidden' }, 403);
+      // Only the owner (super administrator) creates accounts.
+      if (!isSuper) return json({ error: 'Only the owner can create accounts' }, 403);
       if (role === 'clinic_admin' && !isSuper) return json({ error: 'Only super administrators can appoint clinic administrators' }, 403);
       const granted = list(body.granted_permissions ?? [], PERMISSIONS), revoked = list(body.revoked_permissions ?? [], PERMISSIONS);
       if (!granted || !revoked || granted.some((p) => revoked.includes(p))) return json({ error: 'Invalid permissions' }, 400);
@@ -183,12 +183,8 @@ Deno.serve(async (req) => {
       const self = target === access.user_id;
       const { data: prof } = await admin.from('profiles').select('id, login_handle, is_super_admin').eq('id', target).maybeSingle();
       if (!prof) return json({ error: 'User not found' }, 404);
-      let allowed = self || isSuper;
-      if (!allowed && !prof.is_super_admin) {
-        const { data: ms } = await admin.from('clinic_memberships').select('clinic_id, role').eq('user_id', target);
-        allowed = (ms ?? []).some((m) => adminOf(m.clinic_id) && m.role !== 'clinic_admin');
-      }
-      if (!allowed) return json({ error: 'Forbidden' }, 403);
+      // Your own code, or anyone's code if you are the owner.
+      if (!self && !isSuper) return json({ error: 'Only the owner can issue codes for other people' }, 403);
       const handle = prof.login_handle ?? await uniqueHandle(admin);
       const secret = randomString(12);
       const { error } = await admin.auth.admin.updateUserById(target, { password: secret });

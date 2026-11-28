@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { KeyRound, Languages, ShieldCheck, FlaskRound } from 'lucide-react';
 import { useAuth } from './AuthProvider';
@@ -103,7 +103,6 @@ export function LoginPage() {
           ) : (
             <div className="mt-6 space-y-6">
               {codeForm}
-              <Link to="/setup" className="block text-center text-xs text-slate-400 hover:text-slate-600">{t('team.setup.link')}</Link>
             </div>
           )}
         </div>

@@ -157,7 +157,7 @@ export function StaffPage() {
   return (
     <div className="space-y-4">
       <PageHeader title={t('admin.staffTitle')} subtitle={t('admin.staffSubtitle')}
-        actions={adminClinics.length > 0 && (
+        actions={isSA && adminClinics.length > 0 && (
           <Button icon={<UserPlus className="h-4 w-4" />} onClick={() => {
             setError(null); setPerson({ full_name_en: '', full_name_ar: '', title: '', clinic_id: '' }); setNewAccess(blank()); setCreating(true);
           }}>{t('team.staff.add')}</Button>
@@ -195,8 +195,8 @@ export function StaffPage() {
                     <div className="flex flex-wrap gap-2">
                       <Button size="sm" variant="secondary" icon={<Pencil className="h-3.5 w-3.5" />}
                         onClick={() => { setError(null); setEditing(m); setEditAccess(accessOf(m)); }}>{t('team.staff.editAccess')}</Button>
-                      <Button size="sm" variant="secondary" icon={<KeyRound className="h-3.5 w-3.5" />} loading={reset.isPending && reset.variables?.user_id === m.user_id}
-                        onClick={() => { if (window.confirm(t('team.code.resetConfirm', { name: profileName(m.profile, lang) }))) reset.mutate(m); }}>{t('team.code.reset')}</Button>
+                      {isSA && <Button size="sm" variant="secondary" icon={<KeyRound className="h-3.5 w-3.5" />} loading={reset.isPending && reset.variables?.user_id === m.user_id}
+                        onClick={() => { if (window.confirm(t('team.code.resetConfirm', { name: profileName(m.profile, lang) }))) reset.mutate(m); }}>{t('team.code.reset')}</Button>}
                       <Button size="sm" variant="ghost" onClick={() => update.mutate({ id: m.membership_id, is_active: !m.is_active })}>
                         {m.is_active ? t('admin.deactivate') : t('admin.activate')}
                       </Button>

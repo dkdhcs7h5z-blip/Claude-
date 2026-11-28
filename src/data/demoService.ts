@@ -525,8 +525,7 @@ export class DemoService implements DataService {
   async createStaffMember(input: Parameters<DataService['createStaffMember']>[0]) {
     await delay(200);
     const a = this.access();
-    if (!hasPermission(a, 'admin.users', input.clinic_id)) throw new Forbidden();
-    if (input.role === 'clinic_admin' && !a?.is_super_admin) throw new Forbidden('Only super administrators can appoint clinic administrators');
+    if (!a?.is_super_admin) throw new Forbidden('Only the owner can create accounts');
     if (input.granted_permissions.some((x) => ADMIN_PERMISSIONS.includes(x)) && !a?.is_super_admin) {
       throw new Forbidden('Only super administrators can grant administrative permissions');
     }
@@ -550,9 +549,7 @@ export class DemoService implements DataService {
     const a = this.access();
     const u = this.users.find((x) => x.id === userId);
     if (!a || !u) throw new Error('User not found');
-    const allowed = userId === a.user_id || a.is_super_admin
-      || (!u.is_super_admin && u.memberships.some((m) => hasPermission(a, 'admin.users', m.clinic_id) && m.role !== 'clinic_admin'));
-    if (!allowed) throw new Forbidden();
+    if (userId !== a.user_id && !a.is_super_admin) throw new Forbidden('Only the owner can issue codes for other people');
     const code = this.issueCode(u);
     this.log('CODE_ISSUED', null, null, { context: { kind: 'reset', target_user_id: userId } });
     return code;

@@ -67,6 +67,7 @@ Redeploy the site. The login page now asks only for a **login code** and the "De
 **Staff & Roles → Add team member**: name, role, which **specialties** they may see, and fine-tuned **permissions**.
 The person's login code is shown once: give it to them privately (in person, or an encrypted message).
 
+- Only the owner can add people and issue codes for others; everyone can issue a new code for themselves in Settings.
 - **New code**: if a code is lost or may have been seen, the old one stops working and the person is signed out.
 - **Deactivate**: removes all access immediately.
 - **Edit access**: change role, permissions or specialties at any time; changes apply on their next page load.
