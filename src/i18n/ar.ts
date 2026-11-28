@@ -9,7 +9,7 @@ import ivfAr from './ivf.ar';
 const ar: Translation = {
   app: {
     name: 'نظام صحة المرأة والطب التناسلي الذكي',
-    short: 'صحة المرأة الذكي',
+    short: 'المستشفى',
     tagline: 'التوليد · أمراض النساء · الطب التناسلي · طب الأجنة',
   },
   nav: {

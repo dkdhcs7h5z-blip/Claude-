@@ -6,7 +6,7 @@ import obEn from './ob.en';
 const en = {
   app: {
     name: "Women's Health & Reproductive Medicine Intelligence System",
-    short: "Women's Health Intelligence",
+    short: 'Hospital',
     tagline: 'Obstetrics · Gynecology · Reproductive Medicine · Fetal Medicine',
   },
   nav: {
