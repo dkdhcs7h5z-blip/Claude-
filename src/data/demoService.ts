@@ -416,7 +416,7 @@ export class DemoService implements DataService {
       id, patient_id: patient.id, clinic_id: patient.clinic_id,
       storage_path: buildStoragePath(patient.clinic_id, patient.id, file.name, id),
       file_name: file.name, mime_type: file.type || 'application/octet-stream', size_bytes: file.size,
-      category: meta.category, description: meta.description || null, is_private: meta.is_private ?? false,
+      category: meta.category, description: meta.description || null, is_private: meta.is_private ?? false, context: meta.context ?? null,
       uploaded_by: this.currentId!, uploaded_at: nowIso(), deleted_at: null,
     };
     this.blobs.set(doc.storage_path, file);
@@ -425,9 +425,9 @@ export class DemoService implements DataService {
     return clone(doc);
   }
 
-  async getDocumentUrl(doc: DocumentMeta) {
+  async getDocumentUrl(doc: DocumentMeta, opts?: { audit?: boolean }) {
     this.patientOrThrow(doc.patient_id, 'document.read');
-    this.log('DOWNLOAD', 'documents', doc.patient_id);
+    if (opts?.audit !== false) this.log('DOWNLOAD', 'documents', doc.patient_id);
     const blob = this.blobs.get(doc.storage_path)
       ?? new Blob([`DEMO MODE\n\nPlaceholder for "${doc.file_name}".\nIn production this is a 60-second signed URL to private storage.`], { type: 'text/plain' });
     return URL.createObjectURL(blob);

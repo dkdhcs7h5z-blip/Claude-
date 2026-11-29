@@ -219,6 +219,7 @@ const en = {
   ivf: ivfEn,
   fm: fmEn,
   pmbList: { title: 'Post-menopause', subtitle: 'Post-menopause & PMB cards — bleeding work-up and follow-up', none: 'No post-menopause cards yet. Open a patient and tap Start PMB card.', cols: { patient: 'Patient', card: 'Card', et: 'Endometrium', bleeding: 'Bleeding', next: 'Next visit', alerts: 'Alerts' }, filters: { all: 'All', bleeding: 'Bleeding', thick: 'Endometrium > 4 mm', due: 'Follow-up due' } },
+  usImages: { title: 'Ultrasound images', camera: 'Take photo', add: 'Add images', note: 'Label (optional)', notePlaceholder: 'e.g. TVS — endometrium 7 mm', none: 'No ultrasound images yet.', uploading: 'Uploading image {{n}} of {{total}}…', original: 'Open original', remove: 'Remove image', removeConfirm: 'Remove this image? It is archived, not deleted.' },
   team: teamEn,
 };
 

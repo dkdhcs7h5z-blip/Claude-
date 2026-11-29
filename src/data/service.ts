@@ -1,4 +1,5 @@
 import type {
+  DocumentContext,
   PmbCardInput, PmbFollowupInput, PmbWorklistRow,
   MembershipPatch, NewStaffMember, OwnerSetup,
   FetalMedicineDetail, FmCfdna, FmCfdnaInput, FmFetusInput, FmProcedure, FmProcedureInput, FmScanType, FmWorklistRow,
@@ -63,9 +64,10 @@ export interface DataService {
   uploadDocument(
     patient: Pick<Patient, 'id' | 'clinic_id'>,
     file: File,
-    meta: { category: DocumentCategory; description?: string; is_private?: boolean },
+    meta: { category: DocumentCategory; description?: string; is_private?: boolean; context?: DocumentContext | null },
   ): Promise<DocumentMeta>;
-  getDocumentUrl(doc: DocumentMeta): Promise<string>;
+  /** Short-lived link. `audit: false` for thumbnails; opening the full image is audited. */
+  getDocumentUrl(doc: DocumentMeta, opts?: { audit?: boolean }): Promise<string>;
   archiveDocument(id: string): Promise<void>;
 
   // --- sharing ------------------------------------------------------------

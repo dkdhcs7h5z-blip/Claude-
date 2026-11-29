@@ -216,6 +216,7 @@ export class SupabaseService implements DataService {
       category: meta.category,
       description: meta.description || null,
       is_private: meta.is_private ?? false,
+      context: meta.context ?? null,
       sha256: await sha256Hex(file),
     };
     // Orphaned objects (upload ok, metadata insert failed) are swept by a
@@ -223,10 +224,10 @@ export class SupabaseService implements DataService {
     return check(await this.sb.from('documents').insert(row).select('*').single()) as DocumentMeta;
   }
 
-  async getDocumentUrl(doc: DocumentMeta) {
+  async getDocumentUrl(doc: DocumentMeta, opts?: { audit?: boolean }) {
     const { data, error } = await this.sb.storage.from(BUCKET).createSignedUrl(doc.storage_path, SIGNED_URL_TTL_SECONDS);
     if (error) throw new Error(error.message);
-    void this.logAccess('DOWNLOAD', doc.patient_id, 'documents', doc.id);
+    if (opts?.audit !== false) void this.logAccess('DOWNLOAD', doc.patient_id, 'documents', doc.id);
     return data.signedUrl;
   }
 

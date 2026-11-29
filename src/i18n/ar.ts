@@ -222,6 +222,7 @@ const ar: Translation = {
   ivf: ivfAr,
   fm: fmAr,
   pmbList: { title: 'ما بعد انقطاع الطمث', subtitle: 'بطاقات ما بعد انقطاع الطمث والنزيف — التقييم والمتابعة', none: 'لا توجد بطاقات بعد. افتحي ملف المريضة واضغطي «بدء البطاقة».', cols: { patient: 'المريضة', card: 'البطاقة', et: 'البطانة', bleeding: 'النزيف', next: 'الزيارة القادمة', alerts: 'التنبيهات' }, filters: { all: 'الكل', bleeding: 'نزيف', thick: 'البطانة > ٤ مم', due: 'متابعة متأخرة' } },
+  usImages: { title: 'صور الالتراساوند', camera: 'التقاط صورة', add: 'إضافة صور', note: 'وصف (اختياري)', notePlaceholder: 'مثال: سونار مهبلي — البطانة ٧ مم', none: 'لا توجد صور التراساوند بعد.', uploading: 'جارٍ رفع الصورة {{n}} من {{total}}…', original: 'فتح الأصل', remove: 'إزالة الصورة', removeConfirm: 'إزالة هذه الصورة؟ تُؤرشف ولا تُحذف.' },
   team: teamAr,
 };
 

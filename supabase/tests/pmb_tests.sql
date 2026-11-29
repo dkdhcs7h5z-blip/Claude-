@@ -38,3 +38,15 @@ reset role;
 set role anon;
 select tst.throws($q$select count(*) from public.pmb_followups$q$, 'anonymous cannot read PMB follow-ups');
 reset role;
+
+-- document context (ultrasound images per specialty)
+select tst.as('00000000-0000-0000-0000-0000000000a3'); set role authenticated;
+select tst.lives($q$insert into public.documents (patient_id, clinic_id, storage_path, file_name, mime_type, size_bytes, category, context)
+  values ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-00000000c11a',
+          '00000000-0000-0000-0000-00000000c11a/00000000-0000-0000-0000-0000000000f1/' || gen_random_uuid() || '-tvs.jpg',
+          'tvs.jpg', 'image/jpeg', 120000, 'ultrasound', 'postmenopause')$q$, 'ultrasound image tagged with its specialty');
+select tst.throws($q$insert into public.documents (patient_id, clinic_id, storage_path, file_name, mime_type, size_bytes, category, context)
+  values ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-00000000c11a',
+          '00000000-0000-0000-0000-00000000c11a/00000000-0000-0000-0000-0000000000f1/' || gen_random_uuid() || '-x.jpg',
+          'x.jpg', 'image/jpeg', 1000, 'ultrasound', 'cardiology')$q$, 'unknown document context rejected');
+reset role;

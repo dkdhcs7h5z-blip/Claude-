@@ -206,10 +206,13 @@ export interface DocumentMeta {
   category: DocumentCategory;
   description: string | null;
   is_private: boolean;
+  /** specialty section an image belongs to (ultrasound images) */
+  context?: DocumentContext | null;
   uploaded_by: string;
   uploaded_at: string;
   deleted_at: string | null;
 }
+export type DocumentContext = 'obstetrics' | 'gynecology' | 'postmenopause' | 'infertility' | 'fetal_medicine';
 
 export interface AccessGrant {
   id: string;
