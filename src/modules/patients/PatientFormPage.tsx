@@ -8,6 +8,8 @@ import { useAuth } from '@/auth/AuthProvider';
 import { Alert, Button, Card, Checkbox, Field, Input, PageHeader, Select, Spinner, Textarea } from '@/components/ui';
 import { SPECIALTIES, type PatientInput, type Pregnancy, type PregnancyInput, type Specialty } from '@/data/types';
 import { usePregnancyForm } from '@/modules/obstetrics/PregnancyFormModal';
+import { usePmbCardForm } from '@/modules/gynecology/PmbCard';
+import type { PmbCard, PmbCardInput } from '@/data/types';
 import { clinicName } from '@/lib/format';
 import { useClinics, useLang } from '@/lib/queries';
 import { patientCan } from '@/rbac/access';
@@ -49,6 +51,18 @@ function PregnancySection({ dob, clinicId, pregnancy, handle }: {
   );
 }
 
+/** Post-menopause & PMB card (sections 1–3), edited together with the patient. */
+function PmbSection({ card, handle }: { card: PmbCard | null; handle: React.MutableRefObject<(() => PmbCardInput) | null> }) {
+  const { t } = useTranslation();
+  const { build, fields } = usePmbCardForm({ card, menopauseAge: null });
+  handle.current = build;
+  return (
+    <Card title={t('gyn.pmb.title')}>
+      <div className="space-y-4">{fields}</div>
+    </Card>
+  );
+}
+
 export function PatientFormPage() {
   const { id } = useParams();
   const editing = !!id;
@@ -69,6 +83,11 @@ export function PatientFormPage() {
   const clinical = useQuery({ queryKey: ['clinical', id], queryFn: () => api.getPatientClinical(id!), enabled: editing });
   const activePregnancy = clinical.data?.pregnancies.find((g) => g.status === 'active') ?? null;
   const pregnancyRef = useRef<PregnancyHandle | null>(null);
+  const gyn = useQuery({ queryKey: ['gyn', id], queryFn: () => api.getGynDetail(id!), enabled: editing });
+  const pmbCard = gyn.data?.pmb_cards.at(-1) ?? null;
+  const pmbRef = useRef<(() => PmbCardInput) | null>(null);
+  const [pmbChecked, setPmbChecked] = useState(false);
+  const pmbOn = pmbChecked || !!pmbCard;
   const [form, setForm] = useState<PatientInput>(() => empty(defaultClinic));
   useEffect(() => {
     if (!editing && !form.clinic_id && defaultClinic) setForm((f) => ({ ...f, clinic_id: defaultClinic }));
@@ -113,10 +132,14 @@ export function PatientFormPage() {
           window.alert(`${t('patients.pregnancyNotSaved')}\n${(e as Error).message}`);
         }
       }
+      if (pmbOn && pmbRef.current) {
+        try { await api.savePmbCard(saved.id, pmbRef.current(), pmbCard?.id); }
+        catch (e) { window.alert(`${t('patients.pmbNotSaved')}\n${(e as Error).message}`); }
+      }
       return saved;
     },
     onSuccess: (p) => {
-      for (const key of [['patients'], ['patient', p.id], ['clinical', p.id], ['pregnancy'], ['ob-worklist'], ['dashboard']]) {
+      for (const key of [['patients'], ['patient', p.id], ['clinical', p.id], ['pregnancy'], ['ob-worklist'], ['dashboard'], ['gyn', p.id], ['pmb-worklist']]) {
         void qc.invalidateQueries({ queryKey: key });
       }
       navigate(`/patients/${p.id}`);
@@ -133,7 +156,7 @@ export function PatientFormPage() {
     save.mutate();
   };
 
-  if (editing && (existing.isLoading || clinical.isLoading)) return <Spinner />;
+  if (editing && (existing.isLoading || clinical.isLoading || gyn.isLoading)) return <Spinner />;
   if (editing && !existing.data) return <Alert tone="error">{t('patients.notFound')}</Alert>;
   if (!editing && !can('patient.create')) return <Alert tone="error">{t('errors.forbidden')}</Alert>;
 
@@ -222,10 +245,16 @@ export function PatientFormPage() {
         </div>
         <div className="mt-4">
           <p className="label">{t('patients.specialties')}</p>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
             {SPECIALTIES.map((s) => (
               <Checkbox key={s} label={t(`specialty.${s}`)} checked={form.specialties.includes(s)} onChange={() => toggleSpecialty(s)} />
             ))}
+            <Checkbox label={t('nav.postmenopause')} checked={pmbOn} disabled={!!pmbCard}
+              onChange={(v) => {
+                setPmbChecked(v);
+                // the card belongs to the gynecology record
+                if (v && !form.specialties.includes('gynecology')) set('specialties', [...form.specialties, 'gynecology']);
+              }} />
           </div>
         </div>
       </Card>
@@ -234,6 +263,8 @@ export function PatientFormPage() {
         <PregnancySection key={activePregnancy?.id ?? 'new'} dob={form.date_of_birth} clinicId={form.clinic_id}
           pregnancy={activePregnancy} handle={pregnancyRef} />
       )}
+
+      {pmbOn && <PmbSection key={pmbCard?.id ?? 'new'} card={pmbCard} handle={pmbRef} />}
 
       <Card title={t('patients.sections.access')}>
         <div className="space-y-4">

@@ -114,6 +114,7 @@ const en = {
             fetal_medicine: 'Fetal medicine', documents: 'Documents', sharing: 'Access', audit: 'Audit trail' },
     pregnancyOptional: 'Fill in the dating (e.g. last menstrual period) to register the current pregnancy with this patient. Leave it empty if she is not pregnant.', pregnancyNotSaved: 'The patient was saved, but the pregnancy was not:', 
     jumpTo: 'Jump to section', addSection: 'Add a section:', 
+    pmbNotSaved: 'The patient was saved, but the post-menopause card was not:', 
     archivedList: 'Archived', archivedHelp: 'Archived patients. Open one and tap Restore to bring it back.', archivedBanner: 'This record is archived: it is hidden from lists, but nothing was deleted.', restore: 'Restore', archiveTitle: 'Archive this record', archiveHelp: 'Hides the patient from all lists. Nothing is deleted, and it can be restored from Patients → Archived.', 
     archived: 'Archived', archiveConfirm: 'Archive this patient? The record is retained but hidden from lists.',
     notFound: 'Patient not found or you are not authorized to view it.',

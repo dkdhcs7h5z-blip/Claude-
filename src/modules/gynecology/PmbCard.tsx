@@ -40,10 +40,9 @@ function emptyCard(menopauseAge: number | null): PmbCardInput {
   };
 }
 
-function CardModal({ patient, card, menopauseAge, onClose }: { patient: Patient; card: PmbCardT | null; menopauseAge: number | null; onClose: () => void }) {
+/** Card form state and fields (sections 1–3), shared by the card modal and the patient form. */
+export function usePmbCardForm({ card, menopauseAge }: { card: PmbCardT | null; menopauseAge: number | null }) {
   const { t } = useTranslation();
-  const invalidate = useInvalidate(patient.id);
-  const [error, setError] = useState<string | null>(null);
   const init = card ?? emptyCard(menopauseAge);
   const [f, setF] = useState(() => Object.fromEntries(Object.entries(init).map(([k, v]) => [k, Array.isArray(v) ? v : typeof v === 'boolean' ? boolStr(v) : str(v as never)])) as Record<string, string | string[]>);
   const s = (k: string) => (v: string) => setF((x) => ({ ...x, [k]: v }));
@@ -51,31 +50,22 @@ function CardModal({ patient, card, menopauseAge, onClose }: { patient: Patient;
   const v = (k: string) => (f[k] as string) ?? '';
   const a = (k: string) => (f[k] as string[]) ?? [];
   const text = (k: string) => orNull(v(k).trim());
-  const save = useMutation({
-    mutationFn: () => api.savePmbCard(patient.id, {
-      card_date: v('card_date') || todayIso(), weight_kg: num(v('weight_kg')), height_cm: num(v('height_cm')),
-      bp_systolic: num(v('bp_systolic')), bp_diastolic: num(v('bp_diastolic')), skin_ecchymosis: boolOrNull(v('skin_ecchymosis')),
-      menopause_age: num(v('menopause_age')), menopause_type: orNull(v('menopause_type')), parity: num(v('parity')), risk_factors: a('risk_factors'),
-      bleeding_history: text('bleeding_history'), precipitating: a('precipitating'), associated_symptoms: a('associated_symptoms'), medications: a('medications'),
-      gsm_vms: a('gsm_vms'), lower_tract: orNull(v('lower_tract')), lower_tract_note: text('lower_tract_note'), uterus_exam: text('uterus_exam'),
-      etiologies: a('etiologies'), tvs_endometrium_mm: num(v('tvs_endometrium_mm')), endometrial_biopsy: text('endometrial_biopsy'),
-      cervical_evaluation: text('cervical_evaluation'), sis_hysteroscopy: text('sis_hysteroscopy'), mammogram: text('mammogram'),
-      dexa_t_score: num(v('dexa_t_score')), lab_cbc: text('lab_cbc'), lab_glucose: text('lab_glucose'), lab_lipids: text('lab_lipids'),
-      lab_thyroid: text('lab_thyroid'), lab_bone: text('lab_bone'), lab_other: text('lab_other'), notes: text('notes'),
-    }, card?.id),
-    onSuccess: () => { invalidate(); onClose(); },
-    onError: (e) => setError((e as Error).message),
+  const build = (): PmbCardInput => ({
+    card_date: v('card_date') || todayIso(), weight_kg: num(v('weight_kg')), height_cm: num(v('height_cm')),
+    bp_systolic: num(v('bp_systolic')), bp_diastolic: num(v('bp_diastolic')), skin_ecchymosis: boolOrNull(v('skin_ecchymosis')),
+    menopause_age: num(v('menopause_age')), menopause_type: orNull(v('menopause_type')), parity: num(v('parity')), risk_factors: a('risk_factors'),
+    bleeding_history: text('bleeding_history'), precipitating: a('precipitating'), associated_symptoms: a('associated_symptoms'), medications: a('medications'),
+    gsm_vms: a('gsm_vms'), lower_tract: orNull(v('lower_tract')), lower_tract_note: text('lower_tract_note'), uterus_exam: text('uterus_exam'),
+    etiologies: a('etiologies'), tvs_endometrium_mm: num(v('tvs_endometrium_mm')), endometrial_biopsy: text('endometrial_biopsy'),
+    cervical_evaluation: text('cervical_evaluation'), sis_hysteroscopy: text('sis_hysteroscopy'), mammogram: text('mammogram'),
+    dexa_t_score: num(v('dexa_t_score')), lab_cbc: text('lab_cbc'), lab_glucose: text('lab_glucose'), lab_lipids: text('lab_lipids'),
+    lab_thyroid: text('lab_thyroid'), lab_bone: text('lab_bone'), lab_other: text('lab_other'), notes: text('notes'),
   });
   const bmi = bmiOf(num(v('weight_kg')), num(v('height_cm')));
   const fs = 'space-y-3 rounded-lg border border-slate-200 p-3';
   const lg = 'px-1 text-sm font-semibold text-slate-700';
-  return (
-    <Modal wide open onClose={onClose} title={card ? t('gyn.pmb.edit') : t('gyn.pmb.title')}
-      footer={<>
-        <Button variant="secondary" onClick={onClose}>{t('common.cancel')}</Button>
-        <Button loading={save.isPending} onClick={() => { setError(null); save.mutate(); }}>{t('common.save')}</Button>
-      </>}>
-      {error && <Alert tone="error">{error}</Alert>}
+  const fields = (
+    <>
       <fieldset className={fs}>
         <legend className={lg}>{t('gyn.pmb.s1')}</legend>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -130,6 +120,29 @@ function CardModal({ patient, card, menopauseAge, onClose }: { patient: Patient;
         </div>
       </fieldset>
       <Field label={t('ob.visit.notes')}><Textarea value={v('notes')} onChange={(e) => s('notes')(e.target.value)} /></Field>
+    </>
+  );
+  return { build, fields };
+}
+
+function CardModal({ patient, card, menopauseAge, onClose }: { patient: Patient; card: PmbCardT | null; menopauseAge: number | null; onClose: () => void }) {
+  const { t } = useTranslation();
+  const invalidate = useInvalidate(patient.id);
+  const [error, setError] = useState<string | null>(null);
+  const { build, fields } = usePmbCardForm({ card, menopauseAge });
+  const save = useMutation({
+    mutationFn: () => api.savePmbCard(patient.id, build(), card?.id),
+    onSuccess: () => { invalidate(); onClose(); },
+    onError: (e) => setError((e as Error).message),
+  });
+  return (
+    <Modal wide open onClose={onClose} title={card ? t('gyn.pmb.edit') : t('gyn.pmb.title')}
+      footer={<>
+        <Button variant="secondary" onClick={onClose}>{t('common.cancel')}</Button>
+        <Button loading={save.isPending} onClick={() => { setError(null); save.mutate(); }}>{t('common.save')}</Button>
+      </>}>
+      {error && <Alert tone="error">{error}</Alert>}
+      {fields}
     </Modal>
   );
 }
