@@ -24,24 +24,14 @@ function initialMethod(p?: Pregnancy | null): DatingMethod {
   return 'lmp';
 }
 
-export function PregnancyFormModal({ open, onClose, patient, pregnancy, prefill, onSaved }: {
-  open: boolean; onClose: () => void; patient: Patient; pregnancy?: Pregnancy | null;
-  /** used when registering from an IVF transfer */
+/** Pregnancy form state, dating, validation and fields, shared by the modal and the patient form. */
+export function usePregnancyForm({ dob, clinicId, pregnancy, prefill }: {
+  dob: string; clinicId: string; pregnancy?: Pregnancy | null;
   prefill?: { transferDate: string; embryoAgeDays: 3 | 5 | 6; plurality: number; conception: string };
-  onSaved?: (p: Pregnancy) => void;
 }) {
   const { t } = useTranslation();
   const lang = useLang();
-  const qc = useQueryClient();
-  const { access, activeClinicId } = useAuth();
-  const editing = !!pregnancy;
-
-  const memberClinics = access?.memberships ?? [];
-  const defaultClinic = pregnancy?.clinic_id
-    ?? memberClinics.find((m) => m.clinic_id === patient.clinic_id)?.clinic_id
-    ?? memberClinics.find((m) => m.clinic_id === activeClinicId)?.clinic_id
-    ?? memberClinics[0]?.clinic_id ?? patient.clinic_id;
-
+  const defaultClinic = clinicId;
   const [f, setF] = useState(() => ({
     clinic_id: defaultClinic,
     method: prefill ? ('ivf_transfer' as DatingMethod) : initialMethod(pregnancy),
@@ -59,8 +49,6 @@ export function PregnancyFormModal({ open, onClose, patient, pregnancy, prefill,
     notes: str(pregnancy?.notes),
   }));
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
-  const [error, setError] = useState<string | null>(null);
-
   const usGaDays = f.usWeeks === '' ? null : Number(f.usWeeks) * 7 + Number(f.usDays || 0);
   const dating = useMemo(() => computeEdd({
     method: f.method,
@@ -72,56 +60,43 @@ export function PregnancyFormModal({ open, onClose, patient, pregnancy, prefill,
     embryoAgeDays: (Number(f.embryoAge) || null) as 3 | 5 | 6 | null,
   }), [f.method, f.lmp, f.cycle, f.usDate, usGaDays, f.transferDate, f.embryoAge]);
 
-  const save = useMutation({
-    mutationFn: async () => {
-      if (!dating) throw new Error(t('ob.dating.incomplete'));
-      const input: PregnancyInput = {
-        patient_id: patient.id,
-        clinic_id: f.clinic_id,
-        lmp: f.method === 'ivf_transfer' ? null : f.lmp || null,
-        cycle_length_days: Number(f.cycle) || 28,
-        edd: dating.edd,
-        edd_basis: dating.basis,
-        us_dating_date: f.method === 'ultrasound' ? f.usDate || null : null,
-        us_dating_ga_days: f.method === 'ultrasound' ? usGaDays : null,
-        transfer_date: f.method === 'ivf_transfer' ? f.transferDate || null : null,
-        embryo_age_days: f.method === 'ivf_transfer' ? (Number(f.embryoAge) as 3 | 5 | 6) : null,
-        gravida: num(f.gravida), para: num(f.para), abortus: num(f.abortus), living: num(f.living),
-        plurality: Number(f.plurality) || 1,
-        chorionicity: Number(f.plurality) > 1 ? orNull<Chorionicity>(f.chorionicity) : null,
-        conception: f.method === 'ivf_transfer' && f.conception === 'spontaneous' ? 'ivf' : f.conception,
-        risk_level: f.risk_level as Pregnancy['risk_level'],
-        risk_factors: f.risk_factors,
-        booking_date: f.booking_date || null,
-        booking_weight_kg: num(f.weight), height_cm: num(f.height),
-        notes: orNull(f.notes),
-        previous_cs_count: num(f.cs),
-        high_risk_plan: orNull(f.plan),
-        current_medications: orNull(f.meds),
-        status: pregnancy?.status ?? 'active',
-        outcome_date: pregnancy?.outcome_date ?? null,
-      };
-      return editing ? api.updatePregnancy(pregnancy!.id, input) : api.createPregnancy(input);
-    },
-    onSuccess: (saved) => {
-      onSaved?.(saved);
-      void qc.invalidateQueries({ queryKey: ['clinical', patient.id] });
-      void qc.invalidateQueries({ queryKey: ['patient', patient.id] });
-      void qc.invalidateQueries({ queryKey: ['patients'] });
-      void qc.invalidateQueries({ queryKey: ['pregnancy'] });
-      void qc.invalidateQueries({ queryKey: ['ob-worklist'] });
-      void qc.invalidateQueries({ queryKey: ['dashboard'] });
-      onClose();
-    },
-    onError: (e) => setError((e as Error).message),
-  });
 
+  /** Builds the API input; throws when dating is incomplete. */
+  const buildInput = (patientId: string): PregnancyInput => {
+    if (!dating) throw new Error(t('ob.dating.incomplete'));
+    return {
+      patient_id: patientId,
+      clinic_id: f.clinic_id,
+      lmp: f.method === 'ivf_transfer' ? null : f.lmp || null,
+      cycle_length_days: Number(f.cycle) || 28,
+      edd: dating.edd,
+      edd_basis: dating.basis,
+      us_dating_date: f.method === 'ultrasound' ? f.usDate || null : null,
+      us_dating_ga_days: f.method === 'ultrasound' ? usGaDays : null,
+      transfer_date: f.method === 'ivf_transfer' ? f.transferDate || null : null,
+      embryo_age_days: f.method === 'ivf_transfer' ? (Number(f.embryoAge) as 3 | 5 | 6) : null,
+      gravida: num(f.gravida), para: num(f.para), abortus: num(f.abortus), living: num(f.living),
+      plurality: Number(f.plurality) || 1,
+      chorionicity: Number(f.plurality) > 1 ? orNull<Chorionicity>(f.chorionicity) : null,
+      conception: f.method === 'ivf_transfer' && f.conception === 'spontaneous' ? 'ivf' : f.conception,
+      risk_level: f.risk_level as Pregnancy['risk_level'],
+      risk_factors: f.risk_factors,
+      booking_date: f.booking_date || null,
+      booking_weight_kg: num(f.weight), height_cm: num(f.height),
+      notes: orNull(f.notes),
+      previous_cs_count: num(f.cs),
+      high_risk_plan: orNull(f.plan),
+      current_medications: orNull(f.meds),
+      status: pregnancy?.status ?? 'active',
+      outcome_date: pregnancy?.outcome_date ?? null,
+    };
+  };
   const toggleFactor = (c: string) =>
     set('risk_factors', f.risk_factors.includes(c) ? f.risk_factors.filter((x) => x !== c) : [...f.risk_factors, c]);
   const b = bmi(num(f.weight), num(f.height));
 
   const plurality = Number(f.plurality) || 1;
-  const pe = assessPreeclampsia({ riskFactors: f.risk_factors, para: num(f.para), ageYears: ageInYears(patient.date_of_birth), plurality, bmi: b });
+  const pe = assessPreeclampsia({ riskFactors: f.risk_factors, para: num(f.para), ageYears: dob ? ageInYears(dob) : 30, plurality, bmi: b });
   const suggestion = classifyRisk({ riskFactors: f.risk_factors, plurality, aspirinRecommended: pe.aspirinRecommended });
   const reasonLabel = (c: string) => t(`ob.riskFactors.${c}`, { defaultValue: t(`ob.highRisk.${c}`, c) });
 
@@ -135,22 +110,8 @@ export function PregnancyFormModal({ open, onClose, patient, pregnancy, prefill,
     </div>
   );
 
-  return (
-    <Modal wide open={open} onClose={onClose} title={editing ? t('ob.edit') : t('ob.register')}
-      footer={<>
-        <Button variant="secondary" onClick={onClose}>{t('common.cancel')}</Button>
-        <Button loading={save.isPending} disabled={!dating} onClick={() => { setError(null); save.mutate(); }}>{t('common.save')}</Button>
-      </>}>
-      {error && <Alert tone="error">{error}</Alert>}
-
-      {memberClinics.length > 1 && !editing && (
-        <Field label={t('common.clinic')}>
-          <Select value={f.clinic_id} onChange={(e) => set('clinic_id', e.target.value)}>
-            {memberClinics.map((m) => <option key={m.clinic_id} value={m.clinic_id}>{clinicName({ name_en: m.clinic_name_en, name_ar: m.clinic_name_ar }, lang)}</option>)}
-          </Select>
-        </Field>
-      )}
-
+  const fields = (
+    <>
       <fieldset className="space-y-3 rounded-lg border border-slate-200 p-3">
         <legend className="px-1 text-sm font-semibold text-slate-700">{t('ob.dating.title')}</legend>
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('ob.dating.method')}>
@@ -262,7 +223,7 @@ export function PregnancyFormModal({ open, onClose, patient, pregnancy, prefill,
         <span className="font-medium text-slate-700">{t('ob.highRisk.suggested')}:</span>
         <Badge tone={riskTone[suggestion.level]}>{t(`clinical.riskLevel.${suggestion.level}`)}</Badge>
         {suggestion.level !== f.risk_level && (
-          <Button size="sm" variant="secondary" onClick={() => set('risk_level', suggestion.level)}>{t('ob.highRisk.apply')}</Button>
+          <Button type="button" size="sm" variant="secondary" onClick={() => set('risk_level', suggestion.level)}>{t('ob.highRisk.apply')}</Button>
         )}
         {suggestion.reasons.length > 0 && (
           <span className="w-full text-xs text-slate-500">{t('ob.highRisk.reasons')}: {suggestion.reasons.map(reasonLabel).join(lang === 'ar' ? '، ' : ', ')}</span>
@@ -273,6 +234,65 @@ export function PregnancyFormModal({ open, onClose, patient, pregnancy, prefill,
       <Field label={t('ob.highRisk.medications')}><Textarea value={f.meds} onChange={(e) => set('meds', e.target.value)} /></Field>
 
       <Field label={t('ob.pregnancy.notes')}><Textarea value={f.notes} onChange={(e) => set('notes', e.target.value)} /></Field>
+    </>
+  );
+  return { f, set, dating, buildInput, fields };
+}
+
+export function PregnancyFormModal({ open, onClose, patient, pregnancy, prefill, onSaved }: {
+  open: boolean; onClose: () => void; patient: Patient; pregnancy?: Pregnancy | null;
+  /** used when registering from an IVF transfer */
+  prefill?: { transferDate: string; embryoAgeDays: 3 | 5 | 6; plurality: number; conception: string };
+  onSaved?: (p: Pregnancy) => void;
+}) {
+  const { t } = useTranslation();
+  const lang = useLang();
+  const qc = useQueryClient();
+  const { access, activeClinicId } = useAuth();
+  const editing = !!pregnancy;
+
+  const memberClinics = access?.memberships ?? [];
+  const defaultClinic = pregnancy?.clinic_id
+    ?? memberClinics.find((m) => m.clinic_id === patient.clinic_id)?.clinic_id
+    ?? memberClinics.find((m) => m.clinic_id === activeClinicId)?.clinic_id
+    ?? memberClinics[0]?.clinic_id ?? patient.clinic_id;
+  const { f, set, dating, buildInput, fields } = usePregnancyForm({ dob: patient.date_of_birth, clinicId: defaultClinic, pregnancy, prefill });
+  const [error, setError] = useState<string | null>(null);
+
+  const save = useMutation({
+    mutationFn: async () => {
+      const input = buildInput(patient.id);
+      return editing ? api.updatePregnancy(pregnancy!.id, input) : api.createPregnancy(input);
+    },
+    onSuccess: (saved) => {
+      onSaved?.(saved);
+      void qc.invalidateQueries({ queryKey: ['clinical', patient.id] });
+      void qc.invalidateQueries({ queryKey: ['patient', patient.id] });
+      void qc.invalidateQueries({ queryKey: ['patients'] });
+      void qc.invalidateQueries({ queryKey: ['pregnancy'] });
+      void qc.invalidateQueries({ queryKey: ['ob-worklist'] });
+      void qc.invalidateQueries({ queryKey: ['dashboard'] });
+      onClose();
+    },
+    onError: (e) => setError((e as Error).message),
+  });
+
+  return (
+    <Modal wide open={open} onClose={onClose} title={editing ? t('ob.edit') : t('ob.register')}
+      footer={<>
+        <Button variant="secondary" onClick={onClose}>{t('common.cancel')}</Button>
+        <Button loading={save.isPending} disabled={!dating} onClick={() => { setError(null); save.mutate(); }}>{t('common.save')}</Button>
+      </>}>
+      {error && <Alert tone="error">{error}</Alert>}
+
+      {memberClinics.length > 1 && !editing && (
+        <Field label={t('common.clinic')}>
+          <Select value={f.clinic_id} onChange={(e) => set('clinic_id', e.target.value)}>
+            {memberClinics.map((m) => <option key={m.clinic_id} value={m.clinic_id}>{clinicName({ name_en: m.clinic_name_en, name_ar: m.clinic_name_ar }, lang)}</option>)}
+          </Select>
+        </Field>
+      )}
+      {fields}
     </Modal>
   );
 }

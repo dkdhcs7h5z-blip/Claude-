@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Archive, ArchiveRestore, ArrowLeft, Lock, Pencil, ShieldAlert, Droplet } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowLeft, Lock, Pencil, ShieldAlert, Droplet, Plus } from 'lucide-react';
 import { api } from '@/data';
 import { useAuth } from '@/auth/AuthProvider';
-import { Alert, Badge, Button, Card, EmptyState, Spinner, Tabs } from '@/components/ui';
+import { Alert, Badge, Button, Card, EmptyState, Spinner } from '@/components/ui';
 import { SPECIALTY_TONE } from '@/modules/registry';
 import { patientCan } from '@/rbac/access';
 import type { Permission } from '@/rbac/permissions';
@@ -15,7 +15,7 @@ import { clinicName, formatDate, patientName, profileName } from '@/lib/format';
 import { useClinics, useLang, useProfiles } from '@/lib/queries';
 import { FetalMedicineTab } from '@/modules/fetal-medicine/FetalMedicineTab';
 import { InfertilityTab } from '@/modules/infertility/InfertilityTab';
-import { CyclesPanel, EncountersPanel, PregnancyCard } from './ClinicalPanels';
+import { CyclesPanel, EncountersPanel } from './ClinicalPanels';
 import { ObstetricsTab } from '@/modules/obstetrics/ObstetricsTab';
 import { GynecologyTab } from '@/modules/gynecology/GynecologyTab';
 import { DocumentsTab } from './DocumentsTab';
@@ -62,16 +62,19 @@ export function PatientDetailPage() {
   const qc = useQueryClient();
   const { access, can, inScope } = useAuth();
   const clinics = useClinics();
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const tab = (params.get('tab') as TabId | null) ?? 'overview';
-  const setTab = (id: TabId) => setParams(id === 'overview' ? {} : { tab: id }, { replace: true });
+  const jump = (sid: TabId) => document.getElementById(`sec-${sid}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   const patientQ = useQuery({ queryKey: ['patient', id], queryFn: () => api.getPatient(id) });
   const p = patientQ.data;
   const grantsQ = useQuery({ queryKey: ['grants', id], queryFn: () => api.listGrants(id), enabled: !!p });
   const allowed = (perm: Permission) => !!p && patientCan(access, p, grantsQ.data ?? [], perm);
   const clinicalQ = useQuery({ queryKey: ['clinical', id], queryFn: () => api.getPatientClinical(id), enabled: !!p && allowed('clinical.read') });
-  const auditQ = useQuery({ queryKey: ['audit', 'patient', id], queryFn: () => api.listAudit({ patientId: id }), enabled: !!p && tab === 'audit' });
+  const [auditOpen, setAuditOpen] = useState(false);
+  const auditQ = useQuery({ queryKey: ['audit', 'patient', id], queryFn: () => api.listAudit({ patientId: id }), enabled: !!p && auditOpen });
+  // specialty sections opened for a patient who has no record in them yet
+  const [extra, setExtra] = useState<Specialty[]>([]);
 
   // Record a VIEW event once per opened record (read access is auditable PHI access).
   const logged = useRef<string | null>(null);
@@ -91,20 +94,28 @@ export function PatientDetailPage() {
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['patients'] }); void qc.invalidateQueries({ queryKey: ['patient', id] }); },
   });
 
-  const tabs = useMemo(() => {
-    if (!p) return [];
-    const list: Array<{ id: TabId; label: string }> = [{ id: 'overview', label: t('patients.tabs.overview') }];
-    if (allowed('clinical.read')) {
-      (['obstetrics', 'gynecology', 'infertility', 'fetal_medicine'] as const)
-        .filter((s) => inScope(s) || p.specialties.includes(s))
-        .forEach((s) => list.push({ id: s, label: t(`patients.tabs.${s}`) }));
-    }
-    if (allowed('document.read')) list.push({ id: 'documents', label: t('patients.tabs.documents') });
-    list.push({ id: 'sharing', label: t('patients.tabs.sharing') });
-    if (can('audit.read', p.clinic_id)) list.push({ id: 'audit', label: t('patients.tabs.audit') });
-    return list;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p, grantsQ.data, access, t]);
+  const ALL = ['obstetrics', 'gynecology', 'infertility', 'fetal_medicine'] as const;
+  const specialtySections = !p || !allowed('clinical.read') ? []
+    : ALL.filter((sp) => p.specialties.includes(sp) || extra.includes(sp) || tab === sp);
+  const addable = !p || !allowed('clinical.read') || !allowed('clinical.write') ? []
+    : ALL.filter((sp) => inScope(sp) && !specialtySections.includes(sp));
+  const sections: Array<{ id: TabId; label: string }> = !p ? [] : [
+    { id: 'overview', label: t('patients.tabs.overview') },
+    ...specialtySections.map((sp) => ({ id: sp as TabId, label: t(`patients.tabs.${sp}`) })),
+    ...(allowed('document.read') ? [{ id: 'documents' as TabId, label: t('patients.tabs.documents') }] : []),
+    { id: 'sharing', label: t('patients.tabs.sharing') },
+    ...(can('audit.read', p.clinic_id) ? [{ id: 'audit' as TabId, label: t('patients.tabs.audit') }] : []),
+  ];
+
+  // links such as ?tab=obstetrics scroll to that section
+  const scrolled = useRef(false);
+  useEffect(() => {
+    if (!p || scrolled.current || tab === 'overview') return;
+    scrolled.current = true;
+    if (tab === 'audit') setAuditOpen(true);
+    setTimeout(() => jump(tab), 400);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p, tab]);
 
   if (patientQ.isLoading) return <Spinner />;
   if (!p) {
@@ -120,7 +131,6 @@ export function PatientDetailPage() {
 
   const clinic = clinics.data?.find((c) => c.id === p.clinic_id);
   const c = clinicalQ.data;
-  const active = c?.pregnancies.find((g) => g.status === 'active');
 
   return (
     <div className="space-y-5">
@@ -173,41 +183,80 @@ export function PatientDetailPage() {
         </Alert>
       )}
 
-      <Tabs tabs={tabs} value={tab} onChange={setTab} />
+      <nav className="sticky top-0 z-20 -mx-4 flex gap-2 overflow-x-auto border-b border-slate-200 bg-slate-50/95 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-lg sm:px-2"
+        aria-label={t('patients.jumpTo')}>
+        {sections.map((sec) => (
+          <button key={sec.id} type="button" onClick={() => { if (sec.id === 'audit') setAuditOpen(true); jump(sec.id); }}
+            className="shrink-0 rounded-full bg-white px-3 py-1 text-sm font-medium text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-brand-50 hover:text-brand-800">
+            {sec.label}
+          </button>
+        ))}
+      </nav>
 
-      {tab === 'overview' && (
+      <section id="sec-overview" className="scroll-mt-16">
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           <div className="lg:col-span-1"><Demographics p={p} /></div>
           <div className="space-y-5 lg:col-span-2">
             {allowed('clinical.read') ? (
               clinicalQ.isLoading ? <Spinner /> : (
                 <>
-                  {active && <Card title={t('patients.clinicalSummary')}><PregnancyCard p={active} /></Card>}
-                  {!!c?.fertility_cycles.length && <CyclesPanel items={c.fertility_cycles.slice(0, 2)} />}
+                  {!!c?.fertility_cycles.length && !specialtySections.includes('infertility') && <CyclesPanel items={c.fertility_cycles.slice(0, 2)} />}
                   <EncountersPanel items={(c?.encounters ?? []).slice(0, 5)} />
                 </>
               )
             ) : <Alert tone="info">{t('patients.noClinicalAccess')}</Alert>}
           </div>
-          {allowed('patient.delete') && !p.deleted_at && (
-            <div className="rounded-xl border border-red-200 p-4 lg:col-span-3">
-              <p className="text-sm font-semibold text-red-800">{t('patients.archiveTitle')}</p>
-              <p className="mt-1 text-sm text-slate-600">{t('patients.archiveHelp')}</p>
-              <Button className="mt-3" variant="secondary" icon={<Archive className="h-4 w-4" />} loading={archive.isPending}
-                onClick={() => confirm(t('patients.archiveConfirm')) && archive.mutate()}>{t('common.archive')}</Button>
-            </div>
-          )}
+        </div>
+      </section>
+
+      {c && specialtySections.map((sp) => (
+        <section key={sp} id={`sec-${sp}`} className="scroll-mt-16 space-y-3">
+          <h2 className="border-b border-slate-200 pb-2 text-lg font-semibold text-slate-900">{t(`patients.tabs.${sp}`)}</h2>
+          {sp === 'obstetrics' && <ObstetricsTab patient={p} clinical={c} canWrite={allowed('clinical.write')} />}
+          {sp === 'gynecology' && <GynecologyTab patient={p} canWrite={allowed('clinical.write')} />}
+          {sp === 'infertility' && <InfertilityTab patient={p} canWrite={allowed('clinical.write')} />}
+          {sp === 'fetal_medicine' && <FetalMedicineTab patient={p} pregnancies={c.pregnancies} canWrite={allowed('clinical.write')} />}
+        </section>
+      ))}
+
+      {addable.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-slate-300 p-3 text-sm">
+          <span className="text-slate-600">{t('patients.addSection')}</span>
+          {addable.map((sp) => (
+            <Button key={sp} size="sm" variant="secondary" icon={<Plus className="h-3.5 w-3.5" />}
+              onClick={() => { setExtra((x) => [...x, sp]); setTimeout(() => jump(sp), 150); }}>{t(`patients.tabs.${sp}`)}</Button>
+          ))}
         </div>
       )}
 
-      {tab === 'obstetrics' && c && <ObstetricsTab patient={p} clinical={c} canWrite={allowed('clinical.write')} />}
-      {tab === 'gynecology' && c && <GynecologyTab patient={p} canWrite={allowed('clinical.write')} />}
-      {tab === 'infertility' && c && <InfertilityTab patient={p} canWrite={allowed('clinical.write')} />}
-      {tab === 'fetal_medicine' && c && <FetalMedicineTab patient={p} pregnancies={c.pregnancies} canWrite={allowed('clinical.write')} />}
-      {tab === 'documents' && <DocumentsTab patient={p} canUpload={allowed('document.upload')} canArchive={allowed('document.delete')} />}
-      {tab === 'sharing' && <SharingTab patient={p} canShare={allowed('patient.share')} />}
-      {tab === 'audit' && (
-        <Card bodyClassName="p-0">{auditQ.isLoading ? <Spinner /> : <AuditTable events={auditQ.data ?? []} showPatient={false} />}</Card>
+      {allowed('document.read') && (
+        <section id="sec-documents" className="scroll-mt-16 space-y-3">
+          <h2 className="border-b border-slate-200 pb-2 text-lg font-semibold text-slate-900">{t('patients.tabs.documents')}</h2>
+          <DocumentsTab patient={p} canUpload={allowed('document.upload')} canArchive={allowed('document.delete')} />
+        </section>
+      )}
+
+      <section id="sec-sharing" className="scroll-mt-16 space-y-3">
+        <h2 className="border-b border-slate-200 pb-2 text-lg font-semibold text-slate-900">{t('patients.tabs.sharing')}</h2>
+        <SharingTab patient={p} canShare={allowed('patient.share')} />
+      </section>
+
+      {can('audit.read', p.clinic_id) && (
+        <section id="sec-audit" className="scroll-mt-16">
+          <details open={auditOpen} onToggle={(e) => setAuditOpen((e.target as HTMLDetailsElement).open)} className="card">
+            <summary className="cursor-pointer px-4 py-3 text-lg font-semibold text-slate-900 sm:px-5">{t('patients.tabs.audit')}</summary>
+            {auditOpen && (auditQ.isLoading ? <Spinner /> : <AuditTable events={auditQ.data ?? []} showPatient={false} />)}
+          </details>
+        </section>
+      )}
+
+      {allowed('patient.delete') && !p.deleted_at && (
+        <div className="rounded-xl border border-red-200 p-4">
+          <p className="text-sm font-semibold text-red-800">{t('patients.archiveTitle')}</p>
+          <p className="mt-1 text-sm text-slate-600">{t('patients.archiveHelp')}</p>
+          <Button className="mt-3" variant="secondary" icon={<Archive className="h-4 w-4" />} loading={archive.isPending}
+            onClick={() => confirm(t('patients.archiveConfirm')) && archive.mutate()}>{t('common.archive')}</Button>
+        </div>
       )}
     </div>
   );

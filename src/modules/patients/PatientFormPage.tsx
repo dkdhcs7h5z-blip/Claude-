@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +6,8 @@ import { Save } from 'lucide-react';
 import { api } from '@/data';
 import { useAuth } from '@/auth/AuthProvider';
 import { Alert, Button, Card, Checkbox, Field, Input, PageHeader, Select, Spinner, Textarea } from '@/components/ui';
-import { SPECIALTIES, type PatientInput, type Specialty } from '@/data/types';
+import { SPECIALTIES, type PatientInput, type Pregnancy, type PregnancyInput, type Specialty } from '@/data/types';
+import { usePregnancyForm } from '@/modules/obstetrics/PregnancyFormModal';
 import { clinicName } from '@/lib/format';
 import { useClinics, useLang } from '@/lib/queries';
 import { patientCan } from '@/rbac/access';
@@ -29,6 +30,25 @@ function generateMrn(code: string): string {
   return `${code}-${String(Date.now()).slice(-6)}`;
 }
 
+interface PregnancyHandle { ready: boolean; build: (patientId: string) => PregnancyInput }
+
+/** The current pregnancy, edited together with the patient (obstetrics patients). */
+function PregnancySection({ dob, clinicId, pregnancy, handle }: {
+  dob: string; clinicId: string; pregnancy: Pregnancy | null; handle: React.MutableRefObject<PregnancyHandle | null>;
+}) {
+  const { t } = useTranslation();
+  const { dating, buildInput, fields } = usePregnancyForm({ dob, clinicId, pregnancy });
+  handle.current = { ready: !!dating, build: buildInput };
+  return (
+    <Card title={pregnancy ? t('ob.edit') : t('ob.register')}>
+      <div className="space-y-4">
+        {!pregnancy && <p className="text-sm text-slate-500">{t('patients.pregnancyOptional')}</p>}
+        {fields}
+      </div>
+    </Card>
+  );
+}
+
 export function PatientFormPage() {
   const { id } = useParams();
   const editing = !!id;
@@ -46,6 +66,9 @@ export function PatientFormPage() {
   const defaultClinic = creatable.find((m) => m.clinic_id === activeClinicId)?.clinic_id ?? creatable[0]?.clinic_id ?? '';
 
   const existing = useQuery({ queryKey: ['patient', id], queryFn: () => api.getPatient(id!), enabled: editing });
+  const clinical = useQuery({ queryKey: ['clinical', id], queryFn: () => api.getPatientClinical(id!), enabled: editing });
+  const activePregnancy = clinical.data?.pregnancies.find((g) => g.status === 'active') ?? null;
+  const pregnancyRef = useRef<PregnancyHandle | null>(null);
   const [form, setForm] = useState<PatientInput>(() => empty(defaultClinic));
   useEffect(() => {
     if (!editing && !form.clinic_id && defaultClinic) setForm((f) => ({ ...f, clinic_id: defaultClinic }));
@@ -77,11 +100,25 @@ export function PatientFormPage() {
       if (v.visibility === 'private' && !v.primary_physician_id) v.primary_physician_id = user!.id;
       if (v.research_consent && !v.research_consent_at) v.research_consent_at = new Date().toISOString();
       if (!v.research_consent) v.research_consent_at = null;
-      return editing ? api.updatePatient(id!, v) : api.createPatient(v);
+      const saved = editing ? await api.updatePatient(id!, v) : await api.createPatient(v);
+      // pregnancy details entered on the same page
+      const ph = v.specialties.includes('obstetrics') ? pregnancyRef.current : null;
+      if (ph?.ready) {
+        try {
+          const input = { ...ph.build(saved.id), ...(activePregnancy ? {} : { clinic_id: saved.clinic_id }) };
+          if (activePregnancy) await api.updatePregnancy(activePregnancy.id, input);
+          else await api.createPregnancy(input);
+        } catch (e) {
+          // the patient is saved; report the pregnancy problem without losing it
+          window.alert(`${t('patients.pregnancyNotSaved')}\n${(e as Error).message}`);
+        }
+      }
+      return saved;
     },
     onSuccess: (p) => {
-      void qc.invalidateQueries({ queryKey: ['patients'] });
-      void qc.invalidateQueries({ queryKey: ['patient', p.id] });
+      for (const key of [['patients'], ['patient', p.id], ['clinical', p.id], ['pregnancy'], ['ob-worklist'], ['dashboard']]) {
+        void qc.invalidateQueries({ queryKey: key });
+      }
       navigate(`/patients/${p.id}`);
     },
     onError: (e) => setError((e as Error).message),
@@ -96,7 +133,7 @@ export function PatientFormPage() {
     save.mutate();
   };
 
-  if (editing && existing.isLoading) return <Spinner />;
+  if (editing && (existing.isLoading || clinical.isLoading)) return <Spinner />;
   if (editing && !existing.data) return <Alert tone="error">{t('patients.notFound')}</Alert>;
   if (!editing && !can('patient.create')) return <Alert tone="error">{t('errors.forbidden')}</Alert>;
 
@@ -192,6 +229,11 @@ export function PatientFormPage() {
           </div>
         </div>
       </Card>
+
+      {form.specialties.includes('obstetrics') && (
+        <PregnancySection key={activePregnancy?.id ?? 'new'} dob={form.date_of_birth} clinicId={form.clinic_id}
+          pregnancy={activePregnancy} handle={pregnancyRef} />
+      )}
 
       <Card title={t('patients.sections.access')}>
         <div className="space-y-4">
