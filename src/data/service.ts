@@ -54,6 +54,7 @@ export interface DataService {
   createPatient(input: PatientInput): Promise<Patient>;
   updatePatient(id: string, patch: Partial<PatientInput>): Promise<Patient>;
   archivePatient(id: string): Promise<void>;
+  restorePatient(id: string): Promise<void>;
   getPatientClinical(id: string): Promise<PatientClinical>;
 
   // --- documents ----------------------------------------------------------

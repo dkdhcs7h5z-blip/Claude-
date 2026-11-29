@@ -2,7 +2,7 @@ import { useDeferredValue, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Lock, Plus, Search, Users } from 'lucide-react';
+import { Archive, Lock, Plus, Search, Users } from 'lucide-react';
 import { api } from '@/data';
 import { useAuth } from '@/auth/AuthProvider';
 import { Badge, Button, EmptyState, Input, PageHeader, Select, Spinner } from '@/components/ui';
@@ -20,11 +20,12 @@ export function PatientsListPage({ specialty: fixedSpecialty }: { specialty?: Sp
   const clinics = useClinics();
   const [search, setSearch] = useState('');
   const [specialty, setSpecialty] = useState<Specialty | 'all'>(fixedSpecialty ?? 'all');
+  const [archived, setArchived] = useState(false);
   const deferred = useDeferredValue(search);
 
   const q = useQuery({
-    queryKey: ['patients', user?.id, activeClinicId, deferred, specialty],
-    queryFn: () => api.listPatients({ search: deferred, specialty, clinicId: activeClinicId }),
+    queryKey: ['patients', user?.id, activeClinicId, deferred, specialty, archived],
+    queryFn: () => api.listPatients({ search: deferred, specialty, clinicId: activeClinicId, archived }),
     placeholderData: (prev) => prev,
   });
   const clinicById = new Map((clinics.data ?? []).map((c) => [c.id, c]));
@@ -53,7 +54,12 @@ export function PatientsListPage({ specialty: fixedSpecialty }: { specialty?: Sp
               {SPECIALTIES.map((s) => <option key={s} value={s}>{t(`specialty.${s}`)}</option>)}
             </Select>
           )}
+          {!fixedSpecialty && can('patient.delete') && (
+            <Button variant={archived ? 'primary' : 'secondary'} icon={<Archive className="h-4 w-4" />} aria-pressed={archived}
+              onClick={() => setArchived((a) => !a)}>{t('patients.archivedList')}</Button>
+          )}
         </div>
+        {archived && <p className="border-b border-slate-100 bg-amber-50 px-4 py-2 text-sm text-amber-900">{t('patients.archivedHelp')}</p>}
 
         {q.isLoading ? <Spinner /> : !q.data?.length ? (
           <EmptyState icon={<Users className="h-10 w-10" />} title={t('patients.none')} />

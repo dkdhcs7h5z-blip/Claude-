@@ -133,8 +133,9 @@ export class SupabaseService implements DataService {
   }
 
   // --- patients -------------------------------------------------------------
-  async listPatients({ search, specialty, clinicId, limit = 100 }: Parameters<DataService['listPatients']>[0]) {
-    let q = this.sb.from('patients').select('*').is('deleted_at', null).order('updated_at', { ascending: false }).limit(limit);
+  async listPatients({ search, specialty, clinicId, archived = false, limit = 100 }: Parameters<DataService['listPatients']>[0]) {
+    let q = this.sb.from('patients').select('*').order('updated_at', { ascending: false }).limit(limit);
+    q = archived ? q.not('deleted_at', 'is', null) : q.is('deleted_at', null);
     if (clinicId) q = q.eq('clinic_id', clinicId);
     if (specialty && specialty !== 'all') q = q.contains('specialties', [specialty]);
     const term = search ? ilikeTerm(search) : '';
@@ -163,6 +164,10 @@ export class SupabaseService implements DataService {
 
   async archivePatient(id: string) {
     check(await this.sb.from('patients').update({ deleted_at: new Date().toISOString() }).eq('id', id));
+  }
+
+  async restorePatient(id: string) {
+    check(await this.sb.from('patients').update({ deleted_at: null }).eq('id', id));
   }
 
   async getPatientClinical(id: string): Promise<PatientClinical> {

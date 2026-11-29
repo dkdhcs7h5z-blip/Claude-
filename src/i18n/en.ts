@@ -111,6 +111,7 @@ const en = {
     sections: { identity: 'Identity', contact: 'Contact', medical: 'Medical', access: 'Access & consent' },
     tabs: { overview: 'Overview', obstetrics: 'Obstetrics', gynecology: 'Gynecology', infertility: 'Infertility',
             fetal_medicine: 'Fetal medicine', documents: 'Documents', sharing: 'Access', audit: 'Audit trail' },
+    archivedList: 'Archived', archivedHelp: 'Archived patients. Open one and tap Restore to bring it back.', archivedBanner: 'This record is archived: it is hidden from lists, but nothing was deleted.', restore: 'Restore', archiveTitle: 'Archive this record', archiveHelp: 'Hides the patient from all lists. Nothing is deleted, and it can be restored from Patients → Archived.', 
     archived: 'Archived', archiveConfirm: 'Archive this patient? The record is retained but hidden from lists.',
     notFound: 'Patient not found or you are not authorized to view it.',
     requestEmergency: 'Request emergency access',

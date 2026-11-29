@@ -315,12 +315,12 @@ export class DemoService implements DataService {
   }
 
   // --- patients ---------------------------------------------------------------
-  async listPatients({ search, specialty, clinicId, limit = 100 }: Parameters<DataService['listPatients']>[0]) {
+  async listPatients({ search, specialty, clinicId, archived = false, limit = 100 }: Parameters<DataService['listPatients']>[0]) {
     await delay();
     const term = search?.trim().toLowerCase();
     return clone(
       this.patients
-        .filter((p) => !p.deleted_at && this.can(p, 'patient.read'))
+        .filter((p) => (archived ? !!p.deleted_at && this.can(p, 'patient.delete') : !p.deleted_at) && this.can(p, 'patient.read'))
         .filter((p) => !clinicId || p.clinic_id === clinicId)
         .filter((p) => !specialty || specialty === 'all' || p.specialties.includes(specialty))
         .filter((p) => !term || [p.mrn, p.first_name_en, p.last_name_en, p.first_name_ar, p.last_name_ar, p.phone, p.national_id]
@@ -371,6 +371,12 @@ export class DemoService implements DataService {
   async archivePatient(id: string) {
     const p = this.patientOrThrow(id, 'patient.delete');
     p.deleted_at = nowIso();
+    this.log('UPDATE', 'patients', id, { changed_fields: ['deleted_at'] });
+  }
+
+  async restorePatient(id: string) {
+    const p = this.patientOrThrow(id, 'patient.delete');
+    p.deleted_at = null;
     this.log('UPDATE', 'patients', id, { changed_fields: ['deleted_at'] });
   }
 

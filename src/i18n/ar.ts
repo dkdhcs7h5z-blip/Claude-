@@ -114,6 +114,7 @@ const ar: Translation = {
     sections: { identity: 'الهوية', contact: 'التواصل', medical: 'طبي', access: 'الوصول والموافقة' },
     tabs: { overview: 'نظرة عامة', obstetrics: 'التوليد', gynecology: 'أمراض النساء', infertility: 'العقم',
             fetal_medicine: 'طب الأجنة', documents: 'المستندات', sharing: 'الوصول', audit: 'سجل التدقيق' },
+    archivedList: 'المؤرشفات', archivedHelp: 'المريضات المؤرشفات. افتحي الملف واضغطي «استرجاع» لإرجاعه.', archivedBanner: 'هذا الملف مؤرشف: مخفي من القوائم، ولم يُحذف شيء.', restore: 'استرجاع', archiveTitle: 'أرشفة هذا الملف', archiveHelp: 'يُخفي المريضة من كل القوائم. لا يُحذف شيء، ويمكن استرجاعها من المريضات ← المؤرشفات.', 
     archived: 'مؤرشف', archiveConfirm: 'أرشفة هذه المريضة؟ يُحتفظ بالسجل ولكن يُخفى من القوائم.',
     notFound: 'المريضة غير موجودة أو غير مصرّح لك بعرض سجلها.',
     requestEmergency: 'طلب وصول طارئ',

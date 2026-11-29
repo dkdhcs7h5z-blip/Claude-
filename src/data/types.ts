@@ -309,6 +309,8 @@ export interface PatientQuery {
   search?: string;
   specialty?: Specialty | 'all';
   clinicId?: string | null;
+  /** true = only archived records (requires patient.delete) */
+  archived?: boolean;
   limit?: number;
 }
 

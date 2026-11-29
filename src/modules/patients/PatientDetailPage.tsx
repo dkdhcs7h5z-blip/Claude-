@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Archive, ArrowLeft, Lock, Pencil, ShieldAlert, Droplet } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowLeft, Lock, Pencil, ShieldAlert, Droplet } from 'lucide-react';
 import { api } from '@/data';
 import { useAuth } from '@/auth/AuthProvider';
 import { Alert, Badge, Button, Card, EmptyState, Spinner, Tabs } from '@/components/ui';
@@ -81,7 +81,14 @@ export function PatientDetailPage() {
 
   const archive = useMutation({
     mutationFn: () => api.archivePatient(id),
-    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['patients'] }); navigate('/patients'); },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['patients'] }); void qc.invalidateQueries({ queryKey: ['patient', id] });
+      navigate('/patients');
+    },
+  });
+  const restore = useMutation({
+    mutationFn: () => api.restorePatient(id),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['patients'] }); void qc.invalidateQueries({ queryKey: ['patient', id] }); },
   });
 
   const tabs = useMemo(() => {
@@ -151,13 +158,20 @@ export function PatientDetailPage() {
             {allowed('patient.update') && (
               <Button variant="secondary" icon={<Pencil className="h-4 w-4" />} onClick={() => navigate(`/patients/${p.id}/edit`)}>{t('common.edit')}</Button>
             )}
-            {allowed('patient.delete') && !p.deleted_at && (
-              <Button variant="ghost" icon={<Archive className="h-4 w-4" />} loading={archive.isPending}
-                onClick={() => confirm(t('patients.archiveConfirm')) && archive.mutate()}>{t('common.archive')}</Button>
-            )}
           </div>
         </div>
       </div>
+
+      {p.deleted_at && (
+        <Alert tone="warning">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span>{t('patients.archivedBanner')}</span>
+            {allowed('patient.delete') && (
+              <Button size="sm" icon={<ArchiveRestore className="h-4 w-4" />} loading={restore.isPending} onClick={() => restore.mutate()}>{t('patients.restore')}</Button>
+            )}
+          </div>
+        </Alert>
+      )}
 
       <Tabs tabs={tabs} value={tab} onChange={setTab} />
 
@@ -175,6 +189,14 @@ export function PatientDetailPage() {
               )
             ) : <Alert tone="info">{t('patients.noClinicalAccess')}</Alert>}
           </div>
+          {allowed('patient.delete') && !p.deleted_at && (
+            <div className="rounded-xl border border-red-200 p-4 lg:col-span-3">
+              <p className="text-sm font-semibold text-red-800">{t('patients.archiveTitle')}</p>
+              <p className="mt-1 text-sm text-slate-600">{t('patients.archiveHelp')}</p>
+              <Button className="mt-3" variant="secondary" icon={<Archive className="h-4 w-4" />} loading={archive.isPending}
+                onClick={() => confirm(t('patients.archiveConfirm')) && archive.mutate()}>{t('common.archive')}</Button>
+            </div>
+          )}
         </div>
       )}
 
