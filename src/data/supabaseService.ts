@@ -8,7 +8,7 @@ import type {
   AntenatalVisitRow, Delivery, FetalAssessment, Newborn, ObstetricWorklistRow, Pregnancy,
   AccessGrant, AuditEvent, Clinic, DashboardStats, DocumentMeta, MyAccess, Patient,
   PatientClinical, Profile, ResearchProject, StaffMember,
-  PmbCard, PmbFollowup,
+  PmbCard, PmbFollowup, PmbWorklistRow,
   FetalMedicineDetail, FmAnomalyScan, FmCfdna, FmDoppler, FmFirstTrimester, FmProcedure, FmWorklistRow,
 } from './types';
 import { buildStoragePath, MAX_UPLOAD_BYTES, sha256Hex } from '@/lib/files';
@@ -489,6 +489,19 @@ export class SupabaseService implements DataService {
 
   async recordMenopauseAssessment(patientId: string, a: Parameters<DataService['recordMenopauseAssessment']>[1]) {
     check(await this.sb.from('menopause_assessments').insert({ ...a, patient_id: patientId, clinic_id: await this.patientClinic(patientId) }));
+  }
+
+  async listPmbWorklist(clinicId?: string | null) {
+    let q = this.sb.from('pmb_cards')
+      .select('*, patient:patients!inner(id, mrn, first_name_en, last_name_en, first_name_ar, last_name_ar, date_of_birth, clinic_id, deleted_at)')
+      .is('patient.deleted_at', null).order('card_date', { ascending: false }).limit(500);
+    if (clinicId) q = q.eq('clinic_id', clinicId);
+    const cards = check(await q) as Array<PmbCard & { patient: PmbWorklistRow['patient'] }>;
+    const latest = new Map<string, (typeof cards)[number]>();
+    for (const c of cards) if (!latest.has(c.patient_id)) latest.set(c.patient_id, c);
+    const ids = [...latest.values()].map((c) => c.id);
+    const fu = ids.length ? check(await this.sb.from('pmb_followups').select('*').in('card_id', ids).order('visit_date')) as PmbFollowup[] : [];
+    return [...latest.values()].map(({ patient, ...card }) => ({ card, patient, followups: fu.filter((f) => f.card_id === card.id) }));
   }
 
   async savePmbCard(patientId: string, card: Parameters<DataService['savePmbCard']>[1], cardId?: string) {

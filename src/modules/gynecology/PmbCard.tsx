@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { CalendarPlus, ClipboardList, Pencil } from 'lucide-react';
 import { api } from '@/data';
-import { Alert, Badge, Button, Card, EmptyState, Field, Input, Modal, Textarea } from '@/components/ui';
+import { Alert, Badge, Button, Card, EmptyState, Field, Input, Modal, Spinner, Textarea } from '@/components/ui';
 import type { Patient, PmbCard as PmbCardT, PmbCardInput, PmbFollowup, PmbFollowupInput } from '@/data/types';
 import { bmiOf, pmbAlerts } from '@/clinical/postmenopause';
 import { todayIso } from '@/clinical/obstetrics';
@@ -25,7 +25,9 @@ const LAB_LABEL: Record<(typeof LABS)[number], string> = { lab_cbc: 'cbc', lab_g
 
 function useInvalidate(patientId: string) {
   const qc = useQueryClient();
-  return () => { void qc.invalidateQueries({ queryKey: ['gyn', patientId] }); void qc.invalidateQueries({ queryKey: ['patient', patientId] }); };
+  return () => {
+    for (const k of [['gyn', patientId], ['patient', patientId], ['pmb-worklist']]) void qc.invalidateQueries({ queryKey: k });
+  };
 }
 
 function emptyCard(menopauseAge: number | null): PmbCardInput {
@@ -294,4 +296,12 @@ export function PmbCardSection({ patient, cards, followups, menopauseAge, canWri
       {modal && typeof modal === 'object' && card && <FollowupModal patientId={patient.id} cardId={card.id} visit={modal.visit} onClose={() => setModal(null)} />}
     </Card>
   );
+}
+
+/** Post-menopause section of the patient file (uses the gynecology record). */
+export function PostMenopauseSection({ patient, canWrite }: { patient: Patient; canWrite: boolean }) {
+  const q = useQuery({ queryKey: ['gyn', patient.id], queryFn: () => api.getGynDetail(patient.id) });
+  if (q.isLoading || !q.data) return <Spinner />;
+  return <PmbCardSection patient={patient} cards={q.data.pmb_cards} followups={q.data.pmb_followups}
+    menopauseAge={q.data.profile?.menopause_age ?? null} canWrite={canWrite} />;
 }

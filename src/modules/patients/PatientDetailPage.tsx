@@ -18,11 +18,12 @@ import { InfertilityTab } from '@/modules/infertility/InfertilityTab';
 import { CyclesPanel, EncountersPanel } from './ClinicalPanels';
 import { ObstetricsTab } from '@/modules/obstetrics/ObstetricsTab';
 import { GynecologyTab } from '@/modules/gynecology/GynecologyTab';
+import { PostMenopauseSection } from '@/modules/gynecology/PmbCard';
 import { DocumentsTab } from './DocumentsTab';
 import { EmergencyAccessButton, SharingTab } from './SharingTab';
 import { AuditTable } from '@/modules/admin/AuditTable';
 
-type TabId = 'overview' | Specialty | 'documents' | 'sharing' | 'audit';
+type TabId = 'overview' | Specialty | 'postmenopause' | 'documents' | 'sharing' | 'audit';
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -97,11 +98,16 @@ export function PatientDetailPage() {
   const ALL = ['obstetrics', 'gynecology', 'infertility', 'fetal_medicine'] as const;
   const specialtySections = !p || !allowed('clinical.read') ? []
     : ALL.filter((sp) => p.specialties.includes(sp) || extra.includes(sp) || tab === sp);
-  const addable = !p || !allowed('clinical.read') || !allowed('clinical.write') ? []
-    : ALL.filter((sp) => inScope(sp) && !specialtySections.includes(sp));
+  const gynQ = useQuery({ queryKey: ['gyn', id], queryFn: () => api.getGynDetail(id), enabled: !!p && allowed('clinical.read') && inScope('gynecology') });
+  const [pmbAdded, setPmbAdded] = useState(false);
+  const showPmb = !!p && allowed('clinical.read') && inScope('gynecology') && (pmbAdded || tab === 'postmenopause' || !!gynQ.data?.pmb_cards.length
+    || ['postmenopausal', 'surgical'].includes(gynQ.data?.profile?.menopause_status ?? ''));
+  const addable: Array<Specialty | 'postmenopause'> = !p || !allowed('clinical.read') || !allowed('clinical.write') ? []
+    : [...ALL.filter((sp) => inScope(sp) && !specialtySections.includes(sp)), ...(!showPmb && inScope('gynecology') ? ['postmenopause' as const] : [])];
   const sections: Array<{ id: TabId; label: string }> = !p ? [] : [
     { id: 'overview', label: t('patients.tabs.overview') },
     ...specialtySections.map((sp) => ({ id: sp as TabId, label: t(`patients.tabs.${sp}`) })),
+    ...(showPmb ? [{ id: 'postmenopause' as TabId, label: t('patients.tabs.postmenopause') }] : []),
     ...(allowed('document.read') ? [{ id: 'documents' as TabId, label: t('patients.tabs.documents') }] : []),
     { id: 'sharing', label: t('patients.tabs.sharing') },
     ...(can('audit.read', p.clinic_id) ? [{ id: 'audit' as TabId, label: t('patients.tabs.audit') }] : []),
@@ -219,12 +225,19 @@ export function PatientDetailPage() {
         </section>
       ))}
 
+      {showPmb && (
+        <section id="sec-postmenopause" className="scroll-mt-16 space-y-3">
+          <h2 className="border-b border-slate-200 pb-2 text-lg font-semibold text-slate-900">{t('patients.tabs.postmenopause')}</h2>
+          <PostMenopauseSection patient={p} canWrite={allowed('clinical.write')} />
+        </section>
+      )}
+
       {addable.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-slate-300 p-3 text-sm">
           <span className="text-slate-600">{t('patients.addSection')}</span>
           {addable.map((sp) => (
             <Button key={sp} size="sm" variant="secondary" icon={<Plus className="h-3.5 w-3.5" />}
-              onClick={() => { setExtra((x) => [...x, sp]); setTimeout(() => jump(sp), 150); }}>{t(`patients.tabs.${sp}`)}</Button>
+              onClick={() => { if (sp === 'postmenopause') setPmbAdded(true); else setExtra((x) => [...x, sp]); setTimeout(() => jump(sp), 150); }}>{t(`patients.tabs.${sp}`)}</Button>
           ))}
         </div>
       )}

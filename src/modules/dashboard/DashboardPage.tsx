@@ -65,14 +65,14 @@ export function DashboardPage() {
       {clinical && (
         <div>
           <h2 className="mb-3 text-sm font-semibold text-slate-700">{t('dashboard.quickAccess')}</h2>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {SPECIALTY_NAV.filter((m) => inScope(m.specialty!)).map((m) => (
               <Link key={m.key} to={m.path} className="card group flex flex-col gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
                 <div className="flex items-center justify-between">
                   <Badge tone={m.tone}><m.icon className="h-4 w-4" /></Badge>
                   <ChevronRight className="h-4 w-4 text-slate-300 transition group-hover:text-slate-500 rtl:rotate-180" />
                 </div>
-                <span className="text-sm font-semibold text-slate-800">{t(`specialty.${m.specialty}`)}</span>
+                <span className="text-sm font-semibold text-slate-800">{t(m.label)}</span>
               </Link>
             ))}
           </div>

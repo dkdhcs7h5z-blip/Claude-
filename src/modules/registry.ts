@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Users, Baby, Flower2, Microscope, HeartPulse, FlaskConical, UserCog, ShieldCheck,
-  ScrollText, Settings, type LucideIcon,
+  ScrollText, Settings, Sunset, type LucideIcon,
 } from 'lucide-react';
 import type { Permission } from '@/rbac/permissions';
 import type { Specialty } from '@/data/types';
@@ -30,6 +30,8 @@ export const NAV_ITEMS: NavItem[] = [
     perms: ['clinical.read'], specialty: 'obstetrics', tone: 'pink' },
   { key: 'gynecology', path: '/gynecology', icon: Flower2, label: 'nav.gynecology', section: 'specialties',
     perms: ['clinical.read'], specialty: 'gynecology', tone: 'violet' },
+  { key: 'postmenopause', path: '/post-menopause', icon: Sunset, label: 'nav.postmenopause', section: 'specialties',
+    perms: ['clinical.read'], specialty: 'gynecology', tone: 'amber' },
   { key: 'infertility', path: '/infertility', icon: Microscope, label: 'nav.infertility', section: 'specialties',
     perms: ['clinical.read'], specialty: 'infertility', tone: 'teal' },
   { key: 'fetal_medicine', path: '/fetal-medicine', icon: HeartPulse, label: 'nav.fetal_medicine', section: 'specialties',

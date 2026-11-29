@@ -1101,6 +1101,21 @@ export class DemoService implements DataService {
     this.log('INSERT', 'menopause_assessments', patientId);
   }
 
+  async listPmbWorklist(clinicId?: string | null) {
+    await delay();
+    const latest = new Map<string, PmbCard>();
+    for (const c of [...this.pmbCards].sort((a, b) => b.card_date.localeCompare(a.card_date))) if (!latest.has(c.patient_id)) latest.set(c.patient_id, c);
+    return [...latest.values()].flatMap((card) => {
+      const p = this.patients.find((x) => x.id === card.patient_id);
+      if (!p || p.deleted_at || !this.can(p, 'clinical.read') || (clinicId && card.clinic_id !== clinicId)) return [];
+      return [clone({
+        card, followups: this.pmbFollowups.filter((f) => f.card_id === card.id).sort((a, b) => a.visit_date.localeCompare(b.visit_date)),
+        patient: { id: p.id, mrn: p.mrn, first_name_en: p.first_name_en, last_name_en: p.last_name_en, first_name_ar: p.first_name_ar,
+          last_name_ar: p.last_name_ar, date_of_birth: p.date_of_birth, clinic_id: p.clinic_id },
+      })];
+    });
+  }
+
   async savePmbCard(patientId: string, card: Parameters<DataService['savePmbCard']>[1], cardId?: string) {
     await delay();
     const p = this.patientOrThrow(patientId, 'clinical.write');

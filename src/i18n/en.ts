@@ -19,6 +19,7 @@ const en = {
     gynecology: 'Gynecology',
     infertility: 'Infertility & IVF',
     fetal_medicine: 'Fetal Medicine',
+    postmenopause: 'Post-menopause',
     research: 'Research',
     staff: 'Staff & Roles',
     roles: 'Permission Matrix',
@@ -109,7 +110,7 @@ const en = {
     researchConsentHelp: 'Allows enrollment in approved research projects (de-identified).', notes: 'Administrative notes',
     nameRequired: 'Enter first and last name in English or Arabic.',
     sections: { identity: 'Identity', contact: 'Contact', medical: 'Medical', access: 'Access & consent' },
-    tabs: { overview: 'Overview', obstetrics: 'Obstetrics', gynecology: 'Gynecology', infertility: 'Infertility',
+    tabs: { postmenopause: 'Post-menopause', overview: 'Overview', obstetrics: 'Obstetrics', gynecology: 'Gynecology', infertility: 'Infertility',
             fetal_medicine: 'Fetal medicine', documents: 'Documents', sharing: 'Access', audit: 'Audit trail' },
     pregnancyOptional: 'Fill in the dating (e.g. last menstrual period) to register the current pregnancy with this patient. Leave it empty if she is not pregnant.', pregnancyNotSaved: 'The patient was saved, but the pregnancy was not:', 
     jumpTo: 'Jump to section', addSection: 'Add a section:', 
@@ -216,6 +217,7 @@ const en = {
   gyn: gynEn,
   ivf: ivfEn,
   fm: fmEn,
+  pmbList: { title: 'Post-menopause', subtitle: 'Post-menopause & PMB cards — bleeding work-up and follow-up', none: 'No post-menopause cards yet. Open a patient and tap Start PMB card.', cols: { patient: 'Patient', card: 'Card', et: 'Endometrium', bleeding: 'Bleeding', next: 'Next visit', alerts: 'Alerts' }, filters: { all: 'All', bleeding: 'Bleeding', thick: 'Endometrium > 4 mm', due: 'Follow-up due' } },
   team: teamEn,
 };
 

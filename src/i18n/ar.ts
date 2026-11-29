@@ -22,6 +22,7 @@ const ar: Translation = {
     gynecology: 'أمراض النساء',
     infertility: 'العقم وأطفال الأنابيب',
     fetal_medicine: 'طب الأجنة',
+    postmenopause: 'ما بعد انقطاع الطمث',
     research: 'الأبحاث',
     staff: 'الفريق والأدوار',
     roles: 'مصفوفة الصلاحيات',
@@ -112,7 +113,7 @@ const ar: Translation = {
     researchConsentHelp: 'يسمح بإدراجها في مشاريع بحثية معتمدة (ببيانات مجهّلة).', notes: 'ملاحظات إدارية',
     nameRequired: 'أدخل الاسم الأول واسم العائلة بالعربية أو الإنجليزية.',
     sections: { identity: 'الهوية', contact: 'التواصل', medical: 'طبي', access: 'الوصول والموافقة' },
-    tabs: { overview: 'نظرة عامة', obstetrics: 'التوليد', gynecology: 'أمراض النساء', infertility: 'العقم',
+    tabs: { postmenopause: 'ما بعد انقطاع الطمث', overview: 'نظرة عامة', obstetrics: 'التوليد', gynecology: 'أمراض النساء', infertility: 'العقم',
             fetal_medicine: 'طب الأجنة', documents: 'المستندات', sharing: 'الوصول', audit: 'سجل التدقيق' },
     pregnancyOptional: 'أدخلي تأريخ الحمل (مثل أول يوم في آخر دورة) لتسجيل الحمل الحالي مع المريضة. اتركيه فارغًا إذا لم تكن حاملًا.', pregnancyNotSaved: 'تم حفظ المريضة، لكن لم يُحفظ الحمل:', 
     jumpTo: 'الانتقال إلى قسم', addSection: 'إضافة قسم:', 
@@ -219,6 +220,7 @@ const ar: Translation = {
   gyn: gynAr,
   ivf: ivfAr,
   fm: fmAr,
+  pmbList: { title: 'ما بعد انقطاع الطمث', subtitle: 'بطاقات ما بعد انقطاع الطمث والنزيف — التقييم والمتابعة', none: 'لا توجد بطاقات بعد. افتحي ملف المريضة واضغطي «بدء البطاقة».', cols: { patient: 'المريضة', card: 'البطاقة', et: 'البطانة', bleeding: 'النزيف', next: 'الزيارة القادمة', alerts: 'التنبيهات' }, filters: { all: 'الكل', bleeding: 'نزيف', thick: 'البطانة > ٤ مم', due: 'متابعة متأخرة' } },
   team: teamAr,
 };
 

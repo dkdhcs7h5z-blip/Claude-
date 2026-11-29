@@ -17,6 +17,7 @@ const GynecologyPage = lazy(() => import('@/modules/gynecology/GynecologyPage').
 const InfertilityPage = lazy(() => import('@/modules/infertility/InfertilityPage').then((m) => ({ default: m.InfertilityPage })));
 const CryostoragePage = lazy(() => import('@/modules/infertility/CryostoragePage').then((m) => ({ default: m.CryostoragePage })));
 const FetalMedicinePage = lazy(() => import('@/modules/fetal-medicine/FetalMedicinePage').then((m) => ({ default: m.FetalMedicinePage })));
+const PostMenopausePage = lazy(() => import('@/modules/postmenopause/PostMenopausePage').then((m) => ({ default: m.PostMenopausePage })));
 const ObstetricsPage = lazy(() => import('@/modules/obstetrics/ObstetricsPage').then((m) => ({ default: m.ObstetricsPage })));
 const AntenatalCardPage = lazy(() => import('@/modules/obstetrics/AntenatalCardPage').then((m) => ({ default: m.AntenatalCardPage })));
 const ResearchPage = lazy(() => import('@/modules/research/ResearchPage').then((m) => ({ default: m.ResearchPage })));
@@ -66,6 +67,7 @@ export default function App() {
             <Route path="obstetrics" element={<P perm="clinical.read"><ObstetricsPage /></P>} />
             <Route path="gynecology" element={<P perm="clinical.read"><GynecologyPage /></P>} />
             <Route path="infertility" element={<P perm="clinical.read"><InfertilityPage /></P>} />
+            <Route path="post-menopause" element={<P perm="clinical.read"><PostMenopausePage /></P>} />
             <Route path="fetal-medicine" element={<P perm="clinical.read"><FetalMedicinePage /></P>} />
             <Route path="infertility/cryostorage" element={<P perm="clinical.read"><CryostoragePage /></P>} />
             <Route path="research" element={<P perm={['research.access', 'research.manage']}><ResearchPage /></P>} />

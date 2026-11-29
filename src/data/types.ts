@@ -760,6 +760,11 @@ export interface PmbFollowup {
   plan: string | null;
   next_visit: string | null;
 }
+export interface PmbWorklistRow {
+  card: PmbCard;
+  followups: PmbFollowup[];
+  patient: Pick<Patient, 'id' | 'mrn' | 'first_name_en' | 'last_name_en' | 'first_name_ar' | 'last_name_ar' | 'date_of_birth' | 'clinic_id'>;
+}
 export type PmbFollowupInput = Omit<PmbFollowup, 'id' | 'card_id' | 'patient_id' | 'clinic_id'>;
 
 export interface LabResult {
