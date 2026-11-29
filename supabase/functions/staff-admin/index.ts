@@ -135,8 +135,15 @@ Deno.serve(async (req) => {
       if (!str('full_name_en')?.trim() && !str('full_name_ar')?.trim()) return json({ error: 'Enter your name' }, 400);
       const { userId, code } = await createAccount(admin, { full_name_en: str('full_name_en'), full_name_ar: str('full_name_ar'), title: str('title') });
       await admin.from('profiles').update({ is_super_admin: true }).eq('id', userId);
-      const { data: existing } = await admin.from('clinics').select('id').eq('code', clinicCode).maybeSingle();
-      if (!existing) await admin.from('clinics').insert({ code: clinicCode, name_en: clinicName, name_ar: str('clinic_name_ar')?.trim() || clinicName });
+      let { data: clinic } = await admin.from('clinics').select('id').eq('code', clinicCode).maybeSingle();
+      if (!clinic) {
+        const { data: created, error: cErr } = await admin.from('clinics')
+          .insert({ code: clinicCode, name_en: clinicName, name_ar: str('clinic_name_ar')?.trim() || clinicName }).select('id').single();
+        if (cErr) return json({ error: cErr.message }, 400);
+        clinic = created;
+      }
+      // the owner is also a member, so clinic pickers list the clinic for them
+      await admin.from('clinic_memberships').insert({ user_id: userId, clinic_id: clinic!.id, role: 'consultant', is_active: true });
       await admin.from('audit_log').insert({ actor_id: userId, action: 'CODE_ISSUED', context: { via: 'staff-admin', kind: 'bootstrap' } });
       return json({ user_id: userId, code });
     }

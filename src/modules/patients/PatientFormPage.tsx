@@ -8,7 +8,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { Alert, Button, Card, Checkbox, Field, Input, PageHeader, Select, Spinner, Textarea } from '@/components/ui';
 import { SPECIALTIES, type PatientInput, type Specialty } from '@/data/types';
 import { clinicName } from '@/lib/format';
-import { useLang } from '@/lib/queries';
+import { useClinics, useLang } from '@/lib/queries';
 import { patientCan } from '@/rbac/access';
 
 const empty = (clinicId: string): PatientInput => ({
@@ -38,11 +38,18 @@ export function PatientFormPage() {
   const qc = useQueryClient();
   const { access, activeClinicId, user, can } = useAuth();
 
-  const creatable = (access?.memberships ?? []).filter((m) => access?.is_super_admin || m.permissions.includes('patient.create'));
+  const allClinics = useClinics();
+  // The owner can register patients in every clinic, member or not.
+  const creatable = access?.is_super_admin
+    ? (allClinics.data ?? []).filter((c) => c.is_active).map((c) => ({ clinic_id: c.id, clinic_code: c.code, clinic_name_en: c.name_en, clinic_name_ar: c.name_ar }))
+    : (access?.memberships ?? []).filter((m) => m.permissions.includes('patient.create'));
   const defaultClinic = creatable.find((m) => m.clinic_id === activeClinicId)?.clinic_id ?? creatable[0]?.clinic_id ?? '';
 
   const existing = useQuery({ queryKey: ['patient', id], queryFn: () => api.getPatient(id!), enabled: editing });
   const [form, setForm] = useState<PatientInput>(() => empty(defaultClinic));
+  useEffect(() => {
+    if (!editing && !form.clinic_id && defaultClinic) setForm((f) => ({ ...f, clinic_id: defaultClinic }));
+  }, [editing, form.clinic_id, defaultClinic]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
