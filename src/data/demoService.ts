@@ -1,5 +1,6 @@
 import type { DataService, AuthUser } from './service';
 import type {
+  PmbCard, PmbFollowup,
   FetalMedicineDetail, FmAnomalyScan, FmCfdna, FmDoppler, FmFirstTrimester, FmProcedure, FmWorklistRow, FmFetusInput,
   LabResult, MenopauseAssessment, UrogynAssessment, CryoRow, Embryo, EmbryoTransfer, FertilityCycle, FertilityProfile,
   FertilityWorklistRow, SemenAnalysis, StimulationMonitoring,
@@ -21,6 +22,7 @@ import {
   DEMO_VISITS, DEMO_VISIT_ENCOUNTERS, DEMO_DELIVERIES, DEMO_NEWBORNS,
   DEMO_LABS, DEMO_MRS, DEMO_ICIQ, DEMO_FERTILITY_PROFILES, DEMO_SEMEN, DEMO_MONITORING, DEMO_EMBRYOS, DEMO_TRANSFERS,
   DEMO_GYN_PROFILES, DEMO_GYN_VISITS, DEMO_GYN_ENCOUNTERS, DEMO_GYN_US, DEMO_SCREENINGS, DEMO_COLPOSCOPIES, DEMO_GYN_PROCEDURES,
+  DEMO_PMB_CARDS, DEMO_PMB_FOLLOWUPS,
   DEMO_FM_SCANS, DEMO_FM_FIRST, DEMO_FM_ANOMALY, DEMO_FM_DOPPLER, DEMO_FM_CFDNA, DEMO_FM_PROCEDURES,
   DEMO_DELIVERIES_EXTRA, DEMO_SCANS, DEMO_BIOMETRY_SEED, DEMO_POSTNATAL, DEMO_POSTNATAL_ENCOUNTERS, DEMO_LABOUR,
 } from './demoData';
@@ -111,6 +113,8 @@ export class DemoService implements DataService {
   private embryos: Embryo[] = clone(DEMO_EMBRYOS);
   private transfers: EmbryoTransfer[] = clone(DEMO_TRANSFERS);
   private mrs: MenopauseAssessment[] = clone(DEMO_MRS);
+  private pmbCards: PmbCard[] = clone(DEMO_PMB_CARDS);
+  private pmbFollowups: PmbFollowup[] = clone(DEMO_PMB_FOLLOWUPS);
   private iciq: UrogynAssessment[] = clone(DEMO_ICIQ);
   private biometry: FetalBiometry[] = clone(DEMO_BIOMETRY_SEED).map((b) => ({ ...b, efw_g: hadlockEfw(b.hc_mm, b.ac_mm, b.fl_mm) ?? b.efw_g }));
   private postnatal: PostnatalVisit[] = clone(DEMO_POSTNATAL);
@@ -573,7 +577,7 @@ export class DemoService implements DataService {
       labour_observations: this.labour, deliveries: this.deliveries, newborns: this.newborns, postnatal_visits: this.postnatal,
       gyn_profiles: this.gynProfiles, gyn_visits: this.gynVisits, gyn_ultrasounds: this.gynUs, cervical_screenings: this.screenings,
       colposcopies: this.colposcopies, gyn_procedures: this.gynProcedures, lab_results: this.labs, menopause_assessments: this.mrs,
-      urogyn_assessments: this.iciq, fertility_profiles: this.fertilityProfiles, semen_analyses: this.semen, fertility_cycles: this.cycles,
+      urogyn_assessments: this.iciq, pmb_cards: this.pmbCards, pmb_followups: this.pmbFollowups, fertility_profiles: this.fertilityProfiles, semen_analyses: this.semen, fertility_cycles: this.cycles,
       stimulation_monitoring: this.monitoring, embryos: this.embryos, embryo_transfers: this.transfers,
       fm_first_trimester: this.fmFirst, fm_anomaly_scans: this.fmAnomaly, fm_dopplers: this.fmDoppler, fm_cfdna: this.fmCfdna,
       fm_procedures: this.fmProcedures, audit_log: this.audit,
@@ -913,7 +917,7 @@ export class DemoService implements DataService {
     await delay(80);
     const p = this.patients.find((x) => x.id === patientId);
     if (!p || !this.can(p, 'clinical.read')) {
-      return { profile: null, visits: [], ultrasounds: [], screenings: [], colposcopies: [], procedures: [], labs: [], menopause_assessments: [], urogyn_assessments: [] };
+      return { profile: null, visits: [], ultrasounds: [], screenings: [], colposcopies: [], procedures: [], labs: [], menopause_assessments: [], urogyn_assessments: [], pmb_cards: [], pmb_followups: [] };
     }
     const visits: GynVisitRow[] = this.gynVisits.filter((v) => v.patient_id === patientId)
       .map((v) => ({ v, e: this.encounters.find((e) => e.id === v.encounter_id)! }))
@@ -934,6 +938,8 @@ export class DemoService implements DataService {
       labs: by(this.labs).sort((a, b) => a.collected_at.localeCompare(b.collected_at)),
       menopause_assessments: by(this.mrs).sort((a, b) => a.assessed_at.localeCompare(b.assessed_at)),
       urogyn_assessments: by(this.iciq).sort((a, b) => a.assessed_at.localeCompare(b.assessed_at)),
+      pmb_cards: by(this.pmbCards).sort((a, b) => a.card_date.localeCompare(b.card_date)),
+      pmb_followups: by(this.pmbFollowups).sort((a, b) => a.visit_date.localeCompare(b.visit_date)),
     });
   }
 
@@ -1093,6 +1099,41 @@ export class DemoService implements DataService {
     this.mrs.push({ ...a, id: crypto.randomUUID(), patient_id: patientId, clinic_id: this.clinicFor(patientId), somatic, psychological, urogenital,
       total: somatic + psychological + urogenital, recorded_by: this.currentId });
     this.log('INSERT', 'menopause_assessments', patientId);
+  }
+
+  async savePmbCard(patientId: string, card: Parameters<DataService['savePmbCard']>[1], cardId?: string) {
+    await delay();
+    const p = this.patientOrThrow(patientId, 'clinical.write');
+    if (card.card_date > todayIso()) throw new Error('Card date cannot be in the future');
+    if ((card.bp_systolic == null) !== (card.bp_diastolic == null)) throw new Error('Enter both systolic and diastolic pressure');
+    if (cardId) {
+      const c = this.pmbCards.find((x) => x.id === cardId && x.patient_id === patientId);
+      if (!c) throw new Error('Card not found');
+      Object.assign(c, card);
+      this.log('UPDATE', 'pmb_cards', patientId);
+    } else {
+      this.pmbCards.push({ ...card, id: crypto.randomUUID(), patient_id: patientId, clinic_id: p.clinic_id });
+      if (!p.specialties.includes('gynecology')) p.specialties = [...p.specialties, 'gynecology'];
+      this.log('INSERT', 'pmb_cards', patientId);
+    }
+  }
+
+  async recordPmbFollowup(cardId: string, f: Parameters<DataService['recordPmbFollowup']>[1], followupId?: string) {
+    await delay();
+    const c = this.pmbCards.find((x) => x.id === cardId);
+    if (!c) throw new Error('Card not found');
+    this.patientOrThrow(c.patient_id, 'clinical.write');
+    if (f.visit_date > todayIso()) throw new Error('Visit date cannot be in the future');
+    if (f.next_visit && f.next_visit <= f.visit_date) throw new Error('Next visit must be after the visit');
+    if ((f.bp_systolic == null) !== (f.bp_diastolic == null)) throw new Error('Enter both systolic and diastolic pressure');
+    if (followupId) {
+      const x = this.pmbFollowups.find((y) => y.id === followupId && y.card_id === cardId);
+      if (!x) throw new Error('Visit not found');
+      Object.assign(x, f);
+    } else {
+      this.pmbFollowups.push({ ...f, id: crypto.randomUUID(), card_id: cardId, patient_id: c.patient_id, clinic_id: c.clinic_id });
+    }
+    this.log(followupId ? 'UPDATE' : 'INSERT', 'pmb_followups', c.patient_id);
   }
 
   async recordUrogynAssessment(patientId: string, a: Parameters<DataService['recordUrogynAssessment']>[1]) {

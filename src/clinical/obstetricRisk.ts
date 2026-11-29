@@ -129,7 +129,8 @@ export type AlertCode =
   | 'storage_consent_expired' | 'storage_consent_expiring' | 'beta_hcg_due' | 'poor_responder' | 'hyper_responder'
   | 'iui_unlikely' | 'azoospermia' | 'tubal_blocked'
   // fetal medicine
-  | import('./fetalMedicine').FmAlertCode;
+  | import('./fetalMedicine').FmAlertCode
+  | (typeof import('./postmenopause').PMB_ALERT_CODES)[number];
 
 export interface ClinicalAlert {
   code: AlertCode;

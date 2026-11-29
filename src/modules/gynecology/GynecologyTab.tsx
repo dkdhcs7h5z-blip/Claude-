@@ -15,6 +15,7 @@ import { GynVisitModal, HistoryModal, UltrasoundModal } from './GynModals';
 import { ScreeningSection, statusTone } from './ScreeningSection';
 import { ProceduresSection } from './ProceduresSection';
 import { LabsCard, MenopauseCard, OvarianRiskBlock, UrogynCard } from './Assessments';
+import { PmbCardSection } from './PmbCard';
 
 const iotaTone = { benign: 'green', malignant: 'red', inconclusive: 'amber' } as const;
 
@@ -151,6 +152,10 @@ export function GynecologyTab({ patient, canWrite }: { patient: Patient; canWrit
           )}
         </div>
       </div>
+
+      {(d.postmenopausal || det.pmb_cards.length > 0 || det.visits.some((v) => v.complaints.includes('pmb'))) && (
+        <PmbCardSection patient={patient} cards={det.pmb_cards} followups={det.pmb_followups} menopauseAge={p?.menopause_age ?? null} canWrite={canWrite} />
+      )}
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
         <div className="min-w-0 space-y-5 xl:col-span-2">

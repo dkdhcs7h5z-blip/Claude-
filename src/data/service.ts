@@ -1,4 +1,5 @@
 import type {
+  PmbCardInput, PmbFollowupInput,
   MembershipPatch, NewStaffMember, OwnerSetup,
   FetalMedicineDetail, FmCfdna, FmCfdnaInput, FmFetusInput, FmProcedure, FmProcedureInput, FmScanType, FmWorklistRow,
   CryoRow, EmbryoInput, EmbryoTransfer, EmbryoTransferInput, FertilityCycle, FertilityCycleInput, FertilityDetail,
@@ -151,5 +152,8 @@ export interface DataService {
   updateCfdna(id: string, patch: Partial<FmCfdna>): Promise<void>;
   recordFmProcedure(pregnancyId: string, p: FmProcedureInput): Promise<void>;
   updateFmProcedure(id: string, patch: Partial<FmProcedure>): Promise<void>;
+  /** Creates (no cardId) or updates the Post-menopause & PMB card. */
+  savePmbCard(patientId: string, card: PmbCardInput, cardId?: string): Promise<void>;
+  recordPmbFollowup(cardId: string, f: PmbFollowupInput, followupId?: string): Promise<void>;
   recordUrogynAssessment(patientId: string, a: { assessed_at: string; frequency: number; amount: number; interference: number; leak_situations: string[]; notes: string | null }): Promise<void>;
 }

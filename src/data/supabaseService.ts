@@ -8,6 +8,7 @@ import type {
   AntenatalVisitRow, Delivery, FetalAssessment, Newborn, ObstetricWorklistRow, Pregnancy,
   AccessGrant, AuditEvent, Clinic, DashboardStats, DocumentMeta, MyAccess, Patient,
   PatientClinical, Profile, ResearchProject, StaffMember,
+  PmbCard, PmbFollowup,
   FetalMedicineDetail, FmAnomalyScan, FmCfdna, FmDoppler, FmFirstTrimester, FmProcedure, FmWorklistRow,
 } from './types';
 import { buildStoragePath, MAX_UPLOAD_BYTES, sha256Hex } from '@/lib/files';
@@ -30,7 +31,7 @@ export const EXPORT_TABLES = [
   'clinics', 'profiles', 'clinic_memberships', 'patients', 'patient_access_grants', 'encounters', 'documents',
   'pregnancies', 'antenatal_visits', 'fetal_assessments', 'fetal_biometry', 'labour_observations', 'deliveries', 'newborns', 'postnatal_visits',
   'gyn_profiles', 'gyn_visits', 'gyn_ultrasounds', 'cervical_screenings', 'colposcopies', 'gyn_procedures', 'lab_results',
-  'menopause_assessments', 'urogyn_assessments',
+  'menopause_assessments', 'urogyn_assessments', 'pmb_cards', 'pmb_followups',
   'fertility_profiles', 'semen_analyses', 'fertility_cycles', 'stimulation_monitoring', 'embryos', 'embryo_transfers',
   'fm_first_trimester', 'fm_anomaly_scans', 'fm_dopplers', 'fm_cfdna', 'fm_procedures',
   'research_projects', 'research_project_members', 'research_enrollments', 'audit_log',
@@ -410,7 +411,7 @@ export class SupabaseService implements DataService {
   }
 
   async getGynDetail(patientId: string) {
-    const [profile, visits, us, scr, colpo, proc, labs, mrs, iciq] = await Promise.all([
+    const [profile, visits, us, scr, colpo, proc, labs, mrs, iciq, pmb, pmbFu] = await Promise.all([
       this.sb.from('gyn_profiles').select('*').eq('patient_id', patientId).maybeSingle(),
       this.sb.from('gyn_visits').select('*, encounter:encounters!gyn_visits_encounter_id_fkey(id, status, provider_id, is_private, assessment, plan, chief_complaint, signed_by, signed_at)')
         .eq('patient_id', patientId).order('visit_date'),
@@ -421,6 +422,8 @@ export class SupabaseService implements DataService {
       this.sb.from('lab_results').select('*').eq('patient_id', patientId).order('collected_at'),
       this.sb.from('menopause_assessments').select('*').eq('patient_id', patientId).order('assessed_at'),
       this.sb.from('urogyn_assessments').select('*').eq('patient_id', patientId).order('assessed_at'),
+      this.sb.from('pmb_cards').select('*').eq('patient_id', patientId).order('card_date'),
+      this.sb.from('pmb_followups').select('*').eq('patient_id', patientId).order('visit_date'),
     ]);
     return {
       profile: check(profile) as GynProfile | null,
@@ -432,6 +435,8 @@ export class SupabaseService implements DataService {
       labs: check(labs) as LabResult[],
       menopause_assessments: check(mrs) as MenopauseAssessment[],
       urogyn_assessments: check(iciq) as UrogynAssessment[],
+      pmb_cards: check(pmb) as PmbCard[],
+      pmb_followups: check(pmbFu) as PmbFollowup[],
     };
   }
 
@@ -484,6 +489,17 @@ export class SupabaseService implements DataService {
 
   async recordMenopauseAssessment(patientId: string, a: Parameters<DataService['recordMenopauseAssessment']>[1]) {
     check(await this.sb.from('menopause_assessments').insert({ ...a, patient_id: patientId, clinic_id: await this.patientClinic(patientId) }));
+  }
+
+  async savePmbCard(patientId: string, card: Parameters<DataService['savePmbCard']>[1], cardId?: string) {
+    if (cardId) check(await this.sb.from('pmb_cards').update(card).eq('id', cardId));
+    else check(await this.sb.from('pmb_cards').insert({ ...card, patient_id: patientId, clinic_id: await this.patientClinic(patientId) }));
+  }
+
+  async recordPmbFollowup(cardId: string, f: Parameters<DataService['recordPmbFollowup']>[1], followupId?: string) {
+    if (followupId) { check(await this.sb.from('pmb_followups').update(f).eq('id', followupId)); return; }
+    const c = check(await this.sb.from('pmb_cards').select('patient_id, clinic_id').eq('id', cardId).single()) as { patient_id: string; clinic_id: string };
+    check(await this.sb.from('pmb_followups').insert({ ...f, card_id: cardId, patient_id: c.patient_id, clinic_id: c.clinic_id }));
   }
 
   async recordUrogynAssessment(patientId: string, a: Parameters<DataService['recordUrogynAssessment']>[1]) {

@@ -701,7 +701,66 @@ export interface GynDetail {
   labs: LabResult[];
   menopause_assessments: MenopauseAssessment[];
   urogyn_assessments: UrogynAssessment[];
+  pmb_cards: PmbCard[];
+  pmb_followups: PmbFollowup[];
 }
+
+/** Post-menopause & PMB card (clinic card). */
+export interface PmbCard {
+  id: string;
+  patient_id: string;
+  clinic_id: string;
+  card_date: string;
+  weight_kg: number | null;
+  height_cm: number | null;
+  bp_systolic: number | null;
+  bp_diastolic: number | null;
+  skin_ecchymosis: boolean | null;
+  menopause_age: number | null;
+  menopause_type: 'natural' | 'surgical' | 'poi' | 'radiation_chemo' | null;
+  parity: number | null;
+  risk_factors: string[];
+  bleeding_history: string | null;
+  precipitating: string[];
+  associated_symptoms: string[];
+  medications: string[];
+  gsm_vms: string[];
+  lower_tract: 'normal' | 'lesion' | null;
+  lower_tract_note: string | null;
+  uterus_exam: string | null;
+  etiologies: string[];
+  tvs_endometrium_mm: number | null;
+  endometrial_biopsy: string | null;
+  cervical_evaluation: string | null;
+  sis_hysteroscopy: string | null;
+  mammogram: string | null;
+  dexa_t_score: number | null;
+  lab_cbc: string | null;
+  lab_glucose: string | null;
+  lab_lipids: string | null;
+  lab_thyroid: string | null;
+  lab_bone: string | null;
+  lab_other: string | null;
+  notes: string | null;
+}
+export type PmbCardInput = Omit<PmbCard, 'id' | 'patient_id' | 'clinic_id'>;
+
+export interface PmbFollowup {
+  id: string;
+  card_id: string;
+  patient_id: string;
+  clinic_id: string;
+  visit_date: string;
+  bp_systolic: number | null;
+  bp_diastolic: number | null;
+  bleeding_status: 'none' | 'spotting' | 'bleeding' | 'heavy' | null;
+  symptoms_exam: string | null;
+  endometrium_mm: number | null;
+  tvs_findings: string | null;
+  plan: string | null;
+  next_visit: string | null;
+}
+export type PmbFollowupInput = Omit<PmbFollowup, 'id' | 'card_id' | 'patient_id' | 'clinic_id'>;
 
 export interface LabResult {
   id: string;

@@ -6,7 +6,7 @@ import type {
   AntenatalVisit, Delivery, Newborn, FetalBiometry, PostnatalVisit, LabourObservation,
   AccessGrant, AuditEvent, Clinic, DocumentMeta, Encounter, FertilityCycle, FetalAssessment,
   Patient, Pregnancy, Profile, ResearchProject, Specialty,
-  FmAnomalyScan, FmCfdna, FmDoppler, FmFirstTrimester, FmProcedure,
+  FmAnomalyScan, FmCfdna, FmDoppler, FmFirstTrimester, FmProcedure, PmbCard, PmbFollowup,
 } from './types';
 import type { Permission, Role } from '@/rbac/permissions';
 
@@ -666,3 +666,20 @@ export const DEMO_FM_CFDNA: FmCfdna[] = [
 ];
 
 export const DEMO_FM_PROCEDURES: FmProcedure[] = [];
+
+// --- Post-menopause & PMB card (p12) --------------------------------------------------
+export const DEMO_PMB_CARDS: PmbCard[] = [
+  { id: 'pmb1', patient_id: 'p12', clinic_id: 'c-main', card_date: dateAgo(2), weight_kg: 84, height_cm: 158, bp_systolic: 146, bp_diastolic: 88,
+    skin_ecchymosis: false, menopause_age: 51, menopause_type: 'natural', parity: 3, risk_factors: ['obesity', 'hypertension'],
+    bleeding_history: 'Spotting for 3 weeks, 2–3 pads/day at most', precipitating: ['vaginal_dryness'], associated_symptoms: [],
+    medications: [], gsm_vms: ['hot_flashes', 'dyspareunia'], lower_tract: 'normal', lower_tract_note: 'Atrophic vagina',
+    uterus_exam: 'Normal size, mobile; no cervical stenosis', etiologies: ['atrophy', 'polyps', 'hyperplasia'], tvs_endometrium_mm: 7.5,
+    endometrial_biopsy: 'Pipelle sent — pending', cervical_evaluation: 'Pap NILM 2019; repeat co-test sent', sis_hysteroscopy: null,
+    mammogram: 'BI-RADS 2 (last year)', dexa_t_score: -1.8, lab_cbc: 'Hb 12.1', lab_glucose: 'HbA1c 5.9 %', lab_lipids: null, lab_thyroid: 'TSH 2.1',
+    lab_bone: 'Vit D 18 ng/mL', lab_other: null, notes: null },
+];
+export const DEMO_PMB_FOLLOWUPS: PmbFollowup[] = [
+  { id: 'pmbf1', card_id: 'pmb1', patient_id: 'p12', clinic_id: 'c-main', visit_date: dateAgo(2), bp_systolic: 146, bp_diastolic: 88,
+    bleeding_status: 'spotting', symptoms_exam: 'Spotting; atrophic vagina', endometrium_mm: 7.5, tvs_findings: 'ET 7.5 mm; right simple cyst 46 mm',
+    plan: 'Endometrial biopsy; vaginal estrogen after result', next_visit: dateAgo(-12) },
+];
