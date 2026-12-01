@@ -506,8 +506,10 @@ export class SupabaseService implements DataService {
   }
 
   async savePmbCard(patientId: string, card: Parameters<DataService['savePmbCard']>[1], cardId?: string) {
-    if (cardId) check(await this.sb.from('pmb_cards').update(card).eq('id', cardId));
-    else check(await this.sb.from('pmb_cards').insert({ ...card, patient_id: patientId, clinic_id: await this.patientClinic(patientId) }));
+    if (cardId) { check(await this.sb.from('pmb_cards').update(card).eq('id', cardId)); return cardId; }
+    const row = check(await this.sb.from('pmb_cards').insert({ ...card, patient_id: patientId, clinic_id: await this.patientClinic(patientId) })
+      .select('id').single()) as { id: string };
+    return row.id;
   }
 
   async recordPmbFollowup(cardId: string, f: Parameters<DataService['recordPmbFollowup']>[1], followupId?: string) {

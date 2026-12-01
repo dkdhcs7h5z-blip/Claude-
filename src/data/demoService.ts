@@ -1126,11 +1126,13 @@ export class DemoService implements DataService {
       if (!c) throw new Error('Card not found');
       Object.assign(c, card);
       this.log('UPDATE', 'pmb_cards', patientId);
-    } else {
-      this.pmbCards.push({ ...card, id: crypto.randomUUID(), patient_id: patientId, clinic_id: p.clinic_id });
-      if (!p.specialties.includes('gynecology')) p.specialties = [...p.specialties, 'gynecology'];
-      this.log('INSERT', 'pmb_cards', patientId);
+      return cardId;
     }
+    const id = crypto.randomUUID();
+    this.pmbCards.push({ ...card, id, patient_id: patientId, clinic_id: p.clinic_id });
+    if (!p.specialties.includes('gynecology')) p.specialties = [...p.specialties, 'gynecology'];
+    this.log('INSERT', 'pmb_cards', patientId);
+    return id;
   }
 
   async recordPmbFollowup(cardId: string, f: Parameters<DataService['recordPmbFollowup']>[1], followupId?: string) {

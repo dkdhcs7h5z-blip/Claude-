@@ -157,7 +157,7 @@ export interface DataService {
   /** Creates (no cardId) or updates the Post-menopause & PMB card. */
   /** Latest post-menopause card per patient, with its follow-up visits. */
   listPmbWorklist(clinicId?: string | null): Promise<PmbWorklistRow[]>;
-  savePmbCard(patientId: string, card: PmbCardInput, cardId?: string): Promise<void>;
+  savePmbCard(patientId: string, card: PmbCardInput, cardId?: string): Promise<string>;
   recordPmbFollowup(cardId: string, f: PmbFollowupInput, followupId?: string): Promise<void>;
   recordUrogynAssessment(patientId: string, a: { assessed_at: string; frequency: number; amount: number; interference: number; leak_situations: string[]; notes: string | null }): Promise<void>;
 }

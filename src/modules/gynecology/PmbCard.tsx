@@ -147,33 +147,21 @@ function CardModal({ patient, card, menopauseAge, onClose }: { patient: Patient;
   );
 }
 
-function FollowupModal({ patientId, cardId, visit, onClose }: { patientId: string; cardId: string; visit: PmbFollowup | null; onClose: () => void }) {
+/** PMB follow-up visit fields, shared by the follow-up modal and the patient form. */
+export function usePmbFollowupForm(visit: PmbFollowup | null) {
   const { t } = useTranslation();
-  const invalidate = useInvalidate(patientId);
-  const [error, setError] = useState<string | null>(null);
   const [f, setF] = useState({
     date: visit?.visit_date ?? todayIso(), sys: str(visit?.bp_systolic), dia: str(visit?.bp_diastolic), bleeding: str(visit?.bleeding_status),
     symptoms: str(visit?.symptoms_exam), et: str(visit?.endometrium_mm), tvs: str(visit?.tvs_findings), plan: str(visit?.plan), next: str(visit?.next_visit),
   });
   const s = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }));
-  const save = useMutation({
-    mutationFn: () => {
-      const input: PmbFollowupInput = {
-        visit_date: f.date, bp_systolic: num(f.sys), bp_diastolic: num(f.dia), bleeding_status: orNull(f.bleeding), symptoms_exam: orNull(f.symptoms.trim()),
-        endometrium_mm: num(f.et), tvs_findings: orNull(f.tvs.trim()), plan: orNull(f.plan.trim()), next_visit: orNull(f.next),
-      };
-      return api.recordPmbFollowup(cardId, input, visit?.id);
-    },
-    onSuccess: () => { invalidate(); onClose(); },
-    onError: (e) => setError((e as Error).message),
+  const build = (): PmbFollowupInput => ({
+    visit_date: f.date, bp_systolic: num(f.sys), bp_diastolic: num(f.dia), bleeding_status: orNull(f.bleeding), symptoms_exam: orNull(f.symptoms.trim()),
+    endometrium_mm: num(f.et), tvs_findings: orNull(f.tvs.trim()), plan: orNull(f.plan.trim()), next_visit: orNull(f.next),
   });
-  return (
-    <Modal wide open onClose={onClose} title={visit ? t('gyn.pmb.editVisit') : t('gyn.pmb.addVisit')}
-      footer={<>
-        <Button variant="secondary" onClick={onClose}>{t('common.cancel')}</Button>
-        <Button loading={save.isPending} onClick={() => { setError(null); save.mutate(); }}>{t('common.save')}</Button>
-      </>}>
-      {error && <Alert tone="error">{error}</Alert>}
+  const hasData = [f.sys, f.dia, f.bleeding, f.symptoms, f.et, f.tvs, f.plan, f.next].some((x) => x.trim() !== '');
+  const fields = (
+    <>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Field label={t('gyn.pmb.date')}><Input type="date" dir="ltr" value={f.date} max={todayIso()} onChange={(e) => s('date')(e.target.value)} /></Field>
         <NumField label={`${t('gyn.pmb.bp')} ↑`} value={f.sys} onChange={s('sys')} min={60} max={260} />
@@ -187,6 +175,29 @@ function FollowupModal({ patientId, cardId, visit, onClose }: { patientId: strin
       </div>
       <Field label={t('gyn.pmb.plan')}><Textarea value={f.plan} onChange={(e) => s('plan')(e.target.value)} /></Field>
       <Field label={t('gyn.pmb.nextVisit')}><Input type="date" dir="ltr" value={f.next} min={f.date} onChange={(e) => s('next')(e.target.value)} /></Field>
+    </>
+  );
+  return { build, hasData, fields };
+}
+
+function FollowupModal({ patientId, cardId, visit, onClose }: { patientId: string; cardId: string; visit: PmbFollowup | null; onClose: () => void }) {
+  const { t } = useTranslation();
+  const invalidate = useInvalidate(patientId);
+  const [error, setError] = useState<string | null>(null);
+  const { build, fields } = usePmbFollowupForm(visit);
+  const save = useMutation({
+    mutationFn: () => api.recordPmbFollowup(cardId, build(), visit?.id),
+    onSuccess: () => { invalidate(); onClose(); },
+    onError: (e) => setError((e as Error).message),
+  });
+  return (
+    <Modal wide open onClose={onClose} title={visit ? t('gyn.pmb.editVisit') : t('gyn.pmb.addVisit')}
+      footer={<>
+        <Button variant="secondary" onClick={onClose}>{t('common.cancel')}</Button>
+        <Button loading={save.isPending} onClick={() => { setError(null); save.mutate(); }}>{t('common.save')}</Button>
+      </>}>
+      {error && <Alert tone="error">{error}</Alert>}
+      {fields}
     </Modal>
   );
 }

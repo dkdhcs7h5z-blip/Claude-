@@ -2,14 +2,17 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Save } from 'lucide-react';
+import { Camera, ImagePlus, Save, X } from 'lucide-react';
 import { api } from '@/data';
 import { useAuth } from '@/auth/AuthProvider';
 import { Alert, Button, Card, Checkbox, Field, Input, PageHeader, Select, Spinner, Textarea } from '@/components/ui';
 import { SPECIALTIES, type PatientInput, type Pregnancy, type PregnancyInput, type Specialty } from '@/data/types';
 import { usePregnancyForm } from '@/modules/obstetrics/PregnancyFormModal';
-import { usePmbCardForm } from '@/modules/gynecology/PmbCard';
-import type { PmbCard, PmbCardInput } from '@/data/types';
+import { usePmbCardForm, usePmbFollowupForm } from '@/modules/gynecology/PmbCard';
+import { useAntenatalVisitForm } from '@/modules/obstetrics/VisitFormModal';
+import { saveLabEntry, useLabEntry } from '@/modules/gynecology/Assessments';
+import { prepareImage } from '@/lib/images';
+import type { AntenatalVisitInput, DocumentContext, EncounterNarrative, LabResultInput, PmbCard, PmbCardInput, PmbFollowupInput } from '@/data/types';
 import { clinicName } from '@/lib/format';
 import { useClinics, useLang } from '@/lib/queries';
 import { patientCan } from '@/rbac/access';
@@ -32,33 +35,125 @@ function generateMrn(code: string): string {
   return `${code}-${String(Date.now()).slice(-6)}`;
 }
 
-interface PregnancyHandle { ready: boolean; build: (patientId: string) => PregnancyInput }
+interface VisitHandle { hasData: boolean; payload: AntenatalVisitInput; narrative: EncounterNarrative; isPrivate: boolean; validate: () => void }
+interface PregnancyHandle { ready: boolean; build: (patientId: string) => PregnancyInput; visit: VisitHandle | null }
 
-/** The current pregnancy, edited together with the patient (obstetrics patients). */
-function PregnancySection({ dob, clinicId, pregnancy, handle }: {
-  dob: string; clinicId: string; pregnancy: Pregnancy | null; handle: React.MutableRefObject<PregnancyHandle | null>;
+/** Today's antenatal visit (vital signs, fetal checks, urine, Hb). Keyed by plurality so the fetus rows match. */
+function VisitPart({ pregnancy, handle }: {
+  pregnancy: Pick<Pregnancy, 'plurality' | 'edd' | 'lmp' | 'cycle_length_days'>; handle: React.MutableRefObject<VisitHandle | null>;
 }) {
   const { t } = useTranslation();
-  const { dating, buildInput, fields } = usePregnancyForm({ dob, clinicId, pregnancy });
-  handle.current = { ready: !!dating, build: buildInput };
+  const v = useAntenatalVisitForm({ pregnancy, visit: null });
+  handle.current = { hasData: v.hasData, payload: v.payload, narrative: v.narrative, isPrivate: v.isPrivate, validate: v.validate };
   return (
-    <Card title={pregnancy ? t('ob.edit') : t('ob.register')}>
+    <Card title={t('patients.todayVisit')}>
       <div className="space-y-4">
-        {!pregnancy && <p className="text-sm text-slate-500">{t('patients.pregnancyOptional')}</p>}
-        {fields}
+        <p className="text-sm text-slate-500">{t('patients.todayVisitHelp')}</p>
+        {v.fields}
       </div>
     </Card>
   );
 }
 
-/** Post-menopause & PMB card (sections 1–3), edited together with the patient. */
-function PmbSection({ card, handle }: { card: PmbCard | null; handle: React.MutableRefObject<(() => PmbCardInput) | null> }) {
+/** The current pregnancy and today's visit, edited together with the patient (obstetrics patients). */
+function PregnancySection({ dob, clinicId, pregnancy, handle }: {
+  dob: string; clinicId: string; pregnancy: Pregnancy | null; handle: React.MutableRefObject<PregnancyHandle | null>;
+}) {
+  const { t } = useTranslation();
+  const { f, dating, buildInput, fields } = usePregnancyForm({ dob, clinicId, pregnancy });
+  const visitRef = useRef<VisitHandle | null>(null);
+  // read the visit part at save time (it renders after this component)
+  handle.current = { ready: !!dating, build: buildInput, get visit() { return visitRef.current; } };
+  const plurality = Number(f.plurality) || 1;
+  const forVisit = pregnancy ?? { plurality, edd: dating?.edd ?? null, lmp: null, cycle_length_days: 28 };
+  return (
+    <>
+      <Card title={pregnancy ? t('ob.edit') : t('ob.register')}>
+        <div className="space-y-4">
+          {!pregnancy && <p className="text-sm text-slate-500">{t('patients.pregnancyOptional')}</p>}
+          {fields}
+        </div>
+      </Card>
+      <VisitPart key={plurality} pregnancy={forVisit} handle={visitRef} />
+    </>
+  );
+}
+
+interface PmbHandle { card: () => PmbCardInput; followup: { hasData: boolean; build: () => PmbFollowupInput } | null }
+
+/** Post-menopause & PMB card and today's follow-up visit, edited together with the patient. */
+function PmbSection({ card, handle }: { card: PmbCard | null; handle: React.MutableRefObject<PmbHandle | null> }) {
   const { t } = useTranslation();
   const { build, fields } = usePmbCardForm({ card, menopauseAge: null });
-  handle.current = build;
+  const fu = usePmbFollowupForm(null);
+  handle.current = { card: build, followup: { hasData: fu.hasData, build: fu.build } };
   return (
-    <Card title={t('gyn.pmb.title')}>
-      <div className="space-y-4">{fields}</div>
+    <>
+      <Card title={t('gyn.pmb.title')}>
+        <div className="space-y-4">{fields}</div>
+      </Card>
+      <Card title={t('gyn.pmb.addVisit')}>
+        <div className="space-y-4">
+          <p className="text-sm text-slate-500">{t('patients.todayVisitHelp')}</p>
+          {fu.fields}
+        </div>
+      </Card>
+    </>
+  );
+}
+
+interface LabHandle { hasData: boolean; build: () => LabResultInput[]; report: File | null; date: string }
+
+function LabsSection({ handle }: { handle: React.MutableRefObject<LabHandle | null> }) {
+  const { t } = useTranslation();
+  const entry = useLabEntry();
+  handle.current = { hasData: entry.hasData || !!entry.report, build: entry.build, report: entry.report, date: entry.date };
+  return <Card title={t('gyn.labs.title')}><div className="space-y-4">{entry.fields}</div></Card>;
+}
+
+/** Ultrasound images picked or photographed now; uploaded when the patient is saved. */
+function ImagesSection({ files, onChange, contexts, context, onContext }: {
+  files: File[]; onChange: (f: File[]) => void; contexts: DocumentContext[]; context: DocumentContext; onContext: (c: DocumentContext) => void;
+}) {
+  const { t } = useTranslation();
+  const camRef = useRef<HTMLInputElement>(null);
+  const pickRef = useRef<HTMLInputElement>(null);
+  const [previews, setPreviews] = useState<string[]>([]);
+  useEffect(() => {
+    const urls = files.map((f) => URL.createObjectURL(f));
+    setPreviews(urls);
+    return () => urls.forEach((u) => URL.revokeObjectURL(u));
+  }, [files]);
+  const add = (list: FileList | null) => onChange([...files, ...[...(list ?? [])].filter((f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name))]);
+  return (
+    <Card title={t('usImages.title')}>
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-end gap-2">
+          {contexts.length > 1 && (
+            <Field label={t('patients.imagesFor')}>
+              <Select value={context} onChange={(e) => onContext(e.target.value as DocumentContext)}>
+                {contexts.map((c) => <option key={c} value={c}>{t(`patients.tabs.${c}`)}</option>)}
+              </Select>
+            </Field>
+          )}
+          <Button type="button" icon={<Camera className="h-4 w-4" />} onClick={() => camRef.current?.click()}>{t('usImages.camera')}</Button>
+          <Button type="button" variant="secondary" icon={<ImagePlus className="h-4 w-4" />} onClick={() => pickRef.current?.click()}>{t('usImages.add')}</Button>
+          <input ref={camRef} type="file" accept="image/*" capture="environment" className="hidden" aria-label={t('usImages.camera')} onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
+          <input ref={pickRef} type="file" accept="image/*,.heic,.heif" multiple className="hidden" aria-label={t('usImages.add')} onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
+        </div>
+        {!files.length ? <p className="text-sm text-slate-500">{t('usImages.none')}</p> : (
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+            {previews.map((u, i) => (
+              <div key={u} className="relative overflow-hidden rounded-lg border border-slate-200 bg-slate-900">
+                <img src={u} alt="" className="aspect-[4/3] w-full object-cover" />
+                <button type="button" aria-label={t('usImages.remove')} onClick={() => onChange(files.filter((_, j) => j !== i))}
+                  className="absolute end-1 top-1 rounded-full bg-white/90 p-1 text-slate-700 shadow"><X className="h-3.5 w-3.5" /></button>
+              </div>
+            ))}
+          </div>
+        )}
+        {files.length > 0 && <p className="text-xs text-slate-500">{t('patients.imagesOnSave', { n: files.length })}</p>}
+      </div>
     </Card>
   );
 }
@@ -85,7 +180,10 @@ export function PatientFormPage() {
   const pregnancyRef = useRef<PregnancyHandle | null>(null);
   const gyn = useQuery({ queryKey: ['gyn', id], queryFn: () => api.getGynDetail(id!), enabled: editing });
   const pmbCard = gyn.data?.pmb_cards.at(-1) ?? null;
-  const pmbRef = useRef<(() => PmbCardInput) | null>(null);
+  const pmbRef = useRef<PmbHandle | null>(null);
+  const labRef = useRef<LabHandle | null>(null);
+  const [images, setImages] = useState<File[]>([]);
+  const [imageContext, setImageContext] = useState<DocumentContext | null>(null);
   const [pmbChecked, setPmbChecked] = useState(false);
   const pmbOn = pmbChecked || !!pmbCard;
   const [form, setForm] = useState<PatientInput>(() => empty(defaultClinic));
@@ -120,26 +218,48 @@ export function PatientFormPage() {
       if (v.research_consent && !v.research_consent_at) v.research_consent_at = new Date().toISOString();
       if (!v.research_consent) v.research_consent_at = null;
       const saved = editing ? await api.updatePatient(id!, v) : await api.createPatient(v);
-      // pregnancy details entered on the same page
+      // everything entered on the same page is saved after the patient; problems are reported together
+      const problems: string[] = [];
+      const attempt = async (label: string, fn: () => Promise<unknown>) => {
+        try { await fn(); } catch (e) { problems.push(`${label}: ${(e as Error).message}`); }
+      };
       const ph = v.specialties.includes('obstetrics') ? pregnancyRef.current : null;
+      let pregnancyId = activePregnancy?.id ?? null;
+      let pregnancyClinic = activePregnancy?.clinic_id ?? saved.clinic_id;
       if (ph?.ready) {
-        try {
+        await attempt(t('ob.register'), async () => {
           const input = { ...ph.build(saved.id), ...(activePregnancy ? {} : { clinic_id: saved.clinic_id }) };
-          if (activePregnancy) await api.updatePregnancy(activePregnancy.id, input);
-          else await api.createPregnancy(input);
-        } catch (e) {
-          // the patient is saved; report the pregnancy problem without losing it
-          window.alert(`${t('patients.pregnancyNotSaved')}\n${(e as Error).message}`);
-        }
+          const g = activePregnancy ? await api.updatePregnancy(activePregnancy.id, input) : await api.createPregnancy(input);
+          pregnancyId = g.id; pregnancyClinic = g.clinic_id;
+        });
+      }
+      if (ph?.visit?.hasData && pregnancyId) {
+        const vh = ph.visit;
+        await attempt(t('patients.todayVisit'), async () => {
+          vh.validate();
+          await api.recordAntenatalVisit(pregnancyId!, vh.payload, { ...vh.narrative, chief_complaint: t('ob.visit.title'), is_private: vh.isPrivate, clinic_id: pregnancyClinic });
+        });
+      } else if (ph?.visit?.hasData) {
+        problems.push(`${t('patients.todayVisit')}: ${t('ob.dating.incomplete')}`);
       }
       if (pmbOn && pmbRef.current) {
-        try { await api.savePmbCard(saved.id, pmbRef.current(), pmbCard?.id); }
-        catch (e) { window.alert(`${t('patients.pmbNotSaved')}\n${(e as Error).message}`); }
+        const pmb = pmbRef.current;
+        await attempt(t('gyn.pmb.title'), async () => {
+          const cardId = await api.savePmbCard(saved.id, pmb.card(), pmbCard?.id);
+          if (pmb.followup?.hasData) await api.recordPmbFollowup(cardId, pmb.followup.build());
+        });
       }
+      const lab = labRef.current;
+      const ctx: DocumentContext = imageContext ?? (v.specialties[0] as DocumentContext | undefined) ?? 'gynecology';
+      if (lab?.hasData) await attempt(t('gyn.labs.title'), () => saveLabEntry(saved, lab, ctx, t('gyn.labs.reportImage')));
+      for (const file of images) {
+        await attempt(t('usImages.title'), async () => api.uploadDocument(saved, await prepareImage(file), { category: 'ultrasound', context: ctx }));
+      }
+      if (problems.length) window.alert(`${t('patients.partlySaved')}\n${problems.join('\n')}`);
       return saved;
     },
     onSuccess: (p) => {
-      for (const key of [['patients'], ['patient', p.id], ['clinical', p.id], ['pregnancy'], ['ob-worklist'], ['dashboard'], ['gyn', p.id], ['pmb-worklist']]) {
+      for (const key of [['patients'], ['patient', p.id], ['clinical', p.id], ['pregnancy'], ['ob-worklist'], ['dashboard'], ['gyn', p.id], ['pmb-worklist'], ['documents', p.id]]) {
         void qc.invalidateQueries({ queryKey: key });
       }
       navigate(`/patients/${p.id}`);
@@ -160,6 +280,7 @@ export function PatientFormPage() {
   if (editing && !existing.data) return <Alert tone="error">{t('patients.notFound')}</Alert>;
   if (!editing && !can('patient.create')) return <Alert tone="error">{t('errors.forbidden')}</Alert>;
 
+  const contexts: DocumentContext[] = [...form.specialties.filter((x) => x !== 'gynecology' || !pmbOn), ...(pmbOn ? ['postmenopause' as const, 'gynecology' as const] : [])];
   const toggleSpecialty = (s: Specialty) =>
     set('specialties', form.specialties.includes(s) ? form.specialties.filter((x) => x !== s) : [...form.specialties, s]);
 
@@ -265,6 +386,10 @@ export function PatientFormPage() {
       )}
 
       {pmbOn && <PmbSection key={pmbCard?.id ?? 'new'} card={pmbCard} handle={pmbRef} />}
+
+      <LabsSection handle={labRef} />
+      <ImagesSection files={images} onChange={setImages} context={imageContext ?? (contexts[0] ?? 'gynecology')} onContext={setImageContext}
+        contexts={contexts.length ? contexts : ['gynecology']} />
 
       <Card title={t('patients.sections.access')}>
         <div className="space-y-4">

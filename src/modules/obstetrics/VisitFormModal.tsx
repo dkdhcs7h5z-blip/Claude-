@@ -17,14 +17,12 @@ const PRESENTATIONS: Presentation[] = ['cephalic', 'breech', 'transverse', 'obli
 const MOVEMENTS: FetalMovements[] = ['normal', 'reduced', 'absent', 'not_assessed'];
 const EDEMA: Edema[] = ['none', 'mild', 'moderate', 'severe'];
 
-export function VisitFormModal({ open, onClose, pregnancy, visit }: {
-  open: boolean; onClose: () => void; pregnancy: Pregnancy; visit?: AntenatalVisitRow | null;
+/** Antenatal visit fields and payload, shared by the visit modal and the patient form. */
+export function useAntenatalVisitForm({ pregnancy, visit }: {
+  pregnancy: Pick<Pregnancy, 'plurality' | 'edd' | 'lmp' | 'cycle_length_days'>; visit?: AntenatalVisitRow | null;
 }) {
   const { t } = useTranslation();
-  const qc = useQueryClient();
-  const { activeClinicId, access } = useAuth();
   const editing = !!visit;
-  const [error, setError] = useState<string | null>(null);
   const [f, setF] = useState(() => ({
     visit_date: visit?.visit_date ?? todayIso(),
     weight: str(visit?.weight_kg), sys: str(visit?.bp_systolic), dia: str(visit?.bp_diastolic), pulse: str(visit?.pulse),
@@ -68,27 +66,6 @@ export function VisitFormModal({ open, onClose, pregnancy, visit }: {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   [f, ga, pregnancy.plurality]);
 
-  const clinicId = access?.memberships.some((m) => m.clinic_id === pregnancy.clinic_id) ? pregnancy.clinic_id
-    : activeClinicId ?? access?.memberships[0]?.clinic_id ?? pregnancy.clinic_id;
-
-  const save = useMutation({
-    mutationFn: async () => {
-      if ((payload.bp_systolic == null) !== (payload.bp_diastolic == null)) throw new Error(`${t('ob.visit.systolic')} / ${t('ob.visit.diastolic')}`);
-      const narrative = { assessment: orNull(f.assessment), plan: orNull(f.plan) };
-      if (editing) await api.updateAntenatalVisit(visit!.id, visit!.encounter.id, payload, narrative);
-      else await api.recordAntenatalVisit(pregnancy.id, payload, {
-        ...narrative, chief_complaint: t('ob.visit.title'), is_private: f.is_private, clinic_id: clinicId,
-      });
-    },
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['pregnancy', pregnancy.id] });
-      void qc.invalidateQueries({ queryKey: ['clinical', pregnancy.patient_id] });
-      void qc.invalidateQueries({ queryKey: ['ob-worklist'] });
-      onClose();
-    },
-    onError: (e) => setError((e as Error).message),
-  });
-
   const numField = (k: keyof typeof f, label: string, props: { min: number; max: number; step?: number }) => (
     <Field label={label}>
       <Input type="number" inputMode="decimal" dir="ltr" {...props} value={f[k] as string} onChange={(e) => set(k, e.target.value as never)} />
@@ -103,13 +80,15 @@ export function VisitFormModal({ open, onClose, pregnancy, visit }: {
     </Field>
   );
 
-  return (
-    <Modal wide open={open} onClose={onClose} title={editing ? t('ob.visit.edit') : t('ob.visit.new')}
-      footer={<>
-        <Button variant="secondary" onClick={onClose}>{t('common.cancel')}</Button>
-        <Button loading={save.isPending} onClick={() => { setError(null); save.mutate(); }}>{t('common.save')}</Button>
-      </>}>
-      {error && <Alert tone="error">{error}</Alert>}
+  /** true when anything beyond the date was entered */
+  const hasData = [f.weight, f.sys, f.dia, f.pulse, f.protein, f.glucose, f.sfh, f.fhr, f.presentation, f.movements, f.edema, f.hb,
+    f.notes, f.next, f.assessment, f.plan, ...f.fhrs, ...f.pres].some((x) => String(x).trim() !== '');
+  const narrative = { assessment: orNull(f.assessment), plan: orNull(f.plan) };
+  const validate = () => {
+    if ((payload.bp_systolic == null) !== (payload.bp_diastolic == null)) throw new Error(`${t('ob.visit.systolic')} / ${t('ob.visit.diastolic')}`);
+  };
+  const fields = (
+    <>
       <div className="grid grid-cols-2 gap-3">
         <Field label={t('ob.visit.date')}>
           <Input type="date" dir="ltr" value={f.visit_date} max={todayIso()} onChange={(e) => set('visit_date', e.target.value)} />
@@ -188,6 +167,48 @@ export function VisitFormModal({ open, onClose, pregnancy, visit }: {
         </div>
         {!editing && <Checkbox label={t('ob.visit.private')} help={t('ob.visit.privateHelp')} checked={f.is_private} onChange={(v) => set('is_private', v)} />}
       </fieldset>
+    </>
+  );
+  return { f, payload, narrative, validate, hasData, isPrivate: f.is_private, fields };
+}
+
+export function VisitFormModal({ open, onClose, pregnancy, visit }: {
+  open: boolean; onClose: () => void; pregnancy: Pregnancy; visit?: AntenatalVisitRow | null;
+}) {
+  const { t } = useTranslation();
+  const qc = useQueryClient();
+  const { activeClinicId, access } = useAuth();
+  const editing = !!visit;
+  const [error, setError] = useState<string | null>(null);
+  const { payload, narrative, validate, isPrivate, fields } = useAntenatalVisitForm({ pregnancy, visit });
+  const clinicId = access?.memberships.some((m) => m.clinic_id === pregnancy.clinic_id) ? pregnancy.clinic_id
+    : activeClinicId ?? access?.memberships[0]?.clinic_id ?? pregnancy.clinic_id;
+
+  const save = useMutation({
+    mutationFn: async () => {
+      validate();
+      if (editing) await api.updateAntenatalVisit(visit!.id, visit!.encounter.id, payload, narrative);
+      else await api.recordAntenatalVisit(pregnancy.id, payload, {
+        ...narrative, chief_complaint: t('ob.visit.title'), is_private: isPrivate, clinic_id: clinicId,
+      });
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['pregnancy', pregnancy.id] });
+      void qc.invalidateQueries({ queryKey: ['clinical', pregnancy.patient_id] });
+      void qc.invalidateQueries({ queryKey: ['ob-worklist'] });
+      onClose();
+    },
+    onError: (e) => setError((e as Error).message),
+  });
+
+  return (
+    <Modal wide open={open} onClose={onClose} title={editing ? t('ob.visit.edit') : t('ob.visit.new')}
+      footer={<>
+        <Button variant="secondary" onClick={onClose}>{t('common.cancel')}</Button>
+        <Button loading={save.isPending} onClick={() => { setError(null); save.mutate(); }}>{t('common.save')}</Button>
+      </>}>
+      {error && <Alert tone="error">{error}</Alert>}
+      {fields}
     </Modal>
   );
 }

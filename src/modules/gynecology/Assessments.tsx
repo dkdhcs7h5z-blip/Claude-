@@ -129,14 +129,12 @@ const rowFor = (code: string): Row => {
   return { code, value: '', unit: d?.unit ?? '', low: d?.low != null ? String(d.low) : '', high: d?.high != null ? String(d.high) : '' };
 };
 
-function LabModal({ patient, context, onClose }: { patient: Patient; context: DocumentContext; onClose: () => void }) {
+/** Lab entry rows with report scanning, shared by the lab modal and the patient form. */
+export function useLabEntry() {
   const { t } = useTranslation();
-  const invalidate = useInvalidate(patient.id);
-  const qc = useQueryClient();
   const [date, setDate] = useState(todayIso());
   const [cycleDay, setCycleDay] = useState('');
   const [rows, setRows] = useState<Row[]>(() => PANELS.reproductive.map(rowFor));
-  const [error, setError] = useState<string | null>(null);
   // lab report photo: read on the device, then pre-fill the rows for review
   const camRef = useRef<HTMLInputElement>(null);
   const pickRef = useRef<HTMLInputElement>(null);
@@ -144,7 +142,6 @@ function LabModal({ patient, context, onClose }: { patient: Patient; context: Do
   const [scan, setScan] = useState<{ busy: boolean; pct: number; msg: string | null; tone: 'success' | 'warning' }>({ busy: false, pct: 0, msg: null, tone: 'success' });
   const readReport = async (file: File | undefined) => {
     if (!file) return;
-    setError(null);
     setScan({ busy: true, pct: 0, msg: null, tone: 'success' });
     try {
       const img = await prepareImage(file);
@@ -172,23 +169,12 @@ function LabModal({ patient, context, onClose }: { patient: Patient; context: Do
   };
   const setRow = (i: number, k: keyof Row, v: string) => setRows((r) => r.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
   const filled = rows.filter((r) => r.value.trim() !== '');
-  const save = useMutation({
-    mutationFn: async () => {
-      await api.recordLabResults(patient.id, filled.map<LabResultInput>((r) => ({
-        collected_at: date, test_code: r.code, value: Number(r.value), unit: r.unit, ref_low: num(r.low), ref_high: num(r.high),
-        cycle_day: ['fsh', 'lh', 'estradiol', 'progesterone'].includes(r.code) ? num(cycleDay) : null, notes: null,
-      })));
-      // keep the photographed report with the patient's documents
-      if (report) await api.uploadDocument(patient, report, { category: 'lab_result', context, description: `${t('gyn.labs.reportImage')} ${date}` });
-    },
-    onSuccess: () => { invalidate(); void qc.invalidateQueries({ queryKey: ['documents', patient.id] }); onClose(); },
-    onError: (e) => setError((e as Error).message),
-  });
-  return (
-    <Modal wide open onClose={onClose} title={t('gyn.labs.add')}
-      footer={<><Button variant="secondary" onClick={onClose}>{t('common.cancel')}</Button>
-        <Button loading={save.isPending} disabled={!filled.length} onClick={() => { setError(null); save.mutate(); }}>{t('common.save')}</Button></>}>
-      {error && <Alert tone="error">{error}</Alert>}
+  const build = (): LabResultInput[] => filled.map<LabResultInput>((r) => ({
+    collected_at: date, test_code: r.code, value: Number(r.value), unit: r.unit, ref_low: num(r.low), ref_high: num(r.high),
+    cycle_day: ['fsh', 'lh', 'estradiol', 'progesterone'].includes(r.code) ? num(cycleDay) : null, notes: null,
+  }));
+  const fields = (
+    <>
       <div className="space-y-2 rounded-lg border border-dashed border-brand-300 bg-brand-50/40 p-3">
         <p className="flex items-center gap-2 text-sm font-semibold text-brand-900"><ScanText className="h-4 w-4" />{t('gyn.labs.scanTitle')}</p>
         <p className="text-xs text-slate-600">{t('gyn.labs.scanHelp')}</p>
@@ -239,6 +225,36 @@ function LabModal({ patient, context, onClose }: { patient: Patient; context: Do
         })}
         <Button size="sm" variant="secondary" icon={<Plus className="h-3.5 w-3.5" />} onClick={() => setRows((rs) => [...rs, rowFor('tsh')])}>{t('gyn.labs.addRow')}</Button>
       </div>
+    </>
+  );
+  return { build, hasData: filled.length > 0, report, date, fields };
+}
+
+/** Saves entered lab results and keeps the photographed report with the patient's documents. */
+export async function saveLabEntry(patient: Pick<Patient, 'id' | 'clinic_id'>, entry: { build: () => LabResultInput[]; report: File | null; date: string },
+  context: DocumentContext, reportLabel: string) {
+  const rows = entry.build();
+  if (rows.length) await api.recordLabResults(patient.id, rows);
+  if (entry.report) await api.uploadDocument(patient, entry.report, { category: 'lab_result', context, description: `${reportLabel} ${entry.date}` });
+}
+
+function LabModal({ patient, context, onClose }: { patient: Patient; context: DocumentContext; onClose: () => void }) {
+  const { t } = useTranslation();
+  const invalidate = useInvalidate(patient.id);
+  const qc = useQueryClient();
+  const [error, setError] = useState<string | null>(null);
+  const entry = useLabEntry();
+  const save = useMutation({
+    mutationFn: () => saveLabEntry(patient, entry, context, t('gyn.labs.reportImage')),
+    onSuccess: () => { invalidate(); void qc.invalidateQueries({ queryKey: ['documents', patient.id] }); onClose(); },
+    onError: (e) => setError((e as Error).message),
+  });
+  return (
+    <Modal wide open onClose={onClose} title={t('gyn.labs.add')}
+      footer={<><Button variant="secondary" onClick={onClose}>{t('common.cancel')}</Button>
+        <Button loading={save.isPending} disabled={!entry.hasData} onClick={() => { setError(null); save.mutate(); }}>{t('common.save')}</Button></>}>
+      {error && <Alert tone="error">{error}</Alert>}
+      {entry.fields}
     </Modal>
   );
 }
