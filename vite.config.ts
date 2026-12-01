@@ -31,6 +31,8 @@ export default defineConfig({
       },
       workbox: {
         // Never cache API / auth / storage responses: PHI must not persist in the SW cache.
+        // the on-device OCR engine (~6 MB) is loaded on demand, not precached
+        globIgnores: ['ocr/**'],
         navigateFallbackDenylist: [/^\/auth/, /^\/rest/, /^\/storage/],
         runtimeCaching: [],
       },

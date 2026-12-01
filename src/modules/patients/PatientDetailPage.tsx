@@ -20,6 +20,7 @@ import { ObstetricsTab } from '@/modules/obstetrics/ObstetricsTab';
 import { GynecologyTab } from '@/modules/gynecology/GynecologyTab';
 import { PostMenopauseSection } from '@/modules/gynecology/PmbCard';
 import { UltrasoundImages } from './UltrasoundImages';
+import { PatientLabsCard } from '@/modules/gynecology/Assessments';
 import { DocumentsTab } from './DocumentsTab';
 import { EmergencyAccessButton, SharingTab } from './SharingTab';
 import { AuditTable } from '@/modules/admin/AuditTable';
@@ -223,6 +224,7 @@ export function PatientDetailPage() {
           {sp === 'gynecology' && <GynecologyTab patient={p} canWrite={allowed('clinical.write')} />}
           {sp === 'infertility' && <InfertilityTab patient={p} canWrite={allowed('clinical.write')} />}
           {sp === 'fetal_medicine' && <FetalMedicineTab patient={p} pregnancies={c.pregnancies} canWrite={allowed('clinical.write')} />}
+          {sp !== 'gynecology' && <PatientLabsCard patient={p} canWrite={allowed('clinical.write')} context={sp} />}
           <UltrasoundImages patient={p} context={sp} canRead={allowed('document.read')} canUpload={allowed('document.upload')} canArchive={allowed('document.delete')} />
         </section>
       ))}
@@ -231,6 +233,7 @@ export function PatientDetailPage() {
         <section id="sec-postmenopause" className="scroll-mt-16 space-y-3">
           <h2 className="border-b border-slate-200 pb-2 text-lg font-semibold text-slate-900">{t('patients.tabs.postmenopause')}</h2>
           <PostMenopauseSection patient={p} canWrite={allowed('clinical.write')} />
+          <PatientLabsCard patient={p} canWrite={allowed('clinical.write')} context="postmenopause" />
           <UltrasoundImages patient={p} context="postmenopause" canRead={allowed('document.read')} canUpload={allowed('document.upload')} canArchive={allowed('document.delete')} />
         </section>
       )}

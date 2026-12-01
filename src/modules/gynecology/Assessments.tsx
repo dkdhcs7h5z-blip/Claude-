@@ -1,11 +1,14 @@
-import { useMemo, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMemo, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { clsx } from 'clsx';
-import { ClipboardList, FlaskConical, Plus, Trash2 } from 'lucide-react';
+import { Camera, ClipboardList, FlaskConical, ImagePlus, Plus, ScanText, Trash2 } from 'lucide-react';
 import { api } from '@/data';
-import { Alert, Badge, Button, Card, EmptyState, Field, Input, Modal, Select, type Tone } from '@/components/ui';
-import type { LabResult, LabResultInput, MenopauseAssessment, Patient, UrogynAssessment } from '@/data/types';
+import { Alert, Badge, Button, Card, EmptyState, Field, Input, Modal, Select, Spinner, type Tone } from '@/components/ui';
+import type { DocumentContext, LabResult, LabResultInput, MenopauseAssessment, Patient, UrogynAssessment } from '@/data/types';
+import { parseLabText, parseReportDate } from '@/clinical/labOcr';
+import { recognizeText } from '@/lib/ocr';
+import { prepareImage } from '@/lib/images';
 import { LAB_CATALOG, labDef, labFlag } from '@/clinical/labs';
 import { ICIQ_SITUATIONS, MRS_ITEMS, scoreIciq, scoreMrs, type Severity } from '@/clinical/questionnaires';
 import { ORADS_RISK, RMI_REFERRAL_THRESHOLD, rmi, roma } from '@/clinical/ovarian';
@@ -72,7 +75,9 @@ const PANELS: Record<string, string[]> = {
   anaemia: ['hemoglobin', 'ferritin'],
 };
 
-export function LabsCard({ patient, labs, fai, lhFsh, canWrite }: { patient: Patient; labs: LabResult[]; fai: number | null; lhFsh: number | null; canWrite: boolean }) {
+export function LabsCard({ patient, labs, fai, lhFsh, canWrite, context = 'gynecology' }: {
+  patient: Patient; labs: LabResult[]; fai: number | null; lhFsh: number | null; canWrite: boolean; context?: DocumentContext;
+}) {
   const { t } = useTranslation();
   const lang = useLang();
   const [open, setOpen] = useState(false);
@@ -113,32 +118,70 @@ export function LabsCard({ patient, labs, fai, lhFsh, canWrite }: { patient: Pat
           ))}
         </div>
       )}
-      {open && <LabModal patient={patient} onClose={() => setOpen(false)} />}
+      {open && <LabModal patient={patient} context={context} onClose={() => setOpen(false)} />}
     </Card>
   );
 }
 
-interface Row { code: string; value: string; unit: string; low: string; high: string }
+interface Row { code: string; value: string; unit: string; low: string; high: string; auto?: boolean }
 const rowFor = (code: string): Row => {
   const d = labDef(code);
   return { code, value: '', unit: d?.unit ?? '', low: d?.low != null ? String(d.low) : '', high: d?.high != null ? String(d.high) : '' };
 };
 
-function LabModal({ patient, onClose }: { patient: Patient; onClose: () => void }) {
+function LabModal({ patient, context, onClose }: { patient: Patient; context: DocumentContext; onClose: () => void }) {
   const { t } = useTranslation();
   const invalidate = useInvalidate(patient.id);
+  const qc = useQueryClient();
   const [date, setDate] = useState(todayIso());
   const [cycleDay, setCycleDay] = useState('');
   const [rows, setRows] = useState<Row[]>(() => PANELS.reproductive.map(rowFor));
   const [error, setError] = useState<string | null>(null);
+  // lab report photo: read on the device, then pre-fill the rows for review
+  const camRef = useRef<HTMLInputElement>(null);
+  const pickRef = useRef<HTMLInputElement>(null);
+  const [report, setReport] = useState<File | null>(null);
+  const [scan, setScan] = useState<{ busy: boolean; pct: number; msg: string | null; tone: 'success' | 'warning' }>({ busy: false, pct: 0, msg: null, tone: 'success' });
+  const readReport = async (file: File | undefined) => {
+    if (!file) return;
+    setError(null);
+    setScan({ busy: true, pct: 0, msg: null, tone: 'success' });
+    try {
+      const img = await prepareImage(file);
+      setReport(img);
+      const text = await recognizeText(img, (p) => setScan((x) => ({ ...x, pct: Math.round(p * 100) })));
+      const found = parseLabText(text);
+      const d = parseReportDate(text, todayIso());
+      if (d) setDate(d);
+      if (found.length) {
+        setRows(found.map((f) => {
+          const base = rowFor(f.code);
+          return { ...base, value: String(f.value), unit: f.unit ?? base.unit,
+            low: f.low != null ? String(f.low) : base.low, high: f.high != null ? String(f.high) : base.high, auto: true };
+        }));
+        setScan({ busy: false, pct: 100, msg: t('gyn.labs.scanFound', { n: found.length }), tone: 'success' });
+      } else {
+        setScan({ busy: false, pct: 100, msg: t('gyn.labs.scanNone'), tone: 'warning' });
+      }
+    } catch (e) {
+      setScan({ busy: false, pct: 0, msg: `${t('gyn.labs.scanFailed')} ${(e as Error).message}`, tone: 'warning' });
+    } finally {
+      if (camRef.current) camRef.current.value = '';
+      if (pickRef.current) pickRef.current.value = '';
+    }
+  };
   const setRow = (i: number, k: keyof Row, v: string) => setRows((r) => r.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
   const filled = rows.filter((r) => r.value.trim() !== '');
   const save = useMutation({
-    mutationFn: () => api.recordLabResults(patient.id, filled.map<LabResultInput>((r) => ({
-      collected_at: date, test_code: r.code, value: Number(r.value), unit: r.unit, ref_low: num(r.low), ref_high: num(r.high),
-      cycle_day: ['fsh', 'lh', 'estradiol', 'progesterone'].includes(r.code) ? num(cycleDay) : null, notes: null,
-    }))),
-    onSuccess: () => { invalidate(); onClose(); },
+    mutationFn: async () => {
+      await api.recordLabResults(patient.id, filled.map<LabResultInput>((r) => ({
+        collected_at: date, test_code: r.code, value: Number(r.value), unit: r.unit, ref_low: num(r.low), ref_high: num(r.high),
+        cycle_day: ['fsh', 'lh', 'estradiol', 'progesterone'].includes(r.code) ? num(cycleDay) : null, notes: null,
+      })));
+      // keep the photographed report with the patient's documents
+      if (report) await api.uploadDocument(patient, report, { category: 'lab_result', context, description: `${t('gyn.labs.reportImage')} ${date}` });
+    },
+    onSuccess: () => { invalidate(); void qc.invalidateQueries({ queryKey: ['documents', patient.id] }); onClose(); },
     onError: (e) => setError((e as Error).message),
   });
   return (
@@ -146,6 +189,18 @@ function LabModal({ patient, onClose }: { patient: Patient; onClose: () => void 
       footer={<><Button variant="secondary" onClick={onClose}>{t('common.cancel')}</Button>
         <Button loading={save.isPending} disabled={!filled.length} onClick={() => { setError(null); save.mutate(); }}>{t('common.save')}</Button></>}>
       {error && <Alert tone="error">{error}</Alert>}
+      <div className="space-y-2 rounded-lg border border-dashed border-brand-300 bg-brand-50/40 p-3">
+        <p className="flex items-center gap-2 text-sm font-semibold text-brand-900"><ScanText className="h-4 w-4" />{t('gyn.labs.scanTitle')}</p>
+        <p className="text-xs text-slate-600">{t('gyn.labs.scanHelp')}</p>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" icon={<Camera className="h-4 w-4" />} disabled={scan.busy} onClick={() => camRef.current?.click()}>{t('gyn.labs.scanCamera')}</Button>
+          <Button type="button" variant="secondary" icon={<ImagePlus className="h-4 w-4" />} disabled={scan.busy} onClick={() => pickRef.current?.click()}>{t('gyn.labs.scanImage')}</Button>
+        </div>
+        <input ref={camRef} type="file" accept="image/*" capture="environment" className="hidden" aria-label={t('gyn.labs.scanCamera')} onChange={(e) => void readReport(e.target.files?.[0])} />
+        <input ref={pickRef} type="file" accept="image/*,.heic,.heif" className="hidden" aria-label={t('gyn.labs.scanImage')} onChange={(e) => void readReport(e.target.files?.[0])} />
+        {scan.busy && <p className="flex items-center gap-2 text-sm text-brand-800"><Spinner />{t('gyn.labs.scanReading', { pct: scan.pct })}</p>}
+        {scan.msg && <Alert tone={scan.tone}>{scan.msg}</Alert>}
+      </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Field label={t('gyn.labs.date')}><Input type="date" dir="ltr" value={date} max={todayIso()} onChange={(e) => setDate(e.target.value)} /></Field>
         <Field label={t('gyn.labs.cycleDay')}><Input type="number" dir="ltr" min={1} max={60} value={cycleDay} onChange={(e) => setCycleDay(e.target.value)} /></Field>
@@ -163,7 +218,7 @@ function LabModal({ patient, onClose }: { patient: Patient; onClose: () => void 
           return (
             <div key={i} className="grid grid-cols-4 items-end gap-2 rounded-lg border border-slate-200 p-2 sm:grid-cols-[1.6fr_1fr_0.9fr_0.8fr_0.8fr_auto] sm:rounded-none sm:border-0 sm:p-0">
               <div className="col-span-4 sm:col-span-1">
-                <Field label={<span className={clsx(i > 0 && 'sm:sr-only')}>{t('gyn.labs.test')}</span>}>
+                <Field label={<span className={clsx(i > 0 && 'sm:sr-only')}>{t('gyn.labs.test')}{r.auto && <Badge tone="blue">{t('gyn.labs.auto')}</Badge>}</span>}>
                   <Select value={r.code} onChange={(e) => setRows((rs) => rs.map((x, j) => (j === i ? rowFor(e.target.value) : x)))}>
                     {LAB_CATALOG.map((l) => <option key={l.code} value={l.code}>{t(`gyn.labNames.${l.code}`)}</option>)}
                   </Select>
@@ -333,4 +388,11 @@ function IciqModal({ patient, onClose }: { patient: Patient; onClose: () => void
       </div>
     </Modal>
   );
+}
+
+/** Laboratory results card for any specialty section (results are shared across the patient file). */
+export function PatientLabsCard({ patient, canWrite, context }: { patient: Patient; canWrite: boolean; context: DocumentContext }) {
+  const q = useQuery({ queryKey: ['gyn', patient.id], queryFn: () => api.getGynDetail(patient.id) });
+  if (q.isLoading || !q.data) return <Spinner />;
+  return <LabsCard patient={patient} labs={q.data.labs} fai={null} lhFsh={null} canWrite={canWrite} context={context} />;
 }

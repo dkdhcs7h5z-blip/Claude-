@@ -104,6 +104,7 @@ const gynEn = {
   pcos: { title: 'PCOS — Rotterdam criteria', ovulatory: 'Ovulatory dysfunction', hyperandrogenism: 'Hyperandrogenism', pcom: 'Polycystic ovarian morphology',
     met: '{{n}} of 3 criteria met', note: 'Diagnosis also requires exclusion of other causes (thyroid, prolactin, CAH, androgen-secreting tumours).' },
   labs: {
+    scanTitle: 'Lab report photo', scanHelp: 'Photograph the report or choose an image: the values are read on this device and filled in below. Check every value before saving.', scanCamera: 'Photograph report', scanImage: 'Choose report image', scanReading: 'Reading the report… {{pct}}%', scanFound: '{{n}} results read and filled in. Please check each value against the report before saving.', scanNone: 'No known tests were found in this image. Try a sharper, straight photo, or enter the values by hand.', scanFailed: 'The image could not be read.', auto: 'auto', reportImage: 'Lab report',
     title: 'Laboratory results', add: 'Add results', none: 'No laboratory results recorded.', date: 'Collection date', cycleDay: 'Cycle day',
     test: 'Test', value: 'Value', unit: 'Unit', range: 'Reference range', low: 'Low', high: 'High', flag: 'Flag', addRow: 'Add test',
     panel: 'Panel', rangeHelp: 'Pre-filled with typical adult ranges — enter the reporting laboratory’s range.', derived: 'Derived',
