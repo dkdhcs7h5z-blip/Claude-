@@ -9,6 +9,7 @@ import type { Fibroid, GynProfile, GynUltrasound, GynVisitInput, GynVisitRow, Pa
 import { RMI_FEATURES } from '@/clinical/ovarian';
 import { OvarianRiskBlock } from './Assessments';
 import { FIGO_FIBROID_TYPES, GYN_COMPLAINTS, IOTA_B, IOTA_M, PALM_COEIN, iotaSimpleRules } from '@/clinical/gynecology';
+import { PhraseTextarea } from '@/modules/summary/QuickPhrases';
 import { todayIso } from '@/clinical/obstetrics';
 import { num, orNull, str } from '@/modules/obstetrics/formUtils';
 import { BoolField, ChipSelect, EnumField, NumField, boolOrNull, boolStr } from './fields';
@@ -153,8 +154,8 @@ export function GynVisitModal({ patient, visit, onClose }: { patient: Patient; v
         </div>
       </fieldset>
       <Field label={t('gyn.visit.diagnosis')}><Input value={f.diagnosis} onChange={(e) => set('diagnosis')(e.target.value)} /></Field>
-      <Field label={t('ob.visit.assessment')}><Textarea value={f.assessment} onChange={(e) => set('assessment')(e.target.value)} /></Field>
-      <Field label={t('ob.visit.plan')}><Textarea value={f.plan} onChange={(e) => set('plan')(e.target.value)} /></Field>
+      <Field label={t('ob.visit.assessment')}><PhraseTextarea field="assessment" value={f.assessment} onChange={(v) => set('assessment')(v)} /></Field>
+      <Field label={t('ob.visit.plan')}><PhraseTextarea field="plan" value={f.plan} onChange={(v) => set('plan')(v)} /></Field>
       {!visit && <Checkbox label={t('ob.visit.private')} help={t('ob.visit.privateHelp')} checked={f.isPrivate} onChange={set('isPrivate')} />}
     </Modal>
   );

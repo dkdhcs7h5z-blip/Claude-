@@ -1,4 +1,5 @@
 import type {
+  AllergyInput, ClinicTask, MedicationInput, PatientAllergy, PatientMedication, PatientProblem, PatientSummary, PhraseField, ProblemInput, QuickPhrase, TaskInput, TaskQuery, TaskRow,
   DocumentContext,
   PmbCardInput, PmbFollowupInput, PmbWorklistRow,
   MembershipPatch, NewStaffMember, OwnerSetup,
@@ -160,4 +161,22 @@ export interface DataService {
   savePmbCard(patientId: string, card: PmbCardInput, cardId?: string): Promise<string>;
   recordPmbFollowup(cardId: string, f: PmbFollowupInput, followupId?: string): Promise<void>;
   recordUrogynAssessment(patientId: string, a: { assessed_at: string; frequency: number; amount: number; interference: number; leak_situations: string[]; notes: string | null }): Promise<void>;
+  // --- clinical summary --------------------------------------------------------------
+  getPatientSummary(patientId: string): Promise<PatientSummary>;
+  setNoKnownAllergies(patientId: string, value: boolean): Promise<void>;
+  addAllergy(patientId: string, a: AllergyInput, clinicId?: string | null): Promise<void>;
+  updateAllergy(id: string, patch: Partial<Pick<PatientAllergy, 'status' | 'reaction' | 'severity'>>): Promise<void>;
+  addProblem(patientId: string, p: ProblemInput, clinicId?: string | null): Promise<void>;
+  updateProblem(id: string, patch: Partial<Pick<PatientProblem, 'status' | 'resolved_date' | 'notes'>>): Promise<void>;
+  addMedication(patientId: string, m: MedicationInput, clinicId?: string | null): Promise<void>;
+  updateMedication(id: string, patch: Partial<Pick<PatientMedication, 'status' | 'stop_date' | 'dose' | 'frequency' | 'notes'>>): Promise<void>;
+  // --- staff tasks & quick phrases --------------------------------------------------------
+  listTasks(q: TaskQuery): Promise<TaskRow[]>;
+  createTask(t: TaskInput): Promise<void>;
+  updateTask(id: string, patch: Partial<Pick<ClinicTask, 'status' | 'assigned_to' | 'due_date' | 'priority' | 'title' | 'details'>>): Promise<void>;
+  /** active staff of a clinic (user ids), for task assignment */
+  listClinicMembers(clinicId: string): Promise<string[]>;
+  listQuickPhrases(): Promise<QuickPhrase[]>;
+  addQuickPhrase(field: PhraseField, phrase: string): Promise<void>;
+  deleteQuickPhrase(id: string): Promise<void>;
 }

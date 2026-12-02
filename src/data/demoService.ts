@@ -1,5 +1,6 @@
 import type { DataService, AuthUser } from './service';
 import type {
+  AllergyInput, ClinicTask, MedicationInput, PatientAllergy, PatientMedication, PatientProblem, PatientSummary, PhraseField, ProblemInput, QuickPhrase, TaskInput, TaskQuery, TaskRow,
   PmbCard, PmbFollowup,
   FetalMedicineDetail, FmAnomalyScan, FmCfdna, FmDoppler, FmFirstTrimester, FmProcedure, FmWorklistRow, FmFetusInput,
   LabResult, MenopauseAssessment, UrogynAssessment, CryoRow, Embryo, EmbryoTransfer, FertilityCycle, FertilityProfile,
@@ -11,6 +12,7 @@ import type {
 } from './types';
 import { gaDaysOn, todayIso, visitGaProblem } from '@/clinical/obstetrics';
 import { hadlockEfw } from '@/clinical/fetalGrowth';
+import { ICD10_PATTERN } from '@/clinical/icd10';
 import { cprLow, mcaPsvMom } from '@/clinical/fetalMedicine';
 import type { Permission } from '@/rbac/permissions';
 import { PERMISSIONS } from '@/rbac/permissions';
@@ -22,7 +24,7 @@ import {
   DEMO_VISITS, DEMO_VISIT_ENCOUNTERS, DEMO_DELIVERIES, DEMO_NEWBORNS,
   DEMO_LABS, DEMO_MRS, DEMO_ICIQ, DEMO_FERTILITY_PROFILES, DEMO_SEMEN, DEMO_MONITORING, DEMO_EMBRYOS, DEMO_TRANSFERS,
   DEMO_GYN_PROFILES, DEMO_GYN_VISITS, DEMO_GYN_ENCOUNTERS, DEMO_GYN_US, DEMO_SCREENINGS, DEMO_COLPOSCOPIES, DEMO_GYN_PROCEDURES,
-  DEMO_PMB_CARDS, DEMO_PMB_FOLLOWUPS,
+  DEMO_PMB_CARDS, DEMO_PMB_FOLLOWUPS, DEMO_ALLERGIES, DEMO_PROBLEMS, DEMO_MEDICATIONS, DEMO_TASKS,
   DEMO_FM_SCANS, DEMO_FM_FIRST, DEMO_FM_ANOMALY, DEMO_FM_DOPPLER, DEMO_FM_CFDNA, DEMO_FM_PROCEDURES,
   DEMO_DELIVERIES_EXTRA, DEMO_SCANS, DEMO_BIOMETRY_SEED, DEMO_POSTNATAL, DEMO_POSTNATAL_ENCOUNTERS, DEMO_LABOUR,
 } from './demoData';
@@ -107,6 +109,11 @@ export class DemoService implements DataService {
   private colposcopies: Colposcopy[] = clone(DEMO_COLPOSCOPIES);
   private gynProcedures: GynProcedure[] = clone(DEMO_GYN_PROCEDURES);
   private labs: LabResult[] = clone(DEMO_LABS);
+  private allergies: PatientAllergy[] = clone(DEMO_ALLERGIES);
+  private problems: PatientProblem[] = clone(DEMO_PROBLEMS);
+  private medications: PatientMedication[] = clone(DEMO_MEDICATIONS);
+  private tasks: ClinicTask[] = clone(DEMO_TASKS);
+  private phrases: Array<QuickPhrase & { owner_id: string }> = [];
   private fertilityProfiles: FertilityProfile[] = clone(DEMO_FERTILITY_PROFILES);
   private semen: SemenAnalysis[] = clone(DEMO_SEMEN);
   private monitoring: StimulationMonitoring[] = clone(DEMO_MONITORING);
@@ -576,7 +583,7 @@ export class DemoService implements DataService {
       pregnancies: this.pregnancies, antenatal_visits: this.visits, fetal_assessments: this.fetal, fetal_biometry: this.biometry,
       labour_observations: this.labour, deliveries: this.deliveries, newborns: this.newborns, postnatal_visits: this.postnatal,
       gyn_profiles: this.gynProfiles, gyn_visits: this.gynVisits, gyn_ultrasounds: this.gynUs, cervical_screenings: this.screenings,
-      colposcopies: this.colposcopies, gyn_procedures: this.gynProcedures, lab_results: this.labs, menopause_assessments: this.mrs,
+      colposcopies: this.colposcopies, gyn_procedures: this.gynProcedures, lab_results: this.labs, patient_allergies: this.allergies, patient_problems: this.problems, patient_medications: this.medications, clinic_tasks: this.tasks, menopause_assessments: this.mrs,
       urogyn_assessments: this.iciq, pmb_cards: this.pmbCards, pmb_followups: this.pmbFollowups, fertility_profiles: this.fertilityProfiles, semen_analyses: this.semen, fertility_cycles: this.cycles,
       stimulation_monitoring: this.monitoring, embryos: this.embryos, embryo_transfers: this.transfers,
       fm_first_trimester: this.fmFirst, fm_anomaly_scans: this.fmAnomaly, fm_dopplers: this.fmDoppler, fm_cfdna: this.fmCfdna,
@@ -1507,5 +1514,167 @@ export class DemoService implements DataService {
     validateProcedure(next);
     Object.assign(p, next);
     this.log('UPDATE', 'fm_procedures', p.patient_id);
+  }
+
+  // --- clinical summary (mirrors 0017_clinical_summary) ---------------------------------
+  async getPatientSummary(patientId: string): Promise<PatientSummary> {
+    await delay(60);
+    this.patientOrThrow(patientId, 'clinical.read');
+    const live = <T extends { patient_id: string; status: string }>(xs: T[]) => clone(xs.filter((x) => x.patient_id === patientId && x.status !== 'entered_in_error'));
+    return { allergies: live(this.allergies), problems: live(this.problems), medications: live(this.medications) };
+  }
+
+  async setNoKnownAllergies(patientId: string, value: boolean) {
+    await delay();
+    const p = this.patientOrThrow(patientId, 'patient.update');
+    p.no_known_allergies = value;
+    this.log('UPDATE', 'patients', patientId, { changed_fields: ['no_known_allergies'] });
+  }
+
+  private summaryBase(patientId: string, clinicId?: string | null) {
+    this.patientOrThrow(patientId, 'clinical.write');
+    return { id: crypto.randomUUID(), patient_id: patientId, clinic_id: this.clinicFor(patientId, clinicId), recorded_by: this.currentId, created_at: nowIso() };
+  }
+
+  private summaryPregnancy(patientId: string, pregnancyId?: string | null) {
+    if (pregnancyId && !this.pregnancies.some((g) => g.id === pregnancyId && g.patient_id === patientId)) {
+      throw new Error('Linked pregnancy must belong to the same patient');
+    }
+    return pregnancyId ?? null;
+  }
+
+  async addAllergy(patientId: string, a: AllergyInput, clinicId?: string | null) {
+    await delay();
+    if (!a.substance.trim()) throw new Error('Substance is required');
+    if (a.noted_on && a.noted_on > todayIso()) throw new Error('Date cannot be in the future');
+    this.allergies.push({ ...this.summaryBase(patientId, clinicId), ...a, reaction: a.reaction ?? null, severity: a.severity ?? null, noted_on: a.noted_on ?? todayIso(), status: 'active' });
+    const p = this.patients.find((x) => x.id === patientId)!;
+    p.no_known_allergies = false;
+    this.log('INSERT', 'patient_allergies', patientId);
+  }
+
+  async updateAllergy(id: string, patch: Parameters<DataService['updateAllergy']>[1]) {
+    await delay();
+    const r = this.allergies.find((x) => x.id === id);
+    if (!r) throw new Forbidden();
+    this.patientOrThrow(r.patient_id, 'clinical.write');
+    Object.assign(r, patch);
+    this.log('UPDATE', 'patient_allergies', r.patient_id, { changed_fields: Object.keys(patch) });
+  }
+
+  async addProblem(patientId: string, pr: ProblemInput, clinicId?: string | null) {
+    await delay();
+    if (!pr.description.trim()) throw new Error('Description is required');
+    if (pr.icd10_code && !ICD10_PATTERN.test(pr.icd10_code)) throw new Error('ICD-10 code format is invalid (e.g. O24.4)');
+    if (pr.onset_date && pr.onset_date > todayIso()) throw new Error('Date cannot be in the future');
+    const pregnancy_id = this.summaryPregnancy(patientId, pr.pregnancy_id);
+    this.problems.push({ ...this.summaryBase(patientId, clinicId), ...pr, pregnancy_id, resolved_date: null, status: 'active' });
+    this.log('INSERT', 'patient_problems', patientId);
+  }
+
+  async updateProblem(id: string, patch: Parameters<DataService['updateProblem']>[1]) {
+    await delay();
+    const r = this.problems.find((x) => x.id === id);
+    if (!r) throw new Forbidden();
+    this.patientOrThrow(r.patient_id, 'clinical.write');
+    const m = { ...r, ...patch };
+    if (m.status === 'resolved' && !m.resolved_date) throw new Error('A resolved problem needs a resolution date');
+    if (m.resolved_date && m.onset_date && m.resolved_date < m.onset_date) throw new Error('Resolution date is before onset');
+    Object.assign(r, patch);
+    this.log('UPDATE', 'patient_problems', r.patient_id, { changed_fields: Object.keys(patch) });
+  }
+
+  async addMedication(patientId: string, m: MedicationInput, clinicId?: string | null) {
+    await delay();
+    if (!m.name.trim()) throw new Error('Medication name is required');
+    if (m.start_date && m.start_date > todayIso()) throw new Error('Date cannot be in the future');
+    const pregnancy_id = this.summaryPregnancy(patientId, m.pregnancy_id);
+    this.medications.push({ ...this.summaryBase(patientId, clinicId), ...m, pregnancy_id, stop_date: null, status: 'active' });
+    this.log('INSERT', 'patient_medications', patientId);
+  }
+
+  async updateMedication(id: string, patch: Parameters<DataService['updateMedication']>[1]) {
+    await delay();
+    const r = this.medications.find((x) => x.id === id);
+    if (!r) throw new Forbidden();
+    this.patientOrThrow(r.patient_id, 'clinical.write');
+    const m = { ...r, ...patch };
+    if (m.status === 'stopped' && !m.stop_date) throw new Error('A stopped medication needs a stop date');
+    if (m.stop_date && m.start_date && m.stop_date < m.start_date) throw new Error('Stop date is before start date');
+    Object.assign(r, patch);
+    this.log('UPDATE', 'patient_medications', r.patient_id, { changed_fields: Object.keys(patch) });
+  }
+
+  // --- staff tasks & quick phrases ---------------------------------------------------------
+  private taskVisible(t: ClinicTask) {
+    const a = this.access();
+    const member = !!a?.is_super_admin || !!a?.memberships.some((m) => m.clinic_id === t.clinic_id);
+    if (!member) return false;
+    if (!t.patient_id) return true;
+    const p = this.patients.find((x) => x.id === t.patient_id);
+    return !!p && this.can(p, 'clinical.read');
+  }
+
+  private assertAssignee(clinicId: string, userId: string | null | undefined) {
+    if (userId && !this.users.some((u) => u.id === userId && u.memberships.some((m) => m.clinic_id === clinicId && m.is_active))) {
+      throw new Error('Tasks can only be assigned to staff of the same clinic');
+    }
+  }
+
+  async listTasks({ clinicId, status = 'open', assignedTo, patientId }: TaskQuery): Promise<TaskRow[]> {
+    await delay(60);
+    return this.tasks
+      .filter((t) => this.taskVisible(t) && (!clinicId || t.clinic_id === clinicId) && (status === 'all' || t.status === status)
+        && (!assignedTo || t.assigned_to === assignedTo) && (!patientId || t.patient_id === patientId))
+      .sort((a, b) => (a.due_date ?? '9999').localeCompare(b.due_date ?? '9999') || b.created_at.localeCompare(a.created_at))
+      .map((t) => {
+        const p = t.patient_id ? this.patients.find((x) => x.id === t.patient_id) : null;
+        return { ...clone(t), patient: p ? { id: p.id, mrn: p.mrn, first_name_en: p.first_name_en, last_name_en: p.last_name_en, first_name_ar: p.first_name_ar, last_name_ar: p.last_name_ar } : null };
+      });
+  }
+
+  async createTask(t: TaskInput) {
+    await delay();
+    if (!t.title.trim()) throw new Error('Title is required');
+    const task: ClinicTask = { id: crypto.randomUUID(), patient_id: null, ...t, status: 'open', created_by: this.currentId,
+      completed_by: null, completed_at: null, created_at: nowIso() };
+    if (!this.taskVisible(task)) throw new Forbidden();
+    this.assertAssignee(t.clinic_id, t.assigned_to);
+    this.tasks.push(task);
+    this.log('INSERT', 'clinic_tasks', task.patient_id);
+  }
+
+  async updateTask(id: string, patch: Parameters<DataService['updateTask']>[1]) {
+    await delay();
+    const t = this.tasks.find((x) => x.id === id);
+    if (!t || !this.taskVisible(t)) throw new Forbidden();
+    if (patch.assigned_to !== undefined) this.assertAssignee(t.clinic_id, patch.assigned_to);
+    const wasDone = t.status === 'done';
+    Object.assign(t, patch);
+    if (t.status === 'done' && !wasDone) Object.assign(t, { completed_at: nowIso(), completed_by: this.currentId });
+    if (t.status !== 'done') Object.assign(t, { completed_at: null, completed_by: null });
+    this.log('UPDATE', 'clinic_tasks', t.patient_id, { changed_fields: Object.keys(patch) });
+  }
+
+  async listClinicMembers(clinicId: string) {
+    await delay(40);
+    this.assertMember(clinicId);
+    return this.users.filter((u) => u.is_active && u.memberships.some((m) => m.clinic_id === clinicId && m.is_active)).map((u) => u.id);
+  }
+
+  async listQuickPhrases() {
+    await delay(40);
+    return this.phrases.filter((p) => p.owner_id === this.currentId).map(({ owner_id: _o, ...p }) => clone(p));
+  }
+
+  async addQuickPhrase(field: PhraseField, phrase: string) {
+    await delay();
+    if (!phrase.trim()) throw new Error('Phrase is required');
+    this.phrases.push({ id: crypto.randomUUID(), owner_id: this.currentId!, field, phrase, created_at: nowIso() });
+  }
+
+  async deleteQuickPhrase(id: string) {
+    await delay();
+    this.phrases = this.phrases.filter((p) => !(p.id === id && p.owner_id === this.currentId));
   }
 }

@@ -2,14 +2,15 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Camera, ImagePlus, Save, X } from 'lucide-react';
+import { Camera, ImagePlus, Plus, Save, X } from 'lucide-react';
 import { api } from '@/data';
 import { useAuth } from '@/auth/AuthProvider';
-import { Alert, Button, Card, Checkbox, Field, Input, PageHeader, Select, Spinner, Textarea } from '@/components/ui';
+import { Alert, Badge, Button, Card, Checkbox, Field, Input, PageHeader, Select, Spinner, Textarea } from '@/components/ui';
 import { SPECIALTIES, type PatientInput, type Pregnancy, type PregnancyInput, type Specialty } from '@/data/types';
 import { usePregnancyForm } from '@/modules/obstetrics/PregnancyFormModal';
 import { usePmbCardForm, usePmbFollowupForm } from '@/modules/gynecology/PmbCard';
 import { useAntenatalVisitForm } from '@/modules/obstetrics/VisitFormModal';
+import { AllergyFields, allergyInput, allergyText, emptyAllergy, usePatientSummary, type AllergyDraft } from '@/modules/summary/ClinicalSummary';
 import { saveLabEntry, useLabEntry } from '@/modules/gynecology/Assessments';
 import { prepareImage } from '@/lib/images';
 import type { AntenatalVisitInput, DocumentContext, EncounterNarrative, LabResultInput, PmbCard, PmbCardInput, PmbFollowupInput } from '@/data/types';
@@ -21,7 +22,7 @@ const empty = (clinicId: string): PatientInput => ({
   clinic_id: clinicId, mrn: '', first_name_en: '', last_name_en: '', first_name_ar: '', last_name_ar: '',
   date_of_birth: '', national_id: '', phone: '', email: '', address: '', nationality: '', marital_status: null,
   blood_group: null, rh_factor: null, emergency_contact_name: '', emergency_contact_phone: '', specialties: [],
-  visibility: 'clinic', primary_physician_id: null, research_consent: false, research_consent_at: null, notes: '',
+  visibility: 'clinic', primary_physician_id: null, research_consent: false, research_consent_at: null, notes: '', no_known_allergies: false,
 });
 
 /** Empty strings → null so the database stores real NULLs. */
@@ -99,6 +100,36 @@ function PmbSection({ card, handle }: { card: PmbCard | null; handle: React.Muta
         </div>
       </Card>
     </>
+  );
+}
+
+/** Allergies: "no known allergies" or rows to add; saved with the patient. */
+function AllergiesSection({ patientId, nka, onNka, rows, onRows }: {
+  patientId: string | null; nka: boolean; onNka: (v: boolean) => void; rows: AllergyDraft[]; onRows: (r: AllergyDraft[]) => void;
+}) {
+  const { t } = useTranslation();
+  const existing = usePatientSummary(patientId ?? '', !!patientId);
+  const active = existing.data?.allergies.filter((a) => a.status === 'active') ?? [];
+  const hasAny = active.length > 0 || rows.some((r) => r.substance.trim());
+  return (
+    <Card title={t('cs.allergies.title')}>
+      <div className="space-y-3">
+        {!!active.length && (
+          <ul className="flex flex-wrap gap-1.5">
+            {active.map((a) => <li key={a.id}><Badge tone="red">{allergyText(a, t)}</Badge></li>)}
+          </ul>
+        )}
+        {!hasAny && <Checkbox label={t('cs.allergies.nkaConfirm')} checked={nka} onChange={onNka} />}
+        {rows.map((r, i) => (
+          <div key={i} className="rounded-lg border border-red-100 bg-red-50/40 p-3">
+            <AllergyFields value={r} onChange={(v) => onRows(rows.map((x, j) => (j === i ? v : x)))} />
+            <Button type="button" size="sm" variant="ghost" className="mt-1" onClick={() => onRows(rows.filter((_, j) => j !== i))}>{t('common.delete')}</Button>
+          </div>
+        ))}
+        <Button type="button" size="sm" variant="secondary" icon={<Plus className="h-3.5 w-3.5" />}
+          onClick={() => { onNka(false); onRows([...rows, emptyAllergy()]); }}>{t('cs.allergies.add')}</Button>
+      </div>
+    </Card>
   );
 }
 
@@ -183,6 +214,7 @@ export function PatientFormPage() {
   const pmbRef = useRef<PmbHandle | null>(null);
   const labRef = useRef<LabHandle | null>(null);
   const [images, setImages] = useState<File[]>([]);
+  const [allergyRows, setAllergyRows] = useState<AllergyDraft[]>([]);
   const [imageContext, setImageContext] = useState<DocumentContext | null>(null);
   const [pmbChecked, setPmbChecked] = useState(false);
   const pmbOn = pmbChecked || !!pmbCard;
@@ -249,6 +281,9 @@ export function PatientFormPage() {
           if (pmb.followup?.hasData) await api.recordPmbFollowup(cardId, pmb.followup.build());
         });
       }
+      for (const a of allergyRows.filter((r) => r.substance.trim())) {
+        await attempt(t('cs.allergies.title'), () => api.addAllergy(saved.id, allergyInput(a)));
+      }
       const lab = labRef.current;
       const ctx: DocumentContext = imageContext ?? (v.specialties[0] as DocumentContext | undefined) ?? 'gynecology';
       if (lab?.hasData) await attempt(t('gyn.labs.title'), () => saveLabEntry(saved, lab, ctx, t('gyn.labs.reportImage')));
@@ -259,7 +294,7 @@ export function PatientFormPage() {
       return saved;
     },
     onSuccess: (p) => {
-      for (const key of [['patients'], ['patient', p.id], ['clinical', p.id], ['pregnancy'], ['ob-worklist'], ['dashboard'], ['gyn', p.id], ['pmb-worklist'], ['documents', p.id]]) {
+      for (const key of [['patients'], ['patient', p.id], ['clinical', p.id], ['pregnancy'], ['ob-worklist'], ['dashboard'], ['gyn', p.id], ['pmb-worklist'], ['documents', p.id], ['summary', p.id]]) {
         void qc.invalidateQueries({ queryKey: key });
       }
       navigate(`/patients/${p.id}`);
@@ -387,6 +422,8 @@ export function PatientFormPage() {
 
       {pmbOn && <PmbSection key={pmbCard?.id ?? 'new'} card={pmbCard} handle={pmbRef} />}
 
+      <AllergiesSection patientId={editing ? id! : null} nka={form.no_known_allergies} onNka={(v) => set('no_known_allergies', v)}
+        rows={allergyRows} onRows={setAllergyRows} />
       <LabsSection handle={labRef} />
       <ImagesSection files={images} onChange={setImages} context={imageContext ?? (contexts[0] ?? 'gynecology')} onContext={setImageContext}
         contexts={contexts.length ? contexts : ['gynecology']} />

@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { DataService, AuthUser } from './service';
 import type {
+  PatientSummary, PhraseField, QuickPhrase, TaskInput, TaskQuery, TaskRow,
   CryoRow, Embryo, EmbryoTransfer, FertilityCycle as FC, FertilityProfile, FertilityWorklistRow, SemenAnalysis, StimulationMonitoring,
   LabResult, MenopauseAssessment, UrogynAssessment,
   CervicalScreening, Colposcopy, GynProcedure, GynProfile, GynUltrasound, GynVisitRow, GynWorklistRow,
@@ -32,6 +33,7 @@ export const EXPORT_TABLES = [
   'pregnancies', 'antenatal_visits', 'fetal_assessments', 'fetal_biometry', 'labour_observations', 'deliveries', 'newborns', 'postnatal_visits',
   'gyn_profiles', 'gyn_visits', 'gyn_ultrasounds', 'cervical_screenings', 'colposcopies', 'gyn_procedures', 'lab_results',
   'menopause_assessments', 'urogyn_assessments', 'pmb_cards', 'pmb_followups',
+  'patient_allergies', 'patient_problems', 'patient_medications', 'clinic_tasks', 'quick_phrases',
   'fertility_profiles', 'semen_analyses', 'fertility_cycles', 'stimulation_monitoring', 'embryos', 'embryo_transfers',
   'fm_first_trimester', 'fm_anomaly_scans', 'fm_dopplers', 'fm_cfdna', 'fm_procedures',
   'research_projects', 'research_project_members', 'research_enrollments', 'audit_log',
@@ -490,6 +492,81 @@ export class SupabaseService implements DataService {
 
   async recordMenopauseAssessment(patientId: string, a: Parameters<DataService['recordMenopauseAssessment']>[1]) {
     check(await this.sb.from('menopause_assessments').insert({ ...a, patient_id: patientId, clinic_id: await this.patientClinic(patientId) }));
+  }
+
+  // --- clinical summary -----------------------------------------------------------
+  async getPatientSummary(patientId: string): Promise<PatientSummary> {
+    const [a, p, m] = await Promise.all([
+      this.sb.from('patient_allergies').select('*').eq('patient_id', patientId).neq('status', 'entered_in_error').order('created_at'),
+      this.sb.from('patient_problems').select('*').eq('patient_id', patientId).neq('status', 'entered_in_error').order('created_at'),
+      this.sb.from('patient_medications').select('*').eq('patient_id', patientId).neq('status', 'entered_in_error').order('created_at'),
+    ]);
+    return { allergies: check(a), problems: check(p), medications: check(m) } as PatientSummary;
+  }
+
+  async setNoKnownAllergies(patientId: string, value: boolean) {
+    check(await this.sb.from('patients').update({ no_known_allergies: value }).eq('id', patientId));
+  }
+
+  async addAllergy(patientId: string, a: Parameters<DataService['addAllergy']>[1], clinicId?: string | null) {
+    check(await this.sb.from('patient_allergies').insert({ ...a, patient_id: patientId, clinic_id: await this.patientClinic(patientId, clinicId) }));
+  }
+
+  async updateAllergy(id: string, patch: Parameters<DataService['updateAllergy']>[1]) {
+    check(await this.sb.from('patient_allergies').update(patch).eq('id', id));
+  }
+
+  async addProblem(patientId: string, pr: Parameters<DataService['addProblem']>[1], clinicId?: string | null) {
+    check(await this.sb.from('patient_problems').insert({ ...pr, patient_id: patientId, clinic_id: await this.patientClinic(patientId, clinicId) }));
+  }
+
+  async updateProblem(id: string, patch: Parameters<DataService['updateProblem']>[1]) {
+    check(await this.sb.from('patient_problems').update(patch).eq('id', id));
+  }
+
+  async addMedication(patientId: string, m: Parameters<DataService['addMedication']>[1], clinicId?: string | null) {
+    check(await this.sb.from('patient_medications').insert({ ...m, patient_id: patientId, clinic_id: await this.patientClinic(patientId, clinicId) }));
+  }
+
+  async updateMedication(id: string, patch: Parameters<DataService['updateMedication']>[1]) {
+    check(await this.sb.from('patient_medications').update(patch).eq('id', id));
+  }
+
+  // --- staff tasks & quick phrases ---------------------------------------------------
+  async listTasks({ clinicId, status = 'open', assignedTo, patientId }: TaskQuery): Promise<TaskRow[]> {
+    let q = this.sb.from('clinic_tasks')
+      .select('*, patient:patients(id, mrn, first_name_en, last_name_en, first_name_ar, last_name_ar)')
+      .order('due_date', { ascending: true, nullsFirst: false }).order('created_at', { ascending: false }).limit(500);
+    if (clinicId) q = q.eq('clinic_id', clinicId);
+    if (status !== 'all') q = q.eq('status', status);
+    if (assignedTo) q = q.eq('assigned_to', assignedTo);
+    if (patientId) q = q.eq('patient_id', patientId);
+    return check(await q) as TaskRow[];
+  }
+
+  async createTask(task: TaskInput) {
+    check(await this.sb.from('clinic_tasks').insert(task));
+  }
+
+  async updateTask(id: string, patch: Parameters<DataService['updateTask']>[1]) {
+    check(await this.sb.from('clinic_tasks').update(patch).eq('id', id));
+  }
+
+  async listClinicMembers(clinicId: string) {
+    const rows = check(await this.sb.from('clinic_memberships').select('user_id').eq('clinic_id', clinicId).eq('is_active', true)) as Array<{ user_id: string }>;
+    return rows.map((r) => r.user_id);
+  }
+
+  async listQuickPhrases() {
+    return check(await this.sb.from('quick_phrases').select('id, field, phrase, created_at').order('created_at')) as QuickPhrase[];
+  }
+
+  async addQuickPhrase(field: PhraseField, phrase: string) {
+    check(await this.sb.from('quick_phrases').insert({ field, phrase }));
+  }
+
+  async deleteQuickPhrase(id: string) {
+    check(await this.sb.from('quick_phrases').delete().eq('id', id));
   }
 
   async listPmbWorklist(clinicId?: string | null) {

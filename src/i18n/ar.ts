@@ -1,4 +1,5 @@
 import teamAr from './team.ar';
+import csAr from './cs.ar';
 import fmAr from './fm.ar';
 import type { Translation } from './en';
 import obAr from './ob.ar';
@@ -18,6 +19,7 @@ const ar: Translation = {
     management: 'الإدارة',
     dashboard: 'لوحة التحكم',
     patients: 'المريضات',
+    tasks: 'المهام',
     obstetrics: 'التوليد',
     gynecology: 'أمراض النساء',
     infertility: 'العقم وأطفال الأنابيب',
@@ -47,7 +49,7 @@ const ar: Translation = {
     noMemberships: 'لم يتم تعيين حسابك لأي عيادة بعد. تواصل مع مدير العيادة.',
   },
   common: {
-    save: 'حفظ', cancel: 'إلغاء', edit: 'تعديل', create: 'إنشاء', search: 'بحث', loading: 'جارٍ التحميل…',
+    save: 'حفظ', delete: 'حذف', cancel: 'إلغاء', edit: 'تعديل', create: 'إنشاء', search: 'بحث', loading: 'جارٍ التحميل…',
     noResults: 'لا توجد نتائج', actions: 'إجراءات', back: 'رجوع', yes: 'نعم', no: 'لا', all: 'الكل', clinic: 'العيادة',
     role: 'الدور', status: 'الحالة', date: 'التاريخ', view: 'عرض', archive: 'أرشفة', confirm: 'تأكيد',
     required: 'مطلوب', optional: 'اختياري', error: 'حدث خطأ ما', saving: 'جارٍ الحفظ…', saved: 'تم الحفظ',
@@ -225,6 +227,7 @@ const ar: Translation = {
   pmbList: { title: 'ما بعد انقطاع الطمث', subtitle: 'بطاقات ما بعد انقطاع الطمث والنزيف — التقييم والمتابعة', none: 'لا توجد بطاقات بعد. افتحي ملف المريضة واضغطي «بدء البطاقة».', cols: { patient: 'المريضة', card: 'البطاقة', et: 'البطانة', bleeding: 'النزيف', next: 'الزيارة القادمة', alerts: 'التنبيهات' }, filters: { all: 'الكل', bleeding: 'نزيف', thick: 'البطانة > ٤ مم', due: 'متابعة متأخرة' } },
   usImages: { title: 'صور الالتراساوند', camera: 'التقاط صورة', add: 'إضافة صور', note: 'وصف (اختياري)', notePlaceholder: 'مثال: سونار مهبلي — البطانة ٧ مم', none: 'لا توجد صور التراساوند بعد.', uploading: 'جارٍ رفع الصورة {{n}} من {{total}}…', original: 'فتح الأصل', remove: 'إزالة الصورة', removeConfirm: 'إزالة هذه الصورة؟ تُؤرشف ولا تُحذف.' },
   team: teamAr,
+  cs: csAr,
 };
 
 export default ar;

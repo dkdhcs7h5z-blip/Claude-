@@ -24,6 +24,8 @@ import { PatientLabsCard } from '@/modules/gynecology/Assessments';
 import { DocumentsTab } from './DocumentsTab';
 import { EmergencyAccessButton, SharingTab } from './SharingTab';
 import { AuditTable } from '@/modules/admin/AuditTable';
+import { AllergyBanner, ClinicalSummaryCard, usePatientSummary } from '@/modules/summary/ClinicalSummary';
+import { PatientTasksCard } from '@/modules/tasks/Tasks';
 
 type TabId = 'overview' | Specialty | 'postmenopause' | 'documents' | 'sharing' | 'audit';
 
@@ -74,6 +76,7 @@ export function PatientDetailPage() {
   const grantsQ = useQuery({ queryKey: ['grants', id], queryFn: () => api.listGrants(id), enabled: !!p });
   const allowed = (perm: Permission) => !!p && patientCan(access, p, grantsQ.data ?? [], perm);
   const clinicalQ = useQuery({ queryKey: ['clinical', id], queryFn: () => api.getPatientClinical(id), enabled: !!p && allowed('clinical.read') });
+  const summaryQ = usePatientSummary(id, !!p && allowed('clinical.read'));
   const [auditOpen, setAuditOpen] = useState(false);
   const auditQ = useQuery({ queryKey: ['audit', 'patient', id], queryFn: () => api.listAudit({ patientId: id }), enabled: !!p && auditOpen });
   // specialty sections opened for a patient who has no record in them yet
@@ -180,6 +183,8 @@ export function PatientDetailPage() {
         </div>
       </div>
 
+      {allowed('clinical.read') && <AllergyBanner patient={p} summary={summaryQ.data} />}
+
       {p.deleted_at && (
         <Alert tone="warning">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -201,7 +206,11 @@ export function PatientDetailPage() {
         ))}
       </nav>
 
-      <section id="sec-overview" className="scroll-mt-16">
+      <section id="sec-overview" className="scroll-mt-16 space-y-5">
+        {allowed('clinical.read') && (
+          <ClinicalSummaryCard patient={p} activePregnancyId={c?.pregnancies.find((g) => g.status === 'active')?.id ?? null}
+            canWrite={allowed('clinical.write') && !p.deleted_at} canUpdatePatient={allowed('patient.update') && !p.deleted_at} />
+        )}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           <div className="lg:col-span-1"><Demographics p={p} /></div>
           <div className="space-y-5 lg:col-span-2">
@@ -209,6 +218,7 @@ export function PatientDetailPage() {
               clinicalQ.isLoading ? <Spinner /> : (
                 <>
                   {!!c?.fertility_cycles.length && !specialtySections.includes('infertility') && <CyclesPanel items={c.fertility_cycles.slice(0, 2)} />}
+                  <PatientTasksCard patient={p} />
                   <EncountersPanel items={(c?.encounters ?? []).slice(0, 5)} />
                 </>
               )

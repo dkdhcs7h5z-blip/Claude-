@@ -76,6 +76,8 @@ export interface Patient {
   research_consent: boolean;
   research_consent_at: string | null;
   notes: string | null;
+  /** clinician confirmed the patient has no known allergies */
+  no_known_allergies: boolean;
   created_by: string | null;
   created_at: string;
   updated_at: string;
@@ -1195,3 +1197,54 @@ export interface FmWorklistRow {
   pending_procedures: number;
   last_scan_at: string | null;
 }
+
+// --- clinical summary: allergies, problems, medications ---------------------------
+export type AllergyCategory = 'drug' | 'food' | 'latex' | 'environmental' | 'other';
+export type AllergySeverity = 'mild' | 'moderate' | 'severe' | 'anaphylaxis';
+export interface PatientAllergy {
+  id: string; patient_id: string; clinic_id: string;
+  substance: string; category: AllergyCategory; reaction: string | null; severity: AllergySeverity | null;
+  status: 'active' | 'inactive' | 'entered_in_error'; noted_on: string;
+  recorded_by: string | null; created_at: string;
+}
+export type AllergyInput = Pick<PatientAllergy, 'substance' | 'category' | 'reaction' | 'severity'> & { noted_on?: string };
+
+export interface PatientProblem {
+  id: string; patient_id: string; clinic_id: string; pregnancy_id: string | null;
+  icd10_code: string | null; description: string; onset_date: string | null; resolved_date: string | null;
+  status: 'active' | 'resolved' | 'entered_in_error'; notes: string | null;
+  recorded_by: string | null; created_at: string;
+}
+export type ProblemInput = Pick<PatientProblem, 'icd10_code' | 'description' | 'onset_date' | 'notes'> & { pregnancy_id?: string | null };
+
+export type MedicationRoute = 'oral' | 'iv' | 'im' | 'sc' | 'vaginal' | 'topical' | 'inhaled' | 'rectal' | 'other';
+export interface PatientMedication {
+  id: string; patient_id: string; clinic_id: string; pregnancy_id: string | null;
+  name: string; dose: string | null; route: MedicationRoute | null; frequency: string | null; indication: string | null;
+  start_date: string | null; stop_date: string | null; status: 'active' | 'stopped' | 'entered_in_error'; notes: string | null;
+  recorded_by: string | null; created_at: string;
+}
+export type MedicationInput = Pick<PatientMedication, 'name' | 'dose' | 'route' | 'frequency' | 'indication' | 'start_date' | 'notes'> & { pregnancy_id?: string | null };
+
+export interface PatientSummary {
+  allergies: PatientAllergy[];
+  problems: PatientProblem[];
+  medications: PatientMedication[];
+}
+
+// --- staff tasks & quick phrases ----------------------------------------------------
+export type TaskStatus = 'open' | 'done' | 'cancelled';
+export interface ClinicTask {
+  id: string; clinic_id: string; patient_id: string | null;
+  title: string; details: string | null; assigned_to: string | null; due_date: string | null;
+  priority: 'routine' | 'urgent'; status: TaskStatus;
+  created_by: string | null; completed_by: string | null; completed_at: string | null; created_at: string;
+}
+export type TaskInput = Pick<ClinicTask, 'clinic_id' | 'title' | 'details' | 'assigned_to' | 'due_date' | 'priority'> & { patient_id?: string | null };
+export interface TaskRow extends ClinicTask {
+  patient: Pick<Patient, 'id' | 'mrn' | 'first_name_en' | 'last_name_en' | 'first_name_ar' | 'last_name_ar'> | null;
+}
+export interface TaskQuery { clinicId?: string | null; status?: TaskStatus | 'all'; assignedTo?: string | null; patientId?: string | null }
+
+export type PhraseField = 'any' | 'complaint' | 'assessment' | 'plan';
+export interface QuickPhrase { id: string; field: PhraseField; phrase: string; created_at: string }

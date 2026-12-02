@@ -1,5 +1,6 @@
 /* Fictional sample data for DEMO MODE only. No real persons or organizations. */
 import type {
+  ClinicTask, PatientAllergy, PatientMedication, PatientProblem,
   Embryo, EmbryoTransfer, FertilityProfile, SemenAnalysis, StimulationMonitoring,
   LabResult, MenopauseAssessment, UrogynAssessment,
   CervicalScreening, Colposcopy, GynProcedure, GynProfile, GynUltrasound, GynVisit,
@@ -64,7 +65,7 @@ const base = {
   national_id: null, email: null, address: null, nationality: null, emergency_contact_name: null,
   emergency_contact_phone: null, notes: null, created_by: 'u-nurse', deleted_at: null,
   research_consent: false, research_consent_at: null, primary_physician_id: null,
-  visibility: 'clinic' as const, marital_status: 'married' as const,
+  visibility: 'clinic' as const, marital_status: 'married' as const, no_known_allergies: false,
 };
 
 type P = Partial<Patient> & Pick<Patient, 'id' | 'clinic_id' | 'mrn' | 'date_of_birth'>;
@@ -682,4 +683,30 @@ export const DEMO_PMB_FOLLOWUPS: PmbFollowup[] = [
   { id: 'pmbf1', card_id: 'pmb1', patient_id: 'p12', clinic_id: 'c-main', visit_date: dateAgo(2), bp_systolic: 146, bp_diastolic: 88,
     bleeding_status: 'spotting', symptoms_exam: 'Spotting; atrophic vagina', endometrium_mm: 7.5, tvs_findings: 'ET 7.5 mm; right simple cyst 46 mm',
     plan: 'Endometrial biopsy; vaginal estrogen after result', next_visit: dateAgo(-12) },
+];
+
+// --- clinical summary & tasks (synthetic) ---------------------------------------------
+export const DEMO_ALLERGIES: PatientAllergy[] = [
+  { id: 'al1', patient_id: 'p1', clinic_id: 'c-main', substance: 'Penicillin', category: 'drug', reaction: 'Generalised urticaria',
+    severity: 'moderate', status: 'active', noted_on: dateAgo(400), recorded_by: 'u-cons', created_at: daysAgo(400) },
+  { id: 'al2', patient_id: 'p1', clinic_id: 'c-main', substance: 'Latex', category: 'latex', reaction: 'Contact dermatitis',
+    severity: 'mild', status: 'active', noted_on: dateAgo(120), recorded_by: 'u-nurse', created_at: daysAgo(120) },
+];
+export const DEMO_PROBLEMS: PatientProblem[] = [
+  { id: 'pr1', patient_id: 'p1', clinic_id: 'c-main', pregnancy_id: 'g1', icd10_code: 'O36.0', description: 'Maternal care for rhesus isoimmunisation',
+    onset_date: dateAgo(100), resolved_date: null, status: 'active', notes: null, recorded_by: 'u-cons', created_at: daysAgo(100) },
+  { id: 'pr2', patient_id: 'p1', clinic_id: 'c-main', pregnancy_id: null, icd10_code: 'O34.2', description: 'Uterine scar from previous caesarean section',
+    onset_date: null, resolved_date: null, status: 'active', notes: null, recorded_by: 'u-cons', created_at: daysAgo(110) },
+];
+export const DEMO_MEDICATIONS: PatientMedication[] = [
+  { id: 'md1', patient_id: 'p1', clinic_id: 'c-main', pregnancy_id: 'g1', name: 'Folic acid', dose: '5 mg', route: 'oral', frequency: 'once daily',
+    indication: 'Pregnancy supplementation', start_date: dateAgo(160), stop_date: null, status: 'active', notes: null, recorded_by: 'u-cons', created_at: daysAgo(160) },
+  { id: 'md2', patient_id: 'p1', clinic_id: 'c-main', pregnancy_id: 'g1', name: 'Ferrous sulphate', dose: '200 mg', route: 'oral', frequency: 'once daily',
+    indication: 'Iron supplementation', start_date: dateAgo(90), stop_date: null, status: 'active', notes: null, recorded_by: 'u-cons', created_at: daysAgo(90) },
+];
+export const DEMO_TASKS: ClinicTask[] = [
+  { id: 'tk1', clinic_id: 'c-main', patient_id: 'p1', title: 'Repeat indirect Coombs titre', details: 'Monthly titre; inform consultant if rising',
+    assigned_to: 'u-nurse', due_date: dateAgo(-3), priority: 'urgent', status: 'open', created_by: 'u-cons', completed_by: null, completed_at: null, created_at: daysAgo(4) },
+  { id: 'tk2', clinic_id: 'c-main', patient_id: 'p3', title: 'Call patient with pelvic US result', details: null,
+    assigned_to: 'u-res', due_date: dateAgo(1), priority: 'routine', status: 'open', created_by: 'u-cons', completed_by: null, completed_at: null, created_at: daysAgo(6) },
 ];

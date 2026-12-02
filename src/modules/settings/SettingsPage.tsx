@@ -8,6 +8,7 @@ import { Alert, Badge, Button, Card, Field, Input, PageHeader, Select } from '@/
 import { setLanguage, type Lang } from '@/i18n';
 import { clinicName } from '@/lib/format';
 import { useLang } from '@/lib/queries';
+import { QuickPhrasesCard } from '@/modules/summary/QuickPhrases';
 
 export function SettingsPage() {
   const { t } = useTranslation();
@@ -103,6 +104,8 @@ export function SettingsPage() {
             {backup.err && <div className="mt-2"><Alert tone="error">{backup.err}</Alert></div>}
           </Card>
         )}
+
+        <div className="lg:col-span-2"><QuickPhrasesCard /></div>
 
         <Card title={t('settings.profile')} className="lg:col-span-2">
           <div className="grid gap-4 sm:grid-cols-3">

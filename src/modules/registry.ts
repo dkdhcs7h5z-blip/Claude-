@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Users, Baby, Flower2, Microscope, HeartPulse, FlaskConical, UserCog, ShieldCheck,
-  ScrollText, Settings, Sunset, type LucideIcon,
+  ScrollText, Settings, Sunset, ClipboardList, type LucideIcon,
 } from 'lucide-react';
 import type { Permission } from '@/rbac/permissions';
 import type { Specialty } from '@/data/types';
@@ -26,6 +26,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { key: 'dashboard', path: '/', icon: LayoutDashboard, label: 'nav.dashboard', section: 'clinical' },
   { key: 'patients', path: '/patients', icon: Users, label: 'nav.patients', section: 'clinical', perms: ['patient.read'] },
+  { key: 'tasks', path: '/tasks', icon: ClipboardList, label: 'nav.tasks', section: 'clinical', perms: ['patient.read'] },
   { key: 'obstetrics', path: '/obstetrics', icon: Baby, label: 'nav.obstetrics', section: 'specialties',
     perms: ['clinical.read'], specialty: 'obstetrics', tone: 'pink' },
   { key: 'gynecology', path: '/gynecology', icon: Flower2, label: 'nav.gynecology', section: 'specialties',

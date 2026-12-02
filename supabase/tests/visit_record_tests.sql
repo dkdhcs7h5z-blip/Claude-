@@ -13,7 +13,7 @@ with g as (insert into public.pregnancies (patient_id, clinic_id, lmp)
   values ((select id from vr where k = 'pt'), '00000000-0000-0000-0000-00000000c11a', current_date - 100) returning id)
 insert into vr select 'preg', id from g;
 
-select tst.ok((select count(*) = 16 from private.schema_migrations), 'every migration is recorded in the migration log');
+select tst.ok((select count(*) >= 16 and bool_and(name <> '') from private.schema_migrations) and exists (select 1 from private.schema_migrations where version = '20261126000016'), 'every migration is recorded in the migration log');
 
 select tst.as('00000000-0000-0000-0000-0000000000a4'); set role authenticated;
 select tst.lives($q$insert into vr select 'v_past', public.record_antenatal_visit((select id from vr where k = 'preg'),

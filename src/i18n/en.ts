@@ -1,4 +1,5 @@
 import teamEn from './team.en';
+import csEn from './cs.en';
 import fmEn from './fm.en';
 import ivfEn from './ivf.en';
 import gynEn from './gyn.en';
@@ -15,6 +16,7 @@ const en = {
     management: 'Management',
     dashboard: 'Dashboard',
     patients: 'Patients',
+    tasks: 'Tasks',
     obstetrics: 'Obstetrics',
     gynecology: 'Gynecology',
     infertility: 'Infertility & IVF',
@@ -44,7 +46,7 @@ const en = {
     noMemberships: 'Your account is not assigned to any clinic yet. Contact your clinic administrator.',
   },
   common: {
-    save: 'Save', cancel: 'Cancel', edit: 'Edit', create: 'Create', search: 'Search', loading: 'Loading…',
+    save: 'Save', cancel: 'Cancel', edit: 'Edit', delete: 'Delete', create: 'Create', search: 'Search', loading: 'Loading…',
     noResults: 'No results', actions: 'Actions', back: 'Back', yes: 'Yes', no: 'No', all: 'All', clinic: 'Clinic',
     role: 'Role', status: 'Status', date: 'Date', view: 'View', archive: 'Archive', confirm: 'Confirm',
     required: 'Required', optional: 'Optional', error: 'Something went wrong', saving: 'Saving…', saved: 'Saved',
@@ -222,6 +224,7 @@ const en = {
   pmbList: { title: 'Post-menopause', subtitle: 'Post-menopause & PMB cards — bleeding work-up and follow-up', none: 'No post-menopause cards yet. Open a patient and tap Start PMB card.', cols: { patient: 'Patient', card: 'Card', et: 'Endometrium', bleeding: 'Bleeding', next: 'Next visit', alerts: 'Alerts' }, filters: { all: 'All', bleeding: 'Bleeding', thick: 'Endometrium > 4 mm', due: 'Follow-up due' } },
   usImages: { title: 'Ultrasound images', camera: 'Take photo', add: 'Add images', note: 'Label (optional)', notePlaceholder: 'e.g. TVS — endometrium 7 mm', none: 'No ultrasound images yet.', uploading: 'Uploading image {{n}} of {{total}}…', original: 'Open original', remove: 'Remove image', removeConfirm: 'Remove this image? It is archived, not deleted.' },
   team: teamEn,
+  cs: csEn,
 };
 
 export default en;

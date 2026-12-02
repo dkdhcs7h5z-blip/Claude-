@@ -13,6 +13,7 @@ import { clinicName, formatDate, formatDateTime, patientName, profileName } from
 import { useClinics, useLang, useProfiles } from '@/lib/queries';
 import { deriveObstetric } from './derive';
 import { visitComplaint } from './VisitFormModal';
+import { allergyText, medText, usePatientSummary } from '@/modules/summary/ClinicalSummary';
 import type { ScheduleCode } from '@/clinical/antenatalSchedule';
 
 const SCAN_ITEMS: Array<{ code: ScheduleCode; types: string[] }> = [
@@ -51,6 +52,7 @@ export function AntenatalCardPage() {
   const { byId } = useProfiles();
   const patientQ = useQuery({ queryKey: ['patient', id], queryFn: () => api.getPatient(id) });
   const detailQ = useQuery({ queryKey: ['pregnancy', pregnancyId], queryFn: () => api.getPregnancyDetail(pregnancyId) });
+  const summaryQ = usePatientSummary(id);
   const clinicalQ = useQuery({ queryKey: ['clinical', id], queryFn: () => api.getPatientClinical(id), enabled: !!patientQ.data });
 
   useEffect(() => {
@@ -72,6 +74,9 @@ export function AntenatalCardPage() {
     .sort((a, b) => (b.outcome_date ?? '').localeCompare(a.outcome_date ?? ''))[0];
   const scheduleBy = new Map(d.schedule.map((s) => [s.code, s]));
   const sep = lang === 'ar' ? '، ' : ', ';
+  const activeAllergies = summaryQ.data?.allergies.filter((a) => a.status === 'active') ?? [];
+  const problems = summaryQ.data?.problems.filter((x) => x.status === 'active') ?? [];
+  const meds = summaryQ.data?.medications.filter((x) => x.status === 'active') ?? [];
   // every visit, oldest first, each with its own date and the GA saved for that date
   const visits = [...det.visits].sort((a, b) => a.visit_date.localeCompare(b.visit_date) || a.created_at.localeCompare(b.created_at));
 
@@ -130,6 +135,10 @@ export function AntenatalCardPage() {
             {g.plurality > 1 && <> · ×{g.plurality}{g.chorionicity ? ` (${g.chorionicity.toUpperCase()})` : ''}</>}
             {lastDelivery && <> · <b>{t('ob.previous')}:</b> {t(`clinical.pregnancyStatus.${lastDelivery.status}`)} {formatDate(lastDelivery.outcome_date, lang)}</>}
           </p>
+          <p className={`mt-1.5 rounded px-2 py-1 font-semibold print:[print-color-adjust:exact] ${activeAllergies.length ? 'bg-red-100 text-red-900' : 'bg-slate-50'}`}>
+            {t('cs.allergies.title')}: {activeAllergies.length ? activeAllergies.map((a) => allergyText(a, t)).join(sep)
+              : p.no_known_allergies ? t('cs.allergies.nka') : '__________________'}
+          </p>
         </Section>
 
         <Section n={2} title={t('ob.risk.title')}>
@@ -153,7 +162,8 @@ export function AntenatalCardPage() {
             {d.pe.aspirinRecommended && <> · <b>{t('ob.risk.aspirin')}</b></>}
           </p>
           <p className="mt-1"><b>{t('ob.highRisk.plan')}:</b> <span className="whitespace-pre-line">{g.high_risk_plan ?? '—'}</span></p>
-          <p className="mt-1"><b>{t('ob.highRisk.medications')}:</b> <span className="whitespace-pre-line">{g.current_medications ?? '—'}</span></p>
+          {!!problems.length && <p className="mt-1"><b>{t('cs.problems.title')}:</b> {problems.map((x) => `${x.icd10_code ? `${x.icd10_code} ` : ''}${x.description}`).join(sep)}</p>}
+          <p className="mt-1"><b>{t('ob.highRisk.medications')}:</b> <span className="whitespace-pre-line">{[...meds.map((m) => medText(m, t)), g.current_medications].filter(Boolean).join(sep) || '—'}</span></p>
         </Section>
 
         <Section n={3} title={t('ob.print.scans')}>

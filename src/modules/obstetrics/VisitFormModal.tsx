@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/data';
 import { useAuth } from '@/auth/AuthProvider';
-import { Alert, Button, Checkbox, Field, Input, Modal, Select, Textarea } from '@/components/ui';
+import { Alert, Button, Checkbox, Field, Input, Modal, Select } from '@/components/ui';
 import type {
   AntenatalVisitInput, AntenatalVisitRow, Edema, FetalMovements, Pregnancy, Presentation, UrineDip,
 } from '@/data/types';
@@ -11,6 +11,7 @@ import { formatGADays, gaDaysOn, todayIso, visitGaProblem } from '@/clinical/obs
 import i18n from '@/i18n';
 import { visitAlerts } from '@/clinical/obstetricRisk';
 import { AlertList } from './AlertList';
+import { PhraseTextarea } from '@/modules/summary/QuickPhrases';
 import { num, orNull, str } from './formUtils';
 
 const DIPS: UrineDip[] = ['negative', 'trace', '1+', '2+', '3+', '4+'];
@@ -116,7 +117,7 @@ export function useAntenatalVisitForm({ pregnancy, visit }: {
       </div>
 
       <Field label={t('ob.visit.complaint')}>
-        <Textarea rows={2} value={f.complaint} placeholder={t('ob.visit.complaintPh')} onChange={(e) => set('complaint', e.target.value)} />
+        <PhraseTextarea field="complaint" value={f.complaint} placeholder={t('ob.visit.complaintPh')} onChange={(v) => set('complaint', v)} />
       </Field>
 
       <fieldset>
@@ -179,8 +180,8 @@ export function useAntenatalVisitForm({ pregnancy, visit }: {
 
       <fieldset className="space-y-3">
         <legend className="mb-2 text-sm font-semibold text-slate-700">{t('ob.visit.clinical')}</legend>
-        <Field label={t('ob.visit.assessment')}><Textarea value={f.assessment} onChange={(e) => set('assessment', e.target.value)} /></Field>
-        <Field label={t('ob.visit.plan')}><Textarea value={f.plan} onChange={(e) => set('plan', e.target.value)} /></Field>
+        <Field label={t('ob.visit.assessment')}><PhraseTextarea field="assessment" value={f.assessment} onChange={(v) => set('assessment', v)} /></Field>
+        <Field label={t('ob.visit.plan')}><PhraseTextarea field="plan" value={f.plan} onChange={(v) => set('plan', v)} /></Field>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={t('ob.visit.notes')}><Input value={f.notes} onChange={(e) => set('notes', e.target.value)} /></Field>
           <Field label={t('ob.nextVisit')}><Input type="date" dir="ltr" value={f.next} min={f.visit_date} onChange={(e) => set('next', e.target.value)} /></Field>
