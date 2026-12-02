@@ -115,7 +115,7 @@ select tst.throws($q$select public.record_delivery((select id from ob_ids where 
   jsonb_build_object('delivered_at', now(), 'onset', 'prelabour_cs', 'mode', 'svd'),
   '[{"sex": "female"}]')$q$, 'pre-labour CS must be a caesarean mode');
 select tst.lives($q$insert into ob_ids select 'delivery', public.record_delivery((select id from ob_ids where k = 'preg'),
-  jsonb_build_object('delivered_at', now() - interval '1 hour', 'onset', 'spontaneous', 'mode', 'svd',
+  jsonb_build_object('delivered_at', greatest(date_trunc('day', now()), now() - interval '1 hour'), 'onset', 'spontaneous', 'mode', 'svd',
                      'anesthesia', 'epidural', 'blood_loss_ml', 350, 'perineum', 'first_degree'),
   '[{"sex": "female", "birth_weight_g": 3200, "apgar_1": 8, "apgar_5": 9}]')$q$, 'nurse records a delivery');
 reset role;

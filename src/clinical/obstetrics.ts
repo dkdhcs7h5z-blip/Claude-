@@ -186,3 +186,11 @@ export function trimesterOf(gaDays: number): 1 | 2 | 3 {
 export function effectiveEdd(p: { edd?: string | null; lmp?: string | null; cycle_length_days?: number | null }): string | null {
   return p.edd ?? (p.lmp ? eddFromLmp(p.lmp, p.cycle_length_days ?? 28) : null);
 }
+
+/** Same limits the database applies to a visit: GA must be 0–315 days on the visit date. */
+export function visitGaProblem(gaDays: number | null): 'before_start' | 'too_late' | null {
+  if (gaDays == null) return null;
+  if (gaDays < 0) return 'before_start';
+  if (gaDays > 315) return 'too_late';
+  return null;
+}

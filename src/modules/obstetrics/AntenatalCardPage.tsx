@@ -12,6 +12,7 @@ import { daysBetween, formatGADays, gpal } from '@/clinical/obstetrics';
 import { clinicName, formatDate, formatDateTime, patientName, profileName } from '@/lib/format';
 import { useClinics, useLang, useProfiles } from '@/lib/queries';
 import { deriveObstetric } from './derive';
+import { visitComplaint } from './VisitFormModal';
 import type { ScheduleCode } from '@/clinical/antenatalSchedule';
 
 const SCAN_ITEMS: Array<{ code: ScheduleCode; types: string[] }> = [
@@ -71,6 +72,8 @@ export function AntenatalCardPage() {
     .sort((a, b) => (b.outcome_date ?? '').localeCompare(a.outcome_date ?? ''))[0];
   const scheduleBy = new Map(d.schedule.map((s) => [s.code, s]));
   const sep = lang === 'ar' ? '، ' : ', ';
+  // every visit, oldest first, each with its own date and the GA saved for that date
+  const visits = [...det.visits].sort((a, b) => a.visit_date.localeCompare(b.visit_date) || a.created_at.localeCompare(b.created_at));
 
   const scanResult = (types: string[]) => det.fetal_assessments
     .filter((f) => types.includes(f.assessment_type))
@@ -187,21 +190,23 @@ export function AntenatalCardPage() {
           </table>
         </Section>
 
-        <Section n={4} title={t('ob.print.visits')}>
+        <Section n={4} title={`${t('ob.print.visits')} · ${t('ob.print.visitCount', { count: visits.length })}`}>
           <table className="w-full border-collapse text-[10.5px]">
             <thead><tr className="bg-teal-700 text-white print:[print-color-adjust:exact]">
-              {[t('common.date'), t('clinical.ga'), t('ob.visit.weight'), t('ob.visit.bp'), t('ob.visit.sfh'), t('ob.visit.fhr'), 'Hb',
+              {['#', t('common.date'), t('clinical.ga'), t('ob.print.complaint'), t('ob.visit.weight'), t('ob.visit.bp'), t('ob.visit.sfh'), t('ob.visit.fhr'), 'Hb',
                 t('ob.print.urine'), t('ob.print.dopplerAfi'), t('ob.print.notes'), t('ob.nextVisit')].map((h) => (
                 <th key={h} className="border border-slate-300 p-1 text-start font-semibold">{h}</th>
               ))}
             </tr></thead>
             <tbody>
-              {det.visits.map((v) => {
+              {visits.map((v, i) => {
                 const scan = nearScan(v.visit_date);
                 return (
-                  <tr key={v.id}>
-                    <td className="whitespace-nowrap border border-slate-300 p-1">{formatDate(v.visit_date, lang)}</td>
-                    <td className="ltr-num border border-slate-300 p-1">{formatGADays(v.ga_days)}</td>
+                  <tr key={v.id} className="break-inside-avoid">
+                    <td className="ltr-num border border-slate-300 p-1 text-slate-500">{i + 1}</td>
+                    <td className="whitespace-nowrap border border-slate-300 p-1 font-semibold">{formatDate(v.visit_date, lang)}</td>
+                    <td className="ltr-num whitespace-nowrap border border-slate-300 p-1 font-semibold">{formatGADays(v.ga_days)}</td>
+                    <td className="border border-slate-300 p-1">{visitComplaint(v.encounter.chief_complaint) ?? ''}</td>
                     <td className="border border-slate-300 p-1">{v.weight_kg ?? ''}</td>
                     <td className="ltr-num whitespace-nowrap border border-slate-300 p-1">{v.bp_systolic != null ? `${v.bp_systolic}/${v.bp_diastolic}` : ''}</td>
                     <td className="border border-slate-300 p-1">{v.fundal_height_cm ?? ''}</td>
@@ -215,7 +220,7 @@ export function AntenatalCardPage() {
                 );
               })}
               {Array.from({ length: BLANK_ROWS }, (_, i) => (
-                <tr key={`blank-${i}`}>{Array.from({ length: 11 }, (_, j) => <td key={j} className="h-6 border border-slate-300 p-1">&nbsp;</td>)}</tr>
+                <tr key={`blank-${i}`}>{Array.from({ length: 13 }, (_, j) => <td key={j} className="h-6 border border-slate-300 p-1">&nbsp;</td>)}</tr>
               ))}
             </tbody>
           </table>

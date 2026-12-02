@@ -9,7 +9,7 @@ import type {
   AccessGrant, AntenatalVisit, AntenatalVisitRow, AuditEvent, Delivery, DocumentMeta, Encounter, MyAccess, Newborn,
   ObstetricWorklistRow, Patient, PatientInput, Pregnancy, Profile, StaffMember,
 } from './types';
-import { gaDaysOn, todayIso } from '@/clinical/obstetrics';
+import { gaDaysOn, todayIso, visitGaProblem } from '@/clinical/obstetrics';
 import { hadlockEfw } from '@/clinical/fetalGrowth';
 import { cprLow, mcaPsvMom } from '@/clinical/fetalMedicine';
 import type { Permission } from '@/rbac/permissions';
@@ -726,6 +726,7 @@ export class DemoService implements DataService {
     this.assertMember(clinicId);
     const date = visit.visit_date || todayIso();
     this.validateVisit({ ...visit, visit_date: date });
+    this.assertVisitGa(gaDaysOn(g, date));
     const encId = crypto.randomUUID();
     this.encounters.push({
       id: encId, patient_id: g.patient_id, clinic_id: clinicId, specialty: 'obstetrics', encounter_type: 'antenatal_visit',
@@ -745,6 +746,13 @@ export class DemoService implements DataService {
     return id;
   }
 
+  /** mirrors private.antenatal_visit_rules: GA on the visit date must be 0–315 days */
+  private assertVisitGa(ga: number | null) {
+    const problem = visitGaProblem(ga);
+    if (problem === 'before_start') throw new Error('Visit date is before the start of this pregnancy (check the visit date or LMP/EDD)');
+    if (problem === 'too_late') throw new Error('Gestational age on the visit date is beyond 45 weeks (check the visit date or LMP/EDD)');
+  }
+
   async updateAntenatalVisit(visitId: string, encounterId: string, visit: Parameters<DataService['updateAntenatalVisit']>[2], narrative: Parameters<DataService['updateAntenatalVisit']>[3]) {
     await delay();
     const v = this.visits.find((x) => x.id === visitId);
@@ -756,8 +764,10 @@ export class DemoService implements DataService {
     const merged = { ...v, ...visit };
     this.validateVisit(merged);
     const g = this.pregnancies.find((x) => x.id === v.pregnancy_id)!;
+    this.assertVisitGa(gaDaysOn(g, merged.visit_date));
     Object.assign(v, visit, { ga_days: gaDaysOn(g, merged.visit_date) });
-    Object.assign(e, { chief_complaint: narrative.chief_complaint ?? e.chief_complaint, assessment: narrative.assessment ?? e.assessment, plan: narrative.plan ?? e.plan });
+    const pick = <K extends 'chief_complaint' | 'assessment' | 'plan'>(k: K) => (k in narrative ? narrative[k] ?? null : e[k]);
+    Object.assign(e, { chief_complaint: pick('chief_complaint'), assessment: pick('assessment'), plan: pick('plan') });
     this.log('UPDATE', 'antenatal_visits', v.patient_id, { changed_fields: Object.keys(visit) });
   }
 

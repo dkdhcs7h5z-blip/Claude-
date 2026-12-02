@@ -10,6 +10,7 @@ import { visitAlerts } from '@/clinical/obstetricRisk';
 import { formatDate, profileName } from '@/lib/format';
 import { useLang, useProfiles } from '@/lib/queries';
 import { AlertCountBadge } from './AlertList';
+import { visitComplaint } from './VisitFormModal';
 
 export function FlowSheet({ pregnancy, visits, canWrite, onEdit, onNew }: {
   pregnancy: Pregnancy; visits: AntenatalVisitRow[]; canWrite: boolean;
@@ -39,6 +40,7 @@ export function FlowSheet({ pregnancy, visits, canWrite, onEdit, onNew }: {
               <tr>
                 <th className="table-th">{t('common.date')}</th>
                 <th className="table-th">{t('ob.visit.ga')}</th>
+                <th className="table-th">{t('ob.visit.complaint')}</th>
                 <th className="table-th">{t('ob.visit.bp')}</th>
                 <th className="table-th">{t('ob.visit.weight')}</th>
                 <th className="table-th">{t('ob.visit.urineProtein')}</th>
@@ -66,6 +68,7 @@ export function FlowSheet({ pregnancy, visits, canWrite, onEdit, onNew }: {
                       <p className="text-[11px] text-slate-400">{profileName(byId.get(e.provider_id), lang)}</p>
                     </td>
                     <td className="table-td ltr-num whitespace-nowrap font-medium tabular-nums">{formatGADays(v.ga_days)}</td>
+                    <td className="table-td min-w-[10rem] max-w-xs whitespace-pre-line">{visitComplaint(e.chief_complaint) ?? dash}</td>
                     <td className="table-td ltr-num whitespace-nowrap tabular-nums">{v.bp_systolic != null ? `${v.bp_systolic}/${v.bp_diastolic}` : dash}</td>
                     <td className="table-td tabular-nums">{v.weight_kg ?? dash}</td>
                     <td className="table-td">{v.urine_protein ? t(`ob.dipV.${v.urine_protein}`) : dash}</td>

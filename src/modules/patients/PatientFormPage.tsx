@@ -237,7 +237,7 @@ export function PatientFormPage() {
         const vh = ph.visit;
         await attempt(t('patients.todayVisit'), async () => {
           vh.validate();
-          await api.recordAntenatalVisit(pregnancyId!, vh.payload, { ...vh.narrative, chief_complaint: t('ob.visit.title'), is_private: vh.isPrivate, clinic_id: pregnancyClinic });
+          await api.recordAntenatalVisit(pregnancyId!, vh.payload, { ...vh.narrative, is_private: vh.isPrivate, clinic_id: pregnancyClinic });
         });
       } else if (ph?.visit?.hasData) {
         problems.push(`${t('patients.todayVisit')}: ${t('ob.dating.incomplete')}`);

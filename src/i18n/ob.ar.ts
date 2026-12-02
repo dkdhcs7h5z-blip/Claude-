@@ -39,6 +39,9 @@ const obAr: typeof obEn = {
     flowSheet: 'جدول المتابعة', noVisits: 'لم تُسجل زيارات متابعة بعد.', liveAlerts: 'تنبيهات لهذه القيم',
     vitals: 'الأم', fetal: 'الجنين', labs: 'تحليل البول والمختبر', clinical: 'الملاحظة السريرية',
     signConfirm: 'توقيع هذه الزيارة؟ لا يمكن تعديل الزيارات الموقّعة.',
+    complaint: 'شكوى المريضة', complaintPh: 'مثلاً: صداع، ألم أسفل البطن، لا توجد شكوى',
+    gaSaved: 'يُحفظ مع هذه الزيارة (من آخر دورة/الموعد المتوقع بتاريخ الزيارة)', gaNeedsDating: 'أدخلي تاريخ آخر دورة أو الموعد المتوقع للحساب',
+    gaBeforeStart: 'تاريخ الزيارة قبل بداية هذا الحمل', gaTooLate: 'عمر الحمل في هذا التاريخ يتجاوز 45 أسبوعاً',
   },
   presentationV: { cephalic: 'رأسي', breech: 'مقعدي', transverse: 'مستعرض', oblique: 'مائل', unstable: 'غير مستقر', not_assessed: 'لم يُقيّم' },
   movementsV: { normal: 'طبيعية', reduced: 'قليلة', absent: 'غائبة', not_assessed: 'لم تُقيّم' },
@@ -260,7 +263,7 @@ const obAr: typeof obEn = {
   },
   print: {
     action: 'طباعة بطاقة متابعة الحمل', title: 'سجل متابعة الحمل', generated: 'أُنشئ في {{date}} بواسطة {{user}}', confidential: 'سجل طبي سري',
-    urine: 'البول', dopplerAfi: 'الدوبلر / السائل', notes: 'التقييم والخطة والملاحظات',
+    urine: 'البول', dopplerAfi: 'الدوبلر / السائل', complaint: 'الشكوى', visitCount: 'عدد الزيارات المسجلة: {{count}}', notes: 'التقييم والخطة والملاحظات',
     pShort: 'زلال', gShort: 'سكر',
     patient: 'المريضة', pregnancy: 'الحمل', visits: 'زيارات المتابعة', scans: 'فحوص السونار', back: 'رجوع', print: 'طباعة',
   },

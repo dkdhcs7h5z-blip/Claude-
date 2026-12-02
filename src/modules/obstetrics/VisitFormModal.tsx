@@ -7,7 +7,8 @@ import { Alert, Button, Checkbox, Field, Input, Modal, Select, Textarea } from '
 import type {
   AntenatalVisitInput, AntenatalVisitRow, Edema, FetalMovements, Pregnancy, Presentation, UrineDip,
 } from '@/data/types';
-import { formatGADays, gaDaysOn, todayIso } from '@/clinical/obstetrics';
+import { formatGADays, gaDaysOn, todayIso, visitGaProblem } from '@/clinical/obstetrics';
+import i18n from '@/i18n';
 import { visitAlerts } from '@/clinical/obstetricRisk';
 import { AlertList } from './AlertList';
 import { num, orNull, str } from './formUtils';
@@ -16,6 +17,14 @@ const DIPS: UrineDip[] = ['negative', 'trace', '1+', '2+', '3+', '4+'];
 const PRESENTATIONS: Presentation[] = ['cephalic', 'breech', 'transverse', 'oblique', 'unstable', 'not_assessed'];
 const MOVEMENTS: FetalMovements[] = ['normal', 'reduced', 'absent', 'not_assessed'];
 const EDEMA: Edema[] = ['none', 'mild', 'moderate', 'severe'];
+
+/** The patient's complaint for a visit; older visits stored only the generic "Antenatal visit" title. */
+export function visitComplaint(chief: string | null | undefined): string | null {
+  const c = chief?.trim();
+  if (!c) return null;
+  const generic = ['en', 'ar'].map((l) => i18n.getFixedT(l)('ob.visit.title'));
+  return generic.includes(c) ? null : c;
+}
 
 /** Antenatal visit fields and payload, shared by the visit modal and the patient form. */
 export function useAntenatalVisitForm({ pregnancy, visit }: {
@@ -32,6 +41,7 @@ export function useAntenatalVisitForm({ pregnancy, visit }: {
     next: str(visit?.next_visit_date),
     fhrs: Array.from({ length: Math.max(1, pregnancy.plurality) }, (_, i) => str(visit?.fhr_by_fetus?.[i] ?? (i === 0 ? visit?.fetal_heart_rate : null))),
     pres: Array.from({ length: Math.max(1, pregnancy.plurality) }, (_, i) => str(visit?.presentation_by_fetus?.[i] ?? (i === 0 ? visit?.presentation : null))),
+    complaint: visitComplaint(visit?.encounter.chief_complaint) ?? '',
     assessment: str(visit?.encounter.assessment), plan: str(visit?.encounter.plan), is_private: visit?.encounter.is_private ?? false,
   }));
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
@@ -55,6 +65,7 @@ export function useAntenatalVisitForm({ pregnancy, visit }: {
     payload.presentation = pres[0] ?? null;
   }
   const ga = gaDaysOn(pregnancy, f.visit_date || todayIso());
+  const gaProblem = visitGaProblem(ga);
   const liveAlerts = useMemo(() => visitAlerts({
     bp_systolic: payload.bp_systolic ?? null, bp_diastolic: payload.bp_diastolic ?? null,
     urine_protein: payload.urine_protein ?? null, urine_glucose: payload.urine_glucose ?? null,
@@ -82,9 +93,10 @@ export function useAntenatalVisitForm({ pregnancy, visit }: {
 
   /** true when anything beyond the date was entered */
   const hasData = [f.weight, f.sys, f.dia, f.pulse, f.protein, f.glucose, f.sfh, f.fhr, f.presentation, f.movements, f.edema, f.hb,
-    f.notes, f.next, f.assessment, f.plan, ...f.fhrs, ...f.pres].some((x) => String(x).trim() !== '');
-  const narrative = { assessment: orNull(f.assessment), plan: orNull(f.plan) };
+    f.notes, f.next, f.complaint, f.assessment, f.plan, ...f.fhrs, ...f.pres].some((x) => String(x).trim() !== '');
+  const narrative = { chief_complaint: orNull(f.complaint), assessment: orNull(f.assessment), plan: orNull(f.plan) };
   const validate = () => {
+    if (gaProblem) throw new Error(t(gaProblem === 'before_start' ? 'ob.visit.gaBeforeStart' : 'ob.visit.gaTooLate'));
     if ((payload.bp_systolic == null) !== (payload.bp_diastolic == null)) throw new Error(`${t('ob.visit.systolic')} / ${t('ob.visit.diastolic')}`);
   };
   const fields = (
@@ -95,9 +107,17 @@ export function useAntenatalVisitForm({ pregnancy, visit }: {
         </Field>
         <div>
           <p className="label">{t('ob.visit.ga')}</p>
-          <p className="ltr-num py-2 text-lg font-semibold text-slate-900">{formatGADays(ga)}</p>
+          <p className={`ltr-num py-1 text-lg font-semibold ${gaProblem ? 'text-red-700' : 'text-slate-900'}`}>{formatGADays(ga)}</p>
+          <p className={`text-xs ${gaProblem ? 'text-red-700' : 'text-slate-500'}`}>
+            {gaProblem ? t(gaProblem === 'before_start' ? 'ob.visit.gaBeforeStart' : 'ob.visit.gaTooLate')
+              : ga == null ? t('ob.visit.gaNeedsDating') : t('ob.visit.gaSaved')}
+          </p>
         </div>
       </div>
+
+      <Field label={t('ob.visit.complaint')}>
+        <Textarea rows={2} value={f.complaint} placeholder={t('ob.visit.complaintPh')} onChange={(e) => set('complaint', e.target.value)} />
+      </Field>
 
       <fieldset>
         <legend className="mb-2 text-sm font-semibold text-slate-700">{t('ob.visit.vitals')}</legend>
@@ -189,7 +209,7 @@ export function VisitFormModal({ open, onClose, pregnancy, visit }: {
       validate();
       if (editing) await api.updateAntenatalVisit(visit!.id, visit!.encounter.id, payload, narrative);
       else await api.recordAntenatalVisit(pregnancy.id, payload, {
-        ...narrative, chief_complaint: t('ob.visit.title'), is_private: isPrivate, clinic_id: clinicId,
+        ...narrative, is_private: isPrivate, clinic_id: clinicId,
       });
     },
     onSuccess: () => {

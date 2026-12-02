@@ -37,6 +37,9 @@ const obEn = {
     flowSheet: 'Flow sheet', noVisits: 'No antenatal visits recorded yet.', liveAlerts: 'Alerts for these values',
     vitals: 'Maternal', fetal: 'Fetal', labs: 'Urinalysis & labs', clinical: 'Clinical note',
     signConfirm: 'Sign this visit? Signed visits cannot be edited.',
+    complaint: 'Patient complaint', complaintPh: 'e.g. headache, lower abdominal pain, no complaints',
+    gaSaved: 'Saved with this visit (from the LMP/EDD on the visit date)', gaNeedsDating: 'Enter the LMP or EDD to calculate',
+    gaBeforeStart: 'The visit date is before the start of this pregnancy', gaTooLate: 'GA on this date is beyond 45 weeks',
   },
   presentationV: { cephalic: 'Cephalic', breech: 'Breech', transverse: 'Transverse', oblique: 'Oblique', unstable: 'Unstable', not_assessed: 'Not assessed' },
   movementsV: { normal: 'Normal', reduced: 'Reduced', absent: 'Absent', not_assessed: 'Not assessed' },
@@ -258,7 +261,7 @@ const obEn = {
   },
   print: {
     action: 'Print antenatal card', title: 'Antenatal record', generated: 'Generated {{date}} by {{user}}', confidential: 'Confidential medical record',
-    urine: 'Urine', dopplerAfi: 'Doppler / AFI', notes: 'Assessment, plan & notes',
+    urine: 'Urine', dopplerAfi: 'Doppler / AFI', complaint: 'Complaint', visitCount: '{{count}} visits recorded', notes: 'Assessment, plan & notes',
     pShort: 'P', gShort: 'G',
     patient: 'Patient', pregnancy: 'Pregnancy', visits: 'Antenatal visits', scans: 'Ultrasound scans', back: 'Back', print: 'Print',
   },
