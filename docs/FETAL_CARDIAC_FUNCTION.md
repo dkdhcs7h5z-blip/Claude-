@@ -1,6 +1,6 @@
 # Fetal cardiac function: assessment techniques (lecture notes)
 
-Structured notes from a lecture on how fetal cardiac function is measured (verbatim transcript: [research/lecture-01-fetal-cardiac-function-transcript.md](research/lecture-01-fetal-cardiac-function-transcript.md); research context: [research/README.md](research/README.md)). They are background for the roadmap item **fetal echocardiography report** ([ROADMAP.md](ROADMAP.md)) and are **not yet implemented** in the app. Where the transcript had speech-to-text errors or simplified something, the correction is in a **Note**.
+Structured notes from a lecture on how fetal cardiac function is measured (verbatim transcript: [research/lecture-01-fetal-cardiac-function-transcript.md](research/lecture-01-fetal-cardiac-function-transcript.md); research context: [research/MEMORY.md](research/MEMORY.md)). They are background for the roadmap item **fetal echocardiography report** ([ROADMAP.md](ROADMAP.md)) and are **not yet implemented** in the app. Where the transcript had speech-to-text errors or simplified something, the correction is in a **Note**.
 
 > The lecture stops at the start of *myocardial motility*, the move from measuring blood flow to measuring the muscle itself. Tissue Doppler, 2D speckle tracking and 4D STIC strain are named but not yet covered (§7).
 
