@@ -10,12 +10,15 @@ Last updated: 2026-12-12
 
 | Item | Value |
 |---|---|
-| Title | _Not given yet. The user will send it._ |
-| Topic area | Fetal cardiac function |
-| Type of study / design | _Unknown_ |
-| Population | _Unknown_ |
-| Primary outcome | _Unknown_ |
-| Supervisor / institution / deadline | _Unknown_ |
+| Title | **Fetal Cardiac function in early FGR** (verbatim title and abstract: [00-title-and-abstract.md](00-title-and-abstract.md)) |
+| Source | Sent to the user by **"FMB"** (identity not confirmed) |
+| Topic area | Fetal cardiac function in early-onset fetal growth restriction |
+| Type of study / design | **Literature review** ("This review aims to evaluate current literature…"). Narrative vs systematic: **not confirmed** |
+| Population | Fetuses with **early-onset FGR (< 32 weeks)**, mostly from placental insufficiency |
+| Hypothesis | Cardiac dysfunction **may precede Doppler deterioration**. **MPI** and **speckle tracking** may detect subclinical impairment earlier |
+| Aim / outcome | Evaluate fetal cardiac functional changes in early FGR and their role in **predicting adverse perinatal outcomes** |
+| Explanation for the user | [01-research-brief.md](01-research-brief.md): requirements, concepts, data-extraction sheet, steps, outline, references to verify |
+| Supervisor / institution / deadline / word limit | _Unknown: ask_ |
 
 ## 2. What the user wants from Claude (their words, 2026-12-12)
 
@@ -30,6 +33,8 @@ Last updated: 2026-12-12
 | # | Date | File | What it is | Status |
 |---|---|---|---|---|
 | L1 | 2026-12-12 | [lecture-01-fetal-cardiac-function-transcript.md](lecture-01-fetal-cardiac-function-transcript.md) | Verbatim lecture: techniques to measure fetal cardiac function | **Incomplete**: stops at "myocardial motility" |
+| T | 2026-12-12 | [00-title-and-abstract.md](00-title-and-abstract.md) | Research title and abstract, verbatim (from FMB) | Complete |
+| B | 2026-12-12 | [01-research-brief.md](01-research-brief.md) | Claude's explanation of the research requirements | Draft v1. References still to verify |
 | L1-notes | 2026-12-12 | [../FETAL_CARDIAC_FUNCTION.md](../FETAL_CARDIAC_FUNCTION.md) | Structured, corrected notes of L1 | Complete for the part received |
 
 ## 4. Key facts learned so far (quick reference)
@@ -51,6 +56,7 @@ From L1. Details and formulas are in the notes file.
 | MPI (Tei) = (ICT + IRT) / ET | Global | **Earliest** of these; cannot separate systolic from diastolic; depends on settings |
 
 - Next topic in the lecture: **myocardial motility**, measuring the muscle directly instead of the blood.
+- **Research link:** early FGR causes afterload and hypoxia, which leads to remodeling (globular heart) and diastolic/longitudinal dysfunction first. That makes MPI (IRT), MAPSE/TAPSE, TDI and longitudinal strain the candidate "early" markers ahead of DV and UA changes. Early FGR definition: Delphi consensus (Gordijn 2016, verify).
 - Transcript corrections: N mode = **M-mode**; S-stick/4D stick = **STIC**; Tay = **Tei**; "millimeters" of blood = **mL**. **SF ≠ EF** (different scales).
 
 ## 5. Decisions made
@@ -63,14 +69,16 @@ From L1. Details and formulas are in the notes file.
 
 ## 6. Open questions / waiting for the user
 
-- [ ] **Research title** (the main item awaited)
+- [x] Research title: received 2026-12-12
+- [ ] Who is FMB? Narrative or systematic review? Meta-analysis? Word limit, format, citation style, deadline? Date range? Early-only or early vs late?
+- [ ] Verify every reference in the brief §7 against the original papers before citing
 - [ ] The rest of L1: myocardial motility, tissue Doppler, 2D speckle tracking, 4D STIC
-- [ ] Study design, population, supervisor requirements and deadline: ask after the title arrives
 
 ## 7. Log (newest first)
 
 | Date | What happened |
 |---|---|
+| 2026-12-12 | User sent the research title and abstract (from FMB). Saved verbatim. Wrote research brief v1 and explained it to the user in Arabic. |
 | 2026-12-12 | User asked for a permanent memory system that is checked on every question. Created `CLAUDE.md` with the protocol and turned this file into the master memory. |
 | 2026-12-12 | User asked to store everything, saying the title will come and is related to cardiac function. Saved the L1 transcript verbatim. |
 | 2026-12-12 | User pasted lecture L1. Created the structured notes. |
