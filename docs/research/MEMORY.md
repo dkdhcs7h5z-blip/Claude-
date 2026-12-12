@@ -11,14 +11,18 @@ Last updated: 2026-12-12
 | Item | Value |
 |---|---|
 | Title | **Fetal Cardiac function in early FGR** (verbatim title and abstract: [00-title-and-abstract.md](00-title-and-abstract.md)) |
-| Source | Sent to the user by **"FMB"** (identity not confirmed) |
+| Source | **FMB = Fetal Medicine Barcelona.** Final project of the *Postgraduate Course in Maternal-Fetal Medicine, India 2026–2027* (with IL3, Universitat de Barcelona). Directors: Gratacós and Figueras. Official rules: [02-course-requirements.md](02-course-requirements.md) |
 | Topic area | Fetal cardiac function in early-onset fetal growth restriction |
-| Type of study / design | **Literature review** ("This review aims to evaluate current literature…"). Narrative vs systematic: **not confirmed** |
+| Type of study / design | **Literature review** (guide: type 1, "Literature review on a current topic covered in the course"). Because the required structure has hypothesis, methods and results, write it as a **structured / systematic-style review with PRISMA** (Claude's recommendation; confirm with the tutor) |
 | Population | Fetuses with **early-onset FGR (< 32 weeks)**, mostly from placental insufficiency |
 | Hypothesis | Cardiac dysfunction **may precede Doppler deterioration**. **MPI** and **speckle tracking** may detect subclinical impairment earlier |
 | Aim / outcome | Evaluate fetal cardiac functional changes in early FGR and their role in **predicting adverse perinatal outcomes** |
 | Explanation for the user | [01-research-brief.md](01-research-brief.md): requirements, concepts, data-extraction sheet, steps, outline, references to verify |
-| Supervisor / institution / deadline / word limit | _Unknown: ask_ |
+| **Deadline** | **17 March 2027.** Corrections/resubmission 26 March 2027. −2/100 points per day late. One extension (≤ 30 days) for force majeure only |
+| Format | Arial 12, 1.5 spacing, margins T2 B2 **L4** R2 cm, page numbers top right from the introduction, **Vancouver** references, abstract **≤ 350 words** structured (Intro / M&M / Results / Conclusions), theoretical framework **≤ 10 pages**, literature preferably from the **last 10 years** |
+| Required sections | Cover (Annex 2) → contents → abstract → theoretical framework → hypothesis and objectives → materials and methods → results → discussion → conclusions → references → annexes |
+| Tutor | Assigned by the Scientific Committee. **Name unknown: ask** |
+| Plagiarism | Checked. Plagiarism = expulsion. Write everything in the user's own words |
 
 ## 2. What the user wants from Claude (their words, 2026-12-12)
 
@@ -32,9 +36,10 @@ Last updated: 2026-12-12
 
 | # | Date | File | What it is | Status |
 |---|---|---|---|---|
-| L1 | 2026-12-12 | [lecture-01-fetal-cardiac-function-transcript.md](lecture-01-fetal-cardiac-function-transcript.md) | Verbatim lecture: techniques to measure fetal cardiac function | **Incomplete**: stops at "myocardial motility" |
+| L1 | 2026-12-12 | [lecture-01-fetal-cardiac-function-transcript.md](lecture-01-fetal-cardiac-function-transcript.md) | Verbatim lecture: FMB Module 5, Lecture 3, "Techniques for Measuring Cardiac Function" (Fátima Crispi) | **Incomplete**: stops at "myocardial motility" |
 | T | 2026-12-12 | [00-title-and-abstract.md](00-title-and-abstract.md) | Research title and abstract, verbatim (from FMB) | Complete |
 | B | 2026-12-12 | [01-research-brief.md](01-research-brief.md) | Claude's explanation of the research requirements | Draft v1. References still to verify |
+| G | 2026-12-12 | [02-course-requirements.md](02-course-requirements.md) | Official final-project requirements from the FMB academic guide (format, structure, rubric, dates, relevant lectures) | Complete. **Annex 2 (cover) is missing from the PDF** |
 | L1-notes | 2026-12-12 | [../FETAL_CARDIAC_FUNCTION.md](../FETAL_CARDIAC_FUNCTION.md) | Structured, corrected notes of L1 | Complete for the part received |
 
 ## 4. Key facts learned so far (quick reference)
@@ -70,7 +75,11 @@ From L1. Details and formulas are in the notes file.
 ## 6. Open questions / waiting for the user
 
 - [x] Research title: received 2026-12-12
-- [ ] Who is FMB? Narrative or systematic review? Meta-analysis? Word limit, format, citation style, deadline? Date range? Early-only or early vs late?
+- [x] FMB = Fetal Medicine Barcelona. Format, citation style and deadline are known (see §1)
+- [ ] **Annex 2 (cover template)**: get it from the tutor or virtual campus
+- [ ] Tutor's name. Does the tutor accept a systematic-style review with PRISMA? Is a meta-analysis expected? Date range (guide: preferably the last 10 years)? Early-only, or early vs late?
+- [ ] Other relevant course lectures to save verbatim if available: Module 5 L4 (Crispi, cardiac function indications), Module 2 L5 (DV/UV), L7 (integrated FGR protocol), L9 (early-onset FGR management, Gratacós)
+- [ ] Final abstract must be rewritten in the structured format (≤ 350 words). The FMB text is a proposal abstract
 - [ ] Verify every reference in the brief §7 against the original papers before citing
 - [ ] The rest of L1: myocardial motility, tissue Doppler, 2D speckle tracking, 4D STIC
 
@@ -78,6 +87,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-12 | User uploaded the FMB Academic Guide (PDF). Extracted the final-project requirements into 02-course-requirements.md. Identified FMB = Fetal Medicine Barcelona and L1 = Module 5 Lecture 3 (Crispi). |
 | 2026-12-12 | User sent the research title and abstract (from FMB). Saved verbatim. Wrote research brief v1 and explained it to the user in Arabic. |
 | 2026-12-12 | User asked for a permanent memory system that is checked on every question. Created `CLAUDE.md` with the protocol and turned this file into the master memory. |
 | 2026-12-12 | User asked to store everything, saying the title will come and is related to cardiac function. Saved the L1 transcript verbatim. |
