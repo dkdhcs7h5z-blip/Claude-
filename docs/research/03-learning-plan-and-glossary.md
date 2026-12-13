@@ -62,3 +62,12 @@ A literature review: read the published studies on heart function in early FGR, 
   - **2D speckle tracking:** software tracks the "speckles" (grain pattern) of the muscle frame by frame and calculates **strain** (deformation). Done offline.
   - **4D STIC (spatio-temporal image correlation):** captures a **3D volume of the heart over one cardiac cycle**, which can be re-sliced. Gives volumes, and an ideal plane for MAPSE.
 - Grouping: what each looks at (blood vs muscle). Blood: Doppler (CO, DV, E/A, MPI). Muscle: M-mode for MAPSE/TAPSE, TDI, speckle tracking.
+
+### L1-e. Ejection fraction / shortening fraction (M-mode)
+- **EF** = the % of the blood in the full ventricle that is ejected per beat. Normal about 70–80 %; < 50 % = failure. Never 100 %.
+- **How:** a perfect transverse four-chamber view; the M-mode line crosses lung → LV wall → LV cavity → septum → RV cavity → RV wall → lung. Measure the cavity at end-diastole (widest, EDD) and end-systole (narrowest, ESD).
+- **SF = (EDD − ESD) / EDD × 100**: a different scale from EF (normal about 28–40 %).
+- Measures **radial systolic** function.
+- **Limitations:** **late** (abnormal only when the fetus is hydropic and near death); **angle-dependent** (needs a perfect transverse section). Little clinical use.
+- Worked example: EDD 10 mm, ESD 7 mm → SF 30 %.
+- Research link: EF/SF is usually **normal** in early FGR until very late, so a normal EF does not mean a normal heart.
