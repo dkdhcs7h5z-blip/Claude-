@@ -2,7 +2,7 @@
 
 **The single source of truth for the user's research.** This file must be read **in full before every answer about the research**, and updated **in the same turn** whenever the user gives new information. The protocol is in [/CLAUDE.md](../../CLAUDE.md).
 
-Last updated: 2026-12-12
+Last updated: 2026-12-13
 
 ---
 
@@ -78,6 +78,7 @@ From L1. Details and formulas are in the notes file.
 - [x] FMB = Fetal Medicine Barcelona. Format, citation style and deadline are known (see §1)
 - [ ] **Annex 2 (cover template)**: get it from the tutor or virtual campus
 - [ ] Tutor's name. Does the tutor accept a systematic-style review with PRISMA? Is a meta-analysis expected? Date range (guide: preferably the last 10 years)? Early-only, or early vs late?
+- [ ] **Coming next: FMB "Research Methods" lecture** (how to do research, from the FMB fetal medicine course). The user will send it as a **voice recording**. Save the transcript **verbatim** as `lecture-02-research-methods-transcript.md`, then make notes and apply its rules to this project (methods, hypothesis, objectives). Transcription: this container has ffmpeg but **no speech-to-text model** (huggingface.co is blocked). Options: the user sends the text transcript or captions, or allows huggingface.co so a local Whisper model can run.
 - [ ] Other relevant course lectures to save verbatim if available: Module 5 L4 (Crispi, cardiac function indications), Module 2 L5 (DV/UV), L7 (integrated FGR protocol), L9 (early-onset FGR management, Gratacós)
 - [ ] Final abstract must be rewritten in the structured format (≤ 350 words). The FMB text is a proposal abstract
 - [ ] Verify every reference in the brief §7 against the original papers before citing
@@ -87,6 +88,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-13 | User announced the FMB Research Methods lecture, coming as a voice recording. Logged as awaited. Checked transcription ability: no local model available. |
 | 2026-12-12 | User uploaded the FMB Academic Guide (PDF). Extracted the final-project requirements into 02-course-requirements.md. Identified FMB = Fetal Medicine Barcelona and L1 = Module 5 Lecture 3 (Crispi). |
 | 2026-12-12 | User sent the research title and abstract (from FMB). Saved verbatim. Wrote research brief v1 and explained it to the user in Arabic. |
 | 2026-12-12 | User asked for a permanent memory system that is checked on every question. Created `CLAUDE.md` with the protocol and turned this file into the master memory. |
