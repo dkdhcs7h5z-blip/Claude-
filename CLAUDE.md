@@ -10,7 +10,8 @@ The user is doing a research project on **fetal cardiac function**. Its memory i
    - then update `MEMORY.md`: the index (§3), key facts (§4), decisions (§5), open questions (§6) and a log line (§7), with the date.
 3. **Never drop or rewrite the user's words.** Corrections go in separate notes, and the original stays.
 4. Commit and push memory changes to the working branch so they persist across sessions.
-5. Answer in the language the user wrote in (Libyan Arabic or English), keeping medical terms in English. When the research title arrives, explain the research, its requirements, the measurements and the data to collect, simply and step by step.
+5. **Unfinished tasks (user's rule):** work on **one task at a time** and don't move to the next until the current one is finished. In **every** reply, remind the user what is still unfinished (MEMORY.md §0). A task is closed **only** when the user writes «إنهاء» or «أنهيته». Never close one on your own.
+6. Answer in the language the user wrote in (Libyan Arabic or English), keeping medical terms in English. When the research title arrives, explain the research, its requirements, the measurements and the data to collect, simply and step by step.
 
 ## The codebase
 

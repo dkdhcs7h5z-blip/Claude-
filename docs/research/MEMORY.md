@@ -6,6 +6,29 @@ Last updated: 2026-12-13
 
 ---
 
+## 0. UNFINISHED TASKS: remind the user at the start or end of EVERY conversation
+
+Rule (user, 2026-12-13): «ما عادش ننتقلوا لمهمة إلا لما نكملوا المهمة الأولى… أي حاجة ما انتهيتش تسأليني في كل محادثة، ما زال عندك كذا وكذا ما أنهيتيهش، وأقعدي كري الطلب لعند لما نكتب إنهاء أو أنهيته.»
+- Work on **one task at a time**. Do not start the next one until the current one is finished.
+- In **every** reply, remind the user of the unfinished tasks.
+- A task is closed **only** when the user writes **«إنهاء»** or **«أنهيته»** (or clearly says it is finished). Claude never closes a task alone.
+
+| # | Task | Status |
+|---|---|---|
+| ▶ 1 | **Learning plan: understand the basics, point by point** ([03](03-learning-plan-and-glossary.md)). Points 0–1 explained. **Waiting for the user to confirm they understood point 1 (FGR)**, then points 2–10 | **CURRENT** |
+| 2 | FMB Research Methods lecture (voice): receive it, transcribe it, save it verbatim, make notes | Waiting for the user |
+| 3 | Annex 2 (cover template) from the tutor or virtual campus | Waiting for the user |
+| 4 | Tutor's name, plus questions for the tutor (systematic-style review with PRISMA? meta-analysis? date range? early only?) | Waiting for the user |
+| 5 | Rest of lecture L1 (myocardial motility, TDI, speckle tracking, STIC) and other relevant lectures | Waiting for the user |
+| 6 | Hypothesis and objectives (final) | Not started. After task 1 |
+| 7 | Search strategy, finding and screening papers, data-extraction table | Not started |
+| 8 | Verify every reference before citing | Not started |
+| 9 | Write the sections (structured abstract ≤ 350 words, framework, methods, results, discussion, conclusions) | Not started |
+
+Closed tasks (user wrote إنهاء/أنهيته): _none yet_
+
+---
+
 ## 1. Research identity
 
 | Item | Value |
@@ -90,6 +113,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-13 | User set rules: one task at a time; remind them of unfinished tasks in every conversation; a task closes only when they write إنهاء/أنهيته. Added the §0 tracker and the rule to CLAUDE.md. |
 | 2026-12-13 | User asked to go point by point and learn the basics first. Created the learning plan. Explained point 0 (what is required) and point 1 (FGR / early FGR). |
 | 2026-12-13 | User announced the FMB Research Methods lecture, coming as a voice recording. Logged as awaited. Checked transcription ability: no local model available. |
 | 2026-12-12 | User uploaded the FMB Academic Guide (PDF). Extracted the final-project requirements into 02-course-requirements.md. Identified FMB = Fetal Medicine Barcelona and L1 = Module 5 Lecture 3 (Crispi). |
