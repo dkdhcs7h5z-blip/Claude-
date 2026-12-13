@@ -15,12 +15,12 @@ Rule (user, 2026-12-13): «ما عادش ننتقلوا لمهمة إلا لما
 
 | # | Task | Status |
 |---|---|---|
-| ▶ 1A | **Understand lecture L1, Cardiac function (Crispi), point by point.** The user chose this order on 2026-12-13: «نمشوا لمحاضرة cardiac function و بعد نحلوها ترجعوا ل Fgr». Sub-points: a) what the heart does (diastole/systole); b) insult → adaptation → failure, diastole first; c) the 3 movements, longitudinal first; d) techniques list; e) EF/SF by M-mode; f) cardiac output; g) DV; h) E/A; i) MPI; j) myocardial motility (end of transcript). **Point a explained 2026-12-13; waiting for the user** | **CURRENT** |
+| ▶ 1A | **Understand lecture L1, Cardiac function (Crispi), point by point.** The user chose this order on 2026-12-13: «نمشوا لمحاضرة cardiac function و بعد نحلوها ترجعوا ل Fgr». Sub-points: a) what the heart does (diastole/systole); b) insult → adaptation → failure, diastole first; c) the 3 movements, longitudinal first; d) techniques list; e) EF/SF by M-mode; f) cardiac output; g) DV; h) E/A; i) MPI; j) myocardial motility; k) MAPSE/TAPSE; l) tissue Doppler (s′ e′ a′); m) strain / strain rate and 2D speckle tracking (part 2 ends here, mid-sentence). **Point a explained 2026-12-13; waiting for the user** | **CURRENT** |
 | 1B | Learning plan, basics ([03](03-learning-plan-and-glossary.md)): point 1 (FGR) explained, **paused** at the user's request; resume after 1A. Not closed | Paused |
 | 2 | FMB Research Methods lecture (voice): receive it, transcribe it, save it verbatim, make notes | Waiting for the user |
 | 3 | Annex 2 (cover template) from the tutor or virtual campus | Waiting for the user |
 | 4 | Tutor's name, plus questions for the tutor (systematic-style review with PRISMA? meta-analysis? date range? early only?) | Waiting for the user |
-| 5 | Rest of lecture L1 (myocardial motility, TDI, speckle tracking, STIC) and other relevant lectures | Waiting for the user |
+| 5 | Rest of lecture L1: **part 2 received 2026-12-13** (motility, MAPSE/TAPSE, TDI, strain/speckle tracking). It still **ends mid-sentence** («First are muscles changes, whether it's motility»): the remainder and the other relevant lectures are still needed | Waiting for the user |
 | 6 | Hypothesis and objectives (final) | Not started. After task 1 |
 | 7 | Search strategy, finding and screening papers, data-extraction table | Not started |
 | 8 | Verify every reference before citing | Not started |
@@ -66,6 +66,7 @@ Closed tasks (user wrote إنهاء/أنهيته): _none yet_
 | B | 2026-12-12 | [01-research-brief.md](01-research-brief.md) | Claude's explanation of the research requirements | Draft v1. References still to verify |
 | G | 2026-12-12 | [02-course-requirements.md](02-course-requirements.md) | Official final-project requirements from the FMB academic guide (format, structure, rubric, dates, relevant lectures) | Complete. **Annex 2 (cover) is missing from the PDF** |
 | P | 2026-12-13 | [03-learning-plan-and-glossary.md](03-learning-plan-and-glossary.md) | Step-by-step learning plan (points 0–10) and the explanations given | In progress: points 0–1 done |
+| L1-p2 | 2026-12-13 | [lecture-01-part2-fetal-cardiac-function-transcript.md](lecture-01-part2-fetal-cardiac-function-transcript.md) | Verbatim part 2 of L1: overlaps from E/A onward, plus new myocardial motility, MAPSE/TAPSE, TDI, strain/speckle tracking. Corrections table at the end | **Incomplete**: ends mid-sentence |
 | L1-notes | 2026-12-12 | [../FETAL_CARDIAC_FUNCTION.md](../FETAL_CARDIAC_FUNCTION.md) | Structured, corrected notes of L1 | Complete for the part received |
 
 ## 4. Key facts learned so far (quick reference)
@@ -86,7 +87,11 @@ From L1. Details and formulas are in the notes file.
 | E/A ratio | Diastolic | Hard to interpret (pseudonormalisation); largely abandoned |
 | MPI (Tei) = (ICT + IRT) / ET | Global | **Earliest** of these; cannot separate systolic from diastolic; depends on settings |
 
-- Next topic in the lecture: **myocardial motility**, measuring the muscle directly instead of the blood.
+- **From L1 part 2:** all the blood-based parameters (EF, CO, DV, E/A, MPI) look at **blood**. The newer approach (15–20 years) looks at the **muscle directly**:
+  - **Motion:** M-mode displacement of the AV ring in mm. **MAPSE** = mitral, **TAPSE** = tricuspid. Measures **longitudinal** function. Can also be done with STIC.
+  - **Velocity:** **tissue Doppler** filters out high blood velocities and keeps the low muscle velocities (about 10 cm/s or less), giving the waves **s′** (systole), **e′** and **a′** (diastole). "Very clear in the deterioration of the fetus."
+  - **Deformation:** two points instead of one. **Strain** (shortening between them) and **strain rate**, by TDI or **2D speckle tracking**. Gives **regional** function. **Altered early**, but offline, technically demanding, steep learning curve, needs special software, not feasible in every fetus, limited clinical use.
+  - In the scheme, **muscle changes (motility, deformation) are among the first** to be altered in cardiac dysfunction.
 - **Research link:** early FGR causes afterload and hypoxia, which leads to remodeling (globular heart) and diastolic/longitudinal dysfunction first. That makes MPI (IRT), MAPSE/TAPSE, TDI and longitudinal strain the candidate "early" markers ahead of DV and UA changes. Early FGR definition: Delphi consensus (Gordijn 2016, verify).
 - Transcript corrections: N mode = **M-mode**; S-stick/4D stick = **STIC**; Tay = **Tei**; "millimeters" of blood = **mL**. **SF ≠ EF** (different scales).
 
@@ -114,6 +119,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-13 | User pasted L1 part 2 (motility, MAPSE/TAPSE, TDI, strain/speckle tracking). Saved verbatim with a corrections table. Added sub-points k–m to task 1A. The lecture still ends mid-sentence. |
 | 2026-12-13 | User asked to do the cardiac-function lecture first, then return to FGR. FGR is paused (not closed). Started 1A, point a. |
 | 2026-12-13 | User set rules: one task at a time; remind them of unfinished tasks in every conversation; a task closes only when they write إنهاء/أنهيته. Added the §0 tracker and the rule to CLAUDE.md. |
 | 2026-12-13 | User asked to go point by point and learn the basics first. Created the learning plan. Explained point 0 (what is required) and point 1 (FGR / early FGR). |
