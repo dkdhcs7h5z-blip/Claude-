@@ -1,0 +1,32 @@
+# Learning plan and glossary (step by step)
+
+The user's request (2026-12-13, their words): «ما تشتتنيش، خلينا نمشي نقطة نقطة. في الأول خليني نفهم الحاجات اللي أنا مش فهمتها في البحث… ندقق فيها لعند نفهم هي شن هي بالضبط وشن تدير. بعدين حنمشي للبحث… اليوم المفروض نكمل أنا شنو المطلوب مني في البحث والكلمات اللي هي أنا مش مسيطرة عليها، زي الMPI وزي الستيك…»
+
+**Rule:** one point at a time. Explain simply, check the user understood, then move to the next point. No side topics.
+
+## Order of points
+
+| # | Point | Status |
+|---|---|---|
+| 0 | What is required of you in this research (big picture) | Explained 2026-12-13 |
+| 1 | FGR and early-onset FGR | Explained 2026-12-13. Waiting for the user to confirm they understood |
+| 2 | The cardiac cycle: systole, diastole, valves, isovolumetric times | — |
+| 3 | Doppler basics: UA, MCA, CPR, DV, and why they are the current standard | — |
+| 4 | MPI (Tei index) | — |
+| 5 | M-mode: MAPSE / TAPSE, SF | — |
+| 6 | Tissue Doppler (TDI) | — |
+| 7 | Speckle tracking: strain | — |
+| 8 | STIC ("الستيك") | — |
+| 9 | Cardiac remodeling, sphericity index | — |
+| 10 | Adverse perinatal outcomes and prediction statistics (sensitivity, specificity, AUC) | — |
+
+## Explanations given
+
+### 0. What is required (summary given)
+A literature review: read the published studies on heart function in early FGR, collect their results in tables, and write a report in the FMB structure by 17 March 2027. No patients.
+
+### 1. FGR and early-onset FGR
+- FGR means the fetus does not reach its growth potential, usually because the **placenta** is not delivering enough oxygen and nutrients. SGA is a small but healthy fetus. FGR is a small fetus because of a problem.
+- **Early-onset:** diagnosed **< 32 weeks**. Severe placental disease; UA Doppler abnormal; often associated with preeclampsia; high risk of preterm delivery and death. **Late-onset:** ≥ 32 weeks; milder; UA often normal, MCA/CPR change.
+- **Delphi definition (early):** < 32 weeks, no anomalies, and either AC/EFW < 3rd centile or UA AEDF, or AC/EFW < 10th plus UtA PI > 95th and/or UA PI > 95th.
+- **Why it matters for the heart:** the placenta has high resistance, so the heart pumps against pressure, with less oxygen. The heart changes (remodeling) before obvious failure. The research asks whether we can detect that early.

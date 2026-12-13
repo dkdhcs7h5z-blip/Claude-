@@ -30,7 +30,8 @@ Last updated: 2026-12-13
 2. When the title is given: **explain the research** and its **requirements**, the **observations/measurements** and the **information needed**, **simply**, so the user understands what the research requires.
 3. **Help the user do the research** afterwards.
 4. Keep **one proper system**: check this memory every time the user asks anything, so no information is missed.
-5. Language: the user writes in Libyan Arabic and English. Reply in the language the user used. Keep medical terms in English.
+5. **Step by step, no distractions (2026-12-13):** «ما تشتتنيش، خلينا نمشي نقطة نقطة». First make the user understand the basics and terms (MPI, STIC, etc.) in depth, **one point at a time**, then move on to the research work. Plan and progress: [03-learning-plan-and-glossary.md](03-learning-plan-and-glossary.md).
+6. Language: the user writes in Libyan Arabic and English. Reply in the language the user used. Keep medical terms in English.
 
 ## 3. Material received (index)
 
@@ -40,6 +41,7 @@ Last updated: 2026-12-13
 | T | 2026-12-12 | [00-title-and-abstract.md](00-title-and-abstract.md) | Research title and abstract, verbatim (from FMB) | Complete |
 | B | 2026-12-12 | [01-research-brief.md](01-research-brief.md) | Claude's explanation of the research requirements | Draft v1. References still to verify |
 | G | 2026-12-12 | [02-course-requirements.md](02-course-requirements.md) | Official final-project requirements from the FMB academic guide (format, structure, rubric, dates, relevant lectures) | Complete. **Annex 2 (cover) is missing from the PDF** |
+| P | 2026-12-13 | [03-learning-plan-and-glossary.md](03-learning-plan-and-glossary.md) | Step-by-step learning plan (points 0–10) and the explanations given | In progress: points 0–1 done |
 | L1-notes | 2026-12-12 | [../FETAL_CARDIAC_FUNCTION.md](../FETAL_CARDIAC_FUNCTION.md) | Structured, corrected notes of L1 | Complete for the part received |
 
 ## 4. Key facts learned so far (quick reference)
@@ -88,6 +90,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-13 | User asked to go point by point and learn the basics first. Created the learning plan. Explained point 0 (what is required) and point 1 (FGR / early FGR). |
 | 2026-12-13 | User announced the FMB Research Methods lecture, coming as a voice recording. Logged as awaited. Checked transcription ability: no local model available. |
 | 2026-12-12 | User uploaded the FMB Academic Guide (PDF). Extracted the final-project requirements into 02-course-requirements.md. Identified FMB = Fetal Medicine Barcelona and L1 = Module 5 Lecture 3 (Crispi). |
 | 2026-12-12 | User sent the research title and abstract (from FMB). Saved verbatim. Wrote research brief v1 and explained it to the user in Arabic. |
