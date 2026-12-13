@@ -89,3 +89,13 @@ A literature review: read the published studies on heart function in early FGR, 
 - **Physiology (part 3):** in the first trimester the heart is stiffer, so a reversed a-wave **can be normal**; in the third trimester it is not.
 - Analogy: a pipe leading into a water tank. When the tank is hard to fill, water pushes back into the pipe.
 - Research link: the DV is part of the **standard Doppler surveillance** (TRUFFLE uses DV and STV), so it is the comparator the cardiac parameters must beat.
+
+### L1-h. E/A ratio
+- Pulsed Doppler **just below the AV valve** (mitral or tricuspid) in a four-chamber view. Ventricular filling is **biphasic**: **E** = early passive filling (ventricle relaxing), **A** = active filling (atrial contraction).
+- In the fetus A > E normally (the ventricle is stiffer); E/A rises towards 1 with GA.
+- Compliance worsens → the atrium works harder → A ↑ → **E/A ↓**.
+- **But pseudonormalisation:** with high filling pressure, E can increase, so E/A looks normal or even high.
+- So a low, normal or high E/A can each be pathological or not: **hard to interpret**. Also variable with fetal breathing and movement. **Abandoned** as a stand-alone measure.
+- Measures **diastolic** function.
+- Analogy: two buckets filling a tank. Normally the first bucket (E) is the passive one; when the tank is stiff, the second bucket (A) does more work.
+- Research link: papers may report E/A, but it is weak on its own. Note the pseudonormalisation when interpreting results.

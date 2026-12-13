@@ -15,7 +15,7 @@ Rule (user, 2026-12-13): «ما عادش ننتقلوا لمهمة إلا لما
 
 | # | Task | Status |
 |---|---|---|
-| ▶ 1A | **Understand lecture L1, Cardiac function (Crispi), point by point.** The user chose this order on 2026-12-13: «نمشوا لمحاضرة cardiac function و بعد نحلوها ترجعوا ل Fgr». Sub-points: a) what the heart does (diastole/systole); b) insult → adaptation → failure, diastole first; c) the 3 movements, longitudinal first; d) techniques list; e) EF/SF by M-mode; f) cardiac output; g) DV; h) E/A; i) MPI; j) myocardial motility; k) MAPSE/TAPSE; l) tissue Doppler (s′ e′ a′); m) strain / strain rate and 2D speckle tracking; n) limitations of applying adult techniques to the fetus; o) conclusions (part 3). Point a done (the user moved on with «Point 2», 2026-12-13). Point b done (the user moved on with «C»). Point c done (the user moved on with «D»). Point d done (the user moved on with «E»). Point e done (the user moved on with «F»). Point f done (the user moved on with «G»). **Point g explained 2026-12-13; waiting for the user** | **CURRENT** |
+| ▶ 1A | **Understand lecture L1, Cardiac function (Crispi), point by point.** The user chose this order on 2026-12-13: «نمشوا لمحاضرة cardiac function و بعد نحلوها ترجعوا ل Fgr». Sub-points: a) what the heart does (diastole/systole); b) insult → adaptation → failure, diastole first; c) the 3 movements, longitudinal first; d) techniques list; e) EF/SF by M-mode; f) cardiac output; g) DV; h) E/A; i) MPI; j) myocardial motility; k) MAPSE/TAPSE; l) tissue Doppler (s′ e′ a′); m) strain / strain rate and 2D speckle tracking; n) limitations of applying adult techniques to the fetus; o) conclusions (part 3). Point a done (the user moved on with «Point 2», 2026-12-13). Point b done (the user moved on with «C»). Point c done (the user moved on with «D»). Point d done (the user moved on with «E»). Point e done (the user moved on with «F»). Point f done (the user moved on with «G»). Point g done (the user moved on with «H»). **Point h explained 2026-12-13; waiting for the user** | **CURRENT** |
 | 1B | Learning plan, basics ([03](03-learning-plan-and-glossary.md)): point 1 (FGR) explained, **paused** at the user's request; resume after 1A. Not closed | Paused |
 | 2 | FMB Research Methods lecture (voice): receive it, transcribe it, save it verbatim, make notes | Waiting for the user |
 | 3 | Annex 2 (cover template) from the tutor or virtual campus | Waiting for the user |
@@ -123,6 +123,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-13 | User wrote «H»: point g counted as understood. Explained point h (E/A ratio). |
 | 2026-12-13 | User wrote «G»: point f counted as understood. Explained point g (ductus venosus). |
 | 2026-12-13 | User wrote «F»: point e counted as understood. Explained point f (cardiac output). |
 | 2026-12-13 | User wrote «E»: point d counted as understood. Explained point e (EF/SF by M-mode). |
