@@ -15,7 +15,8 @@ Rule (user, 2026-12-13): «ما عادش ننتقلوا لمهمة إلا لما
 
 | # | Task | Status |
 |---|---|---|
-| ▶ 1 | **Learning plan: understand the basics, point by point** ([03](03-learning-plan-and-glossary.md)). Points 0–1 explained. **Waiting for the user to confirm they understood point 1 (FGR)**, then points 2–10 | **CURRENT** |
+| ▶ 1A | **Understand lecture L1, Cardiac function (Crispi), point by point.** The user chose this order on 2026-12-13: «نمشوا لمحاضرة cardiac function و بعد نحلوها ترجعوا ل Fgr». Sub-points: a) what the heart does (diastole/systole); b) insult → adaptation → failure, diastole first; c) the 3 movements, longitudinal first; d) techniques list; e) EF/SF by M-mode; f) cardiac output; g) DV; h) E/A; i) MPI; j) myocardial motility (end of transcript). **Point a explained 2026-12-13; waiting for the user** | **CURRENT** |
+| 1B | Learning plan, basics ([03](03-learning-plan-and-glossary.md)): point 1 (FGR) explained, **paused** at the user's request; resume after 1A. Not closed | Paused |
 | 2 | FMB Research Methods lecture (voice): receive it, transcribe it, save it verbatim, make notes | Waiting for the user |
 | 3 | Annex 2 (cover template) from the tutor or virtual campus | Waiting for the user |
 | 4 | Tutor's name, plus questions for the tutor (systematic-style review with PRISMA? meta-analysis? date range? early only?) | Waiting for the user |
@@ -113,6 +114,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-13 | User asked to do the cardiac-function lecture first, then return to FGR. FGR is paused (not closed). Started 1A, point a. |
 | 2026-12-13 | User set rules: one task at a time; remind them of unfinished tasks in every conversation; a task closes only when they write إنهاء/أنهيته. Added the §0 tracker and the rule to CLAUDE.md. |
 | 2026-12-13 | User asked to go point by point and learn the basics first. Created the learning plan. Explained point 0 (what is required) and point 1 (FGR / early FGR). |
 | 2026-12-13 | User announced the FMB Research Methods lecture, coming as a voice recording. Logged as awaited. Checked transcription ability: no local model available. |

@@ -30,3 +30,12 @@ A literature review: read the published studies on heart function in early FGR, 
 - **Early-onset:** diagnosed **< 32 weeks**. Severe placental disease; UA Doppler abnormal; often associated with preeclampsia; high risk of preterm delivery and death. **Late-onset:** ≥ 32 weeks; milder; UA often normal, MCA/CPR change.
 - **Delphi definition (early):** < 32 weeks, no anomalies, and either AC/EFW < 3rd centile or UA AEDF, or AC/EFW < 10th plus UtA PI > 95th and/or UA PI > 95th.
 - **Why it matters for the heart:** the placenta has high resistance, so the heart pumps against pressure, with less oxygen. The heart changes (remodeling) before obvious failure. The research asks whether we can detect that early.
+
+## Lecture L1, point by point (task 1A, started 2026-12-13)
+
+### L1-a. What the heart does: diastole and systole
+- The heart exists to **eject blood and keep the organs perfused**.
+- Two jobs, in this order: **1) relax and fill = diastole**, **2) contract and eject = systole**.
+- Filling comes first, because a heart that contracts strongly but cannot fill ejects nothing.
+- Classic cardiology focused on systole, but **diastole is just as important**. In the fetus it is the **first to be affected** (point b).
+- Analogy used: a syringe. Pulling the plunger = filling (diastole). Pushing it = ejecting (systole).
