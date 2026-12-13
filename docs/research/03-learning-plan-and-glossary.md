@@ -79,3 +79,13 @@ A literature review: read the published studies on heart function in early FGR, 
 - **STIC:** measure the ventricular volume at end-diastole and end-systole: SV = EDV − ESV.
 - Measures **systolic** function. **Late**, like EF. **Very variable**: 3 measurements are multiplied, and the diameter is squared, so a 10 % error in the diameter gives about a 21 % error in the output.
 - Worked example: SV 3 mL × FHR 140 = 420 mL/min.
+
+### L1-g. Ductus venosus (DV)
+- The DV is a fetal **vein** (umbilical vein → IVC → right atrium) that is **very close to the heart**, so its flow is pulsatile and reflects the cardiac cycle.
+- Waveform: **S** (ventricular systole, atria filling) → notch → **D** (early diastole, passive filling) → **a** (atrial contraction: flow slows).
+- **Stiff ventricle (poor compliance):** less passive filling, so the atrium contracts harder and the **a-wave deepens → absent → reversed**.
+- So the DV measures **diastolic** function. It is also used for CHD/aneuploidy screening in the first trimester and for FGR management.
+- **Late**: a reversed a-wave in FGR means about 3 days to death (lecture).
+- **Physiology (part 3):** in the first trimester the heart is stiffer, so a reversed a-wave **can be normal**; in the third trimester it is not.
+- Analogy: a pipe leading into a water tank. When the tank is hard to fill, water pushes back into the pipe.
+- Research link: the DV is part of the **standard Doppler surveillance** (TRUFFLE uses DV and STV), so it is the comparator the cardiac parameters must beat.
