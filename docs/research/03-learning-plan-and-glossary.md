@@ -52,3 +52,13 @@ A literature review: read the published studies on heart function in early FGR, 
 - **Rotation (twist):** measurable in adults, **no reliable technique in the fetus**.
 - **Rule:** **longitudinal fails first**, radial later. The subendocardial fibres are farthest from the coronary arteries, so they get the least oxygen and tolerate pressure worst.
 - Analogy: squeezing a toothpaste tube. Squeezing it from the end makes it shorter (longitudinal). Squeezing it from the sides makes it narrower (radial).
+
+### L1-d. The techniques
+- **Conventional (available on every machine):**
+  - **M-mode:** a single line through the heart, shown over time. Measures distances: EF/SF, MAPSE/TAPSE.
+  - **Pulsed-wave Doppler:** **blood** velocity at one point. Gives cardiac output, DV, E/A, MPI.
+- **Advanced:**
+  - **Tissue Doppler (TDI):** Doppler of the **muscle**. Filters out fast blood and keeps the slow muscle velocities: s′, e′, a′.
+  - **2D speckle tracking:** software tracks the "speckles" (grain pattern) of the muscle frame by frame and calculates **strain** (deformation). Done offline.
+  - **4D STIC (spatio-temporal image correlation):** captures a **3D volume of the heart over one cardiac cycle**, which can be re-sliced. Gives volumes, and an ideal plane for MAPSE.
+- Grouping: what each looks at (blood vs muscle). Blood: Doppler (CO, DV, E/A, MPI). Muscle: M-mode for MAPSE/TAPSE, TDI, speckle tracking.
