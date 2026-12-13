@@ -45,3 +45,10 @@ A literature review: read the published studies on heart function in early FGR, 
 - **Stages:** 1) adaptation; 2) chronic adaptation; 3) **subclinical dysfunction**, where the heart works differently with no symptoms and the fetus "looks fine"; 4) **clinical failure**, with symptoms: hydrops, death.
 - **Order:** **diastole (compliance/relaxation) fails first**, systole later.
 - Why it matters for the research: the goal is to detect stage 3, before stage 4. Analogy: a car engine making a noise before it breaks down.
+
+### L1-c. The 3 movements of the heart
+- **Longitudinal:** base to apex. The ventricle is **longer in diastole and shorter in systole**. Done by the **longitudinal, subendocardial** fibres. Measured by MAPSE/TAPSE, TDI and longitudinal strain.
+- **Radial / circumferential:** the wall thickens and the cavity narrows in systole. Measured by SF/EF (M-mode).
+- **Rotation (twist):** measurable in adults, **no reliable technique in the fetus**.
+- **Rule:** **longitudinal fails first**, radial later. The subendocardial fibres are farthest from the coronary arteries, so they get the least oxygen and tolerate pressure worst.
+- Analogy: squeezing a toothpaste tube. Squeezing it from the end makes it shorter (longitudinal). Squeezing it from the sides makes it narrower (radial).
