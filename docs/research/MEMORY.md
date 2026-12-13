@@ -15,7 +15,7 @@ Rule (user, 2026-12-13): «ما عادش ننتقلوا لمهمة إلا لما
 
 | # | Task | Status |
 |---|---|---|
-| ▶ 1A | **Understand lecture L1, Cardiac function (Crispi), point by point.** The user chose this order on 2026-12-13: «نمشوا لمحاضرة cardiac function و بعد نحلوها ترجعوا ل Fgr». Sub-points: a) what the heart does (diastole/systole); b) insult → adaptation → failure, diastole first; c) the 3 movements, longitudinal first; d) techniques list; e) EF/SF by M-mode; f) cardiac output; g) DV; h) E/A; i) MPI; j) myocardial motility; k) MAPSE/TAPSE; l) tissue Doppler (s′ e′ a′); m) strain / strain rate and 2D speckle tracking; n) limitations of applying adult techniques to the fetus; o) conclusions (part 3). **Point a explained 2026-12-13; waiting for the user** | **CURRENT** |
+| ▶ 1A | **Understand lecture L1, Cardiac function (Crispi), point by point.** The user chose this order on 2026-12-13: «نمشوا لمحاضرة cardiac function و بعد نحلوها ترجعوا ل Fgr». Sub-points: a) what the heart does (diastole/systole); b) insult → adaptation → failure, diastole first; c) the 3 movements, longitudinal first; d) techniques list; e) EF/SF by M-mode; f) cardiac output; g) DV; h) E/A; i) MPI; j) myocardial motility; k) MAPSE/TAPSE; l) tissue Doppler (s′ e′ a′); m) strain / strain rate and 2D speckle tracking; n) limitations of applying adult techniques to the fetus; o) conclusions (part 3). Point a done (the user moved on with «Point 2», 2026-12-13). **Point b explained 2026-12-13; waiting for the user** | **CURRENT** |
 | 1B | Learning plan, basics ([03](03-learning-plan-and-glossary.md)): point 1 (FGR) explained, **paused** at the user's request; resume after 1A. Not closed | Paused |
 | 2 | FMB Research Methods lecture (voice): receive it, transcribe it, save it verbatim, make notes | Waiting for the user |
 | 3 | Annex 2 (cover template) from the tutor or virtual campus | Waiting for the user |
@@ -123,6 +123,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-13 | User wrote «Point 2»: point a counted as understood. Explained point b (insult → adaptation → failure; diastole first). |
 | 2026-12-13 | User pasted the missing piece between L1 parts 2 and 3. Saved verbatim as part 2b. L1 is complete. Key point: the order of dysfunction is muscle → times → volume. |
 | 2026-12-13 | User pasted L1 part 3 (end of the lecture: limitations, conclusions). Saved verbatim. L1 is now complete apart from a possible small gap. Added sub-points n–o to task 1A. |
 | 2026-12-13 | User pasted L1 part 2 (motility, MAPSE/TAPSE, TDI, strain/speckle tracking). Saved verbatim with a corrections table. Added sub-points k–m to task 1A. The lecture still ends mid-sentence. |

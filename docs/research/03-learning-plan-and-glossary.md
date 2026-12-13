@@ -39,3 +39,9 @@ A literature review: read the published studies on heart function in early FGR, 
 - Filling comes first, because a heart that contracts strongly but cannot fill ejects nothing.
 - Classic cardiology focused on systole, but **diastole is just as important**. In the fetus it is the **first to be affected** (point b).
 - Analogy used: a syringe. Pulling the plunger = filling (diastole). Pushing it = ejecting (systole).
+
+### L1-b. How the fetal heart gets tired: insult → adaptation → failure
+- **Insult:** infection, **hypoxia**, **pressure overload**, volume overload. In early FGR: placental resistance (pressure) plus hypoxia.
+- **Stages:** 1) adaptation; 2) chronic adaptation; 3) **subclinical dysfunction**, where the heart works differently with no symptoms and the fetus "looks fine"; 4) **clinical failure**, with symptoms: hydrops, death.
+- **Order:** **diastole (compliance/relaxation) fails first**, systole later.
+- Why it matters for the research: the goal is to detect stage 3, before stage 4. Analogy: a car engine making a noise before it breaks down.
