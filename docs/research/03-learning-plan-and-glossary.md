@@ -71,3 +71,11 @@ A literature review: read the published studies on heart function in early FGR, 
 - **Limitations:** **late** (abnormal only when the fetus is hydropic and near death); **angle-dependent** (needs a perfect transverse section). Little clinical use.
 - Worked example: EDD 10 mm, ESD 7 mm → SF 30 %.
 - Research link: EF/SF is usually **normal** in early FGR until very late, so a normal EF does not mean a normal heart.
+
+### L1-f. Cardiac output
+- EF is a **percentage**. CO is a **quantity**: mL of blood per minute.
+- **CO = stroke volume (SV, mL per beat) × heart rate (beats/min)**.
+- **Doppler:** sample in the aortic (or pulmonary) outflow tract at a correct angle; trace the single systolic wave; the area under the curve is the **VTI**. **SV = VTI × π × (d/2)²**, where d is the valve diameter. Compare with normal curves (often per kg of EFW).
+- **STIC:** measure the ventricular volume at end-diastole and end-systole: SV = EDV − ESV.
+- Measures **systolic** function. **Late**, like EF. **Very variable**: 3 measurements are multiplied, and the diameter is squared, so a 10 % error in the diameter gives about a 21 % error in the output.
+- Worked example: SV 3 mL × FHR 140 = 420 mL/min.
