@@ -99,3 +99,14 @@ A literature review: read the published studies on heart function in early FGR, 
 - Measures **diastolic** function.
 - Analogy: two buckets filling a tank. Normally the first bucket (E) is the passive one; when the tank is stiff, the second bucket (A) does more work.
 - Research link: papers may report E/A, but it is weak on its own. Note the pseudonormalisation when interpreting results.
+
+### L1-i. MPI (myocardial performance index, Tei index)
+- Measures **times**, not velocities or volumes.
+- **Technique:** four-chamber view; pulsed Doppler near the mitral valve but close to the septum and the aortic outflow, with a slightly **larger sample volume**. One trace shows mitral inflow (E/A, positive) and aortic outflow (negative). The valve clicks mark the timings (modified MPI, Hernández-Andrade).
+- **The cycle:** mitral opens → E + A → mitral closes → **ICT** (all valves closed, the ventricle contracts, no volume change) → aortic opens → **ET** (ejection) → aortic closes → **IRT** (all valves closed, the ventricle relaxes) → mitral opens.
+- **MPI = (ICT + IRT) / ET.** Higher = worse. The time spent "wasted" with valves closed, relative to the time doing useful work.
+- **Global** (systolic and diastolic). **Sensitive**: abnormal **earlier** than the rest of the blood-based parameters.
+- **Limitations:** it cannot tell systolic from diastolic; variable, and affected by ultrasound settings.
+- Worked example: ICT 30 ms + IRT 40 ms = 70; ET 170 → MPI ≈ 0.41. If IRT rises to 60 → (30 + 60) / 170 ≈ 0.53.
+- In early FGR the change is mainly a **prolonged IRT** (impaired relaxation, diastole first), from the literature. **It is named in the research abstract.**
+- Analogy: a car at traffic lights. ET is the time driving; ICT and IRT are the time stopped at the lights. More time stopped for the same driving = a worse journey.
