@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPI (Tei index): شرح متحرك</title>
+<style>
+  :root { --red:#d63b3b; --blue:#2f6fd6; --ink:#1d2433; --muted:#667085; --bg:#f7f8fb; --card:#fff; --amber:#e8a33d; --green:#2e9e6a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:16px 20px 4px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  header p { margin:0; color:var(--muted); font-size:14px; }
+  main { display:grid; grid-template-columns: 1fr 1fr; gap:14px; padding:14px 20px 20px; max-width:1200px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); padding:12px; }
+  .card h2 { font-size:15px; margin:0 0 8px; color:var(--muted); font-weight:600; }
+  svg { width:100%; height:auto; display:block; direction:ltr; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
+  button { font:inherit; font-size:14px; border:1px solid #d0d5dd; background:#fff; border-radius:8px; padding:6px 12px; cursor:pointer; }
+  button.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
+  button.on { background:#fde8e8; border-color:var(--red); color:var(--red); }
+  label { font-size:14px; color:var(--muted); }
+  .phase { font-size:22px; font-weight:700; margin:2px 0 6px; }
+  .explain { font-size:16px; line-height:1.7; min-height:84px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin-top:8px; }
+  th, td { padding:6px 8px; border-bottom:1px solid #eef0f4; text-align:center; }
+  th { color:var(--muted); font-weight:600; }
+  tr.active td { background:#fff6df; font-weight:700; }
+  .open { color:var(--green); font-weight:700; } .closed { color:var(--red); font-weight:700; }
+  .formula { font-size:18px; text-align:center; margin-top:10px; direction:ltr; }
+  .formula b { font-size:22px; }
+  .note { font-size:13px; color:var(--muted); margin-top:6px; }
+  .wide { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MPI (Tei index): شن يصير في القلب في كل لحظة</h1>
+  <p>فوق: البطين الأيسر وصماماته. تحت: موجة الـ Doppler اللي تطلع على الجهاز، وتترسم في نفس الوقت. الحركة مبطأة برشا عشان تتابعيها.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>القلب (البطين الأيسر)</h2>
+    <svg id="heart" viewBox="0 0 400 300" aria-label="Left heart schematic">
+      <!-- aorta -->
+      <path d="M262 150 L262 40 Q262 20 290 20 L370 20" fill="none" stroke="#c9ced8" stroke-width="34" stroke-linecap="round"/>
+      <text x="330" y="58" font-size="14" fill="#667085" text-anchor="middle">Aorta</text>
+      <!-- left atrium -->
+      <ellipse cx="130" cy="70" rx="70" ry="45" fill="#f3d6d6" stroke="#c98b8b" stroke-width="2"/>
+      <text x="130" y="75" font-size="15" fill="#7a3b3b" text-anchor="middle">الأذين الأيسر (LA)</text>
+      <!-- left ventricle (size animated) -->
+      <ellipse id="lv" cx="190" cy="200" rx="95" ry="70" fill="#f8e3e3" stroke="#a33" stroke-width="5"/>
+      <text x="190" y="210" font-size="15" fill="#7a3b3b" text-anchor="middle">البطين الأيسر (LV)</text>
+      <!-- mitral valve -->
+      <g id="mitral">
+        <line id="mv1" x1="110" y1="128" x2="150" y2="128" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+        <line id="mv2" x1="190" y1="128" x2="150" y2="128" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <text x="22" y="150" font-size="13" fill="#333">Mitral valve</text>
+      <!-- aortic valve -->
+      <g id="aortic">
+        <line id="av1" x1="246" y1="118" x2="262" y2="118" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+        <line id="av2" x1="278" y1="118" x2="262" y2="118" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <text x="288" y="150" font-size="13" fill="#333">Aortic valve</text>
+      <!-- flow arrows -->
+      <g id="inflow" opacity="0">
+        <path d="M150 105 L150 165" stroke="var(--red)" stroke-width="6" marker-end="url(#ar)"/>
+      </g>
+      <g id="outflow" opacity="0">
+        <path d="M262 175 L262 70" stroke="var(--blue)" stroke-width="6" marker-end="url(#ab)"/>
+      </g>
+      <defs>
+        <marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#d63b3b"/></marker>
+        <marker id="ab" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#2f6fd6"/></marker>
+      </defs>
+      <!-- pressure gauge -->
+      <rect x="20" y="170" width="18" height="110" rx="4" fill="#eef0f4"/>
+      <rect id="pbar" x="20" y="280" width="18" height="0" rx="4" fill="var(--amber)"/>
+      <text x="29" y="295" font-size="11" fill="#667085" text-anchor="middle">ضغط</text>
+      <text id="lock" x="190" y="290" font-size="15" fill="var(--red)" text-anchor="middle" font-weight="700"></text>
+    </svg>
+  </section>
+
+  <section class="card">
+    <h2>شن يصير الحين؟</h2>
+    <div class="phase" id="phaseName">-</div>
+    <div class="explain" id="phaseText">-</div>
+    <table>
+      <thead><tr><th>المرحلة</th><th>Mitral</th><th>Aortic</th><th>الدم</th></tr></thead>
+      <tbody>
+        <tr id="r-fill"><td>تعبئة (E ثم A)</td><td class="open">مفتوح</td><td class="closed">مسكر</td><td>يدخل</td></tr>
+        <tr id="r-ict"><td><b>ICT</b></td><td class="closed">مسكر</td><td class="closed">مسكر</td><td>لا يدخل ولا يطلع</td></tr>
+        <tr id="r-et"><td><b>ET</b></td><td class="closed">مسكر</td><td class="open">مفتوح</td><td>يطلع</td></tr>
+        <tr id="r-irt"><td><b>IRT</b></td><td class="closed">مسكر</td><td class="closed">مسكر</td><td>لا يدخل ولا يطلع</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card wide">
+    <h2>موجة الـ Doppler على الجهاز (فوق الخط: الدم الداخل بالأحمر. تحت الخط: الدم الطالع للـ aorta بالأزرق)</h2>
+    <svg id="trace" viewBox="0 0 1000 300" aria-label="Doppler trace">
+      <rect x="0" y="0" width="1000" height="300" fill="#0f1420" rx="8"/>
+      <line x1="20" y1="150" x2="980" y2="150" stroke="#5b6375" stroke-width="1.5"/>
+      <path id="wave" fill="none" stroke="#e9edf5" stroke-width="2.5"/>
+      <path id="waveIn" fill="rgba(214,59,59,.35)" stroke="none"/>
+      <path id="waveOut" fill="rgba(47,111,214,.40)" stroke="none"/>
+      <g id="brackets"></g>
+      <line id="cursor" x1="20" y1="20" x2="20" y2="280" stroke="#ffd166" stroke-width="2"/>
+    </svg>
+    <div class="controls">
+      <button class="primary" id="play">⏸ وقف</button>
+      <button id="step">⏭ المرحلة الجاية</button>
+      <button id="restart">↺ من الأول</button>
+      <label>السرعة
+        <select id="speed">
+          <option value="0.05">بطيء جداً</option>
+          <option value="0.1" selected>بطيء</option>
+          <option value="0.25">متوسط</option>
+          <option value="1">الحقيقية</option>
+        </select>
+      </label>
+      <button id="sick">🫀 ورّيني قلب جنين FGR (IRT أطول)</button>
+    </div>
+    <div class="formula" id="formula"></div>
+    <div class="note">الأرقام للتوضيح فقط (FHR تقريباً 130). في القلب التعبان في الـ early FGR، الـ IRT هو اللي يطول أكثر، لأن القلب يرتاح ببطء (الـ diastole تتأثر الأول).</div>
+  </section>
+</main>
+
+<script>
+(function () {
+  const W = 1000, X0 = 20, X1 = 980, MID = 150, AMP = 115;
+  let healthy = true;
+  let P; // phase boundaries (ms)
+
+  function phases() {
+    const ICT = 30, ET = 170, IRT = healthy ? 40 : 60;
+    const fill = 230;
+    return { fill, ICT, ET, IRT,
+      t1: fill, t2: fill + ICT, t3: fill + ICT + ET, t4: fill + ICT + ET + IRT };
+  }
+  P = phases();
+
+  // Doppler velocity (positive = inflow, negative = outflow), normalised -1..1
+  function vel(t) {
+    if (t < 110) return 0.62 * Math.sin(Math.PI * t / 110);              // E
+    if (t < 120) return 0;
+    if (t < P.t1) return 0.85 * Math.sin(Math.PI * (t - 120) / (P.t1 - 120)); // A
+    if (t < P.t2) return 0;                                               // ICT
+    if (t < P.t3) { const u = (t - P.t2) / P.ET; return -1.0 * Math.pow(Math.sin(Math.PI * u), 1.2) * (u < 0.35 ? 1 : 1); } // ET
+    return 0;                                                             // IRT
+  }
+  function phaseAt(t) {
+    if (t < P.t1) return t < 115 ? 'E' : 'A';
+    if (t < P.t2) return 'ICT';
+    if (t < P.t3) return 'ET';
+    return 'IRT';
+  }
+  // LV volume 0..1
+  function vol(t) {
+    if (t < 110) return 0.15 + 0.55 * (t / 110);
+    if (t < 120) return 0.70;
+    if (t < P.t1) return 0.70 + 0.30 * ((t - 120) / (P.t1 - 120));
+    if (t < P.t2) return 1.0;
+    if (t < P.t3) return 1.0 - 0.85 * ((t - P.t2) / P.ET);
+    return 0.15;
+  }
+  function pressure(t) {
+    if (t < P.t1) return 0.1;
+    if (t < P.t2) return 0.1 + 0.8 * ((t - P.t1) / P.ICT);
+    if (t < P.t3) return 0.9 + 0.1 * Math.sin(Math.PI * (t - P.t2) / P.ET);
+    return 0.9 - 0.8 * ((t - P.t3) / P.IRT);
+  }
+  const tx = t => X0 + (X1 - X0) * (t / P.t4);
+  const ty = v => MID - v * AMP;
+
+  const texts = {
+    E:   ['تعبئة: موجة E', 'الـ Mitral <b class="open">مفتوح</b>. البطين <b>يرتاح</b> والدم يدخل <b>بروحه</b> (تعبئة سلبية). على الجهاز تطلع موجة <b style="color:#d63b3b">E</b> فوق الخط.'],
+    A:   ['تعبئة: موجة A', 'الـ Mitral مازال <b class="open">مفتوح</b>. <b>الأذين ينقبض</b> ويدفع آخر دم (تعبئة نشطة). تطلع موجة <b style="color:#d63b3b">A</b>. في الجنين A أكبر من E عادة.'],
+    ICT: ['ICT: Isovolumetric Contraction Time', 'الـ Mitral <b class="closed">تسكر</b> (تكة الصمام). الـ Aortic مازال <b class="closed">مسكر</b>. البطين <b>ينقبض</b> والضغط يطلع، لكن <b>حجمه ما يتغيرش</b>، لأن الأبواب الزوز مسكرة. على الجهاز: <b>خط مستوي، ما فيش موجة</b>.'],
+    ET:  ['ET: Ejection Time', 'الضغط كفى، فالـ Aortic <b class="open">يتفتح</b>. <b>الدم يطلع</b> للـ aorta، والبطين يصغر. هذا <b>الشغل المفيد</b>. على الجهاز: موجة <b style="color:#2f6fd6">زرقاء تحت الخط</b>.'],
+    IRT: ['IRT: Isovolumetric Relaxation Time', 'الـ Aortic <b class="closed">تسكر</b>. الـ Mitral مازال <b class="closed">مسكر</b>. البطين <b>يرتاح</b> والضغط ينزل، لكن <b>حجمه ما يتغيرش</b>. لما الضغط ينزل بكفاية، يتفتح الـ Mitral ونرجعوا للأول. على الجهاز: <b>خط مستوي</b>.' + (healthy ? '' : ' <b style="color:#d63b3b">في قلب الـ FGR: الفترة هذي أطول، لأن القلب بطيء في الاسترخاء.</b>')]
+  };
+
+  const $ = id => document.getElementById(id);
+  const lv = $('lv'), mv1 = $('mv1'), mv2 = $('mv2'), av1 = $('av1'), av2 = $('av2');
+
+  function setValve(l1, l2, cx, cy, half, open) {
+    // closed: horizontal; open: leaflets swing down/up
+    const ang = open ? 70 * Math.PI / 180 : 0;
+    const dirY = (l1 === av1) ? -1 : 1;
+    l1.setAttribute('x1', cx - half); l1.setAttribute('y1', cy);
+    l1.setAttribute('x2', cx - half + half * Math.cos(ang)); l1.setAttribute('y2', cy + dirY * half * Math.sin(ang));
+    l2.setAttribute('x1', cx + half); l2.setAttribute('y1', cy);
+    l2.setAttribute('x2', cx + half - half * Math.cos(ang)); l2.setAttribute('y2', cy + dirY * half * Math.sin(ang));
+  }
+
+  function buildPath(tEnd) {
+    let d = '', dIn = '', dOut = '';
+    const step = 1;
+    for (let t = 0; t <= tEnd; t += step) {
+      const x = tx(t), y = ty(vel(t));
+      d += (t === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+    }
+    // filled areas
+    const tin = Math.min(tEnd, P.t1);
+    if (tin > 0) {
+      dIn = 'M' + tx(0) + ' ' + MID + ' ';
+      for (let t = 0; t <= tin; t += step) dIn += 'L' + tx(t).toFixed(1) + ' ' + ty(Math.max(0, vel(t))).toFixed(1) + ' ';
+      dIn += 'L' + tx(tin) + ' ' + MID + ' Z';
+    }
+    if (tEnd > P.t2) {
+      const to = Math.min(tEnd, P.t3);
+      dOut = 'M' + tx(P.t2) + ' ' + MID + ' ';
+      for (let t = P.t2; t <= to; t += step) dOut += 'L' + tx(t).toFixed(1) + ' ' + ty(Math.min(0, vel(t))).toFixed(1) + ' ';
+      dOut += 'L' + tx(to) + ' ' + MID + ' Z';
+    }
+    $('wave').setAttribute('d', d);
+    $('waveIn').setAttribute('d', dIn);
+    $('waveOut').setAttribute('d', dOut);
+  }
+
+  function bracket(t0, t1, label, color, y, show) {
+    if (!show) return '';
+    const a = tx(t0), b = tx(t1), m = (a + b) / 2;
+    return `<line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="${color}" stroke-width="3"/>
+      <line x1="${a}" y1="${y-8}" x2="${a}" y2="${y+8}" stroke="${color}" stroke-width="3"/>
+      <line x1="${b}" y1="${y-8}" x2="${b}" y2="${y+8}" stroke="${color}" stroke-width="3"/>
+      <text x="${m}" y="${y-12}" fill="${color}" font-size="20" font-weight="700" text-anchor="middle">${label}</text>`;
+  }
+  function clicks(tEnd) {
+    let s = '';
+    const marks = [[P.t1, 'MC'], [P.t2, 'AO'], [P.t3, 'AC'], [P.t4, 'MO']];
+    const names = { MC: 'Mitral يتسكر', AO: 'Aortic يتفتح', AC: 'Aortic يتسكر', MO: 'Mitral يتفتح' };
+    const yl = { MC: 200, AO: 222, AC: 200, MO: 222 };
+    for (const [t, k] of marks) if (tEnd >= t) {
+      s += `<line x1="${tx(t)}" y1="120" x2="${tx(t)}" y2="${yl[k]-14}" stroke="#ffd166" stroke-width="2" stroke-dasharray="4 3"/>
+            <text x="${tx(t)}" y="${yl[k]}" fill="#ffd166" font-size="13" text-anchor="middle" direction="rtl">${names[k]}</text>`;
+    }
+    return s;
+  }
+
+  function render(t) {
+    buildPath(t);
+    $('cursor').setAttribute('x1', tx(t)); $('cursor').setAttribute('x2', tx(t));
+    let b = clicks(t);
+    b += bracket(P.t1, P.t2, 'ICT', '#ffd166', 40, t >= P.t2);
+    b += bracket(P.t2, P.t3, 'ET', '#7fb0ff', 275, t >= P.t3);
+    b += bracket(P.t3, P.t4, 'IRT', '#ff8f8f', 40, t >= P.t4 - 0.5);
+    $('brackets').innerHTML = b;
+
+    const ph = phaseAt(t);
+    const v = vol(t);
+    lv.setAttribute('rx', (70 + 30 * v).toFixed(1));
+    lv.setAttribute('ry', (50 + 25 * v).toFixed(1));
+    setValve(mv1, mv2, 150, 128, 40, t < P.t1);
+    setValve(av1, av2, 262, 118, 16, t >= P.t2 && t < P.t3);
+    $('inflow').setAttribute('opacity', t < P.t1 ? 1 : 0);
+    $('outflow').setAttribute('opacity', (t >= P.t2 && t < P.t3) ? 1 : 0);
+    const pr = pressure(t);
+    $('pbar').setAttribute('height', (110 * pr).toFixed(1));
+    $('pbar').setAttribute('y', (280 - 110 * pr).toFixed(1));
+    $('lock').textContent = (ph === 'ICT' || ph === 'IRT') ? '🔒 الصمامين مسكرين: الحجم ثابت' : '';
+    lv.setAttribute('stroke-width', ph === 'ICT' || ph === 'ET' ? 8 : 4);
+
+    $('phaseName').textContent = texts[ph][0];
+    const tt = ph === 'IRT' ? texts.IRT[1] : texts[ph][1];
+    $('phaseText').innerHTML = tt;
+    for (const r of ['fill', 'ict', 'et', 'irt']) $('r-' + r).classList.remove('active');
+    $({ E: 'r-fill', A: 'r-fill', ICT: 'r-ict', ET: 'r-et', IRT: 'r-irt' }[ph]).classList.add('active');
+
+    const mpi = (P.ICT + P.IRT) / P.ET;
+    $('formula').innerHTML = `MPI = (ICT + IRT) ÷ ET = (${P.ICT} + ${P.IRT}) ÷ ${P.ET} = <b style="color:${healthy ? '#2e9e6a' : '#d63b3b'}">${mpi.toFixed(2)}</b> &nbsp; <span dir="rtl">${healthy ? '(قلب سليم)' : '(قلب تعبان: كل ما كبر الـ MPI كل ما كان أسوأ)'}</span>`;
+  }
+
+  // animation loop
+  let t = 0, playing = true, last = null, pauseUntil = 0;
+  const pauseAt = () => [P.t1, P.t2, P.t3];
+  function frame(ts) {
+    if (last === null) last = ts;
+    const dt = ts - last; last = ts;
+    if (playing && ts >= pauseUntil) {
+      const speed = parseFloat($('speed').value);
+      const prev = t;
+      t += dt * speed;
+      // brief hold at each valve event so the eye can catch it
+      for (const b of pauseAt()) if (prev < b && t >= b) { t = b; pauseUntil = ts + 900; }
+      if (t >= P.t4) { t = P.t4; render(t); pauseUntil = ts + 2500; t = -0.001; }
+    }
+    if (t >= 0) render(t);
+    requestAnimationFrame(frame);
+  }
+
+  $('play').onclick = () => { playing = !playing; $('play').textContent = playing ? '⏸ وقف' : '▶ شغّل'; };
+  $('restart').onclick = () => { t = 0; pauseUntil = 0; };
+  $('step').onclick = () => {
+    playing = false; $('play').textContent = '▶ شغّل';
+    const bounds = [115, P.t1, P.t2, P.t3, P.t4];
+    const mids = [60, 175, (P.t1 + P.t2) / 2, (P.t2 + P.t3) / 2, (P.t3 + P.t4) / 2];
+    let i = mids.findIndex(m => m > t + 0.5);
+    if (i === -1) i = 0;
+    t = mids[i]; render(t);
+  };
+  $('sick').onclick = () => {
+    healthy = !healthy; P = phases(); t = 0; pauseUntil = 0;
+    $('sick').classList.toggle('on', !healthy);
+    $('sick').textContent = healthy ? '🫀 ورّيني قلب جنين FGR (IRT أطول)' : '✅ رجّعني للقلب السليم';
+  };
+
+  render(0);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

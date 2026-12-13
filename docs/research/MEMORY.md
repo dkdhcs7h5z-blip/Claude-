@@ -15,7 +15,7 @@ Rule (user, 2026-12-13): «ما عادش ننتقلوا لمهمة إلا لما
 
 | # | Task | Status |
 |---|---|---|
-| ▶ 1A | **Understand lecture L1, Cardiac function (Crispi), point by point.** The user chose this order on 2026-12-13: «نمشوا لمحاضرة cardiac function و بعد نحلوها ترجعوا ل Fgr». Sub-points: a) what the heart does (diastole/systole); b) insult → adaptation → failure, diastole first; c) the 3 movements, longitudinal first; d) techniques list; e) EF/SF by M-mode; f) cardiac output; g) DV; h) E/A; i) MPI; j) myocardial motility; k) MAPSE/TAPSE; l) tissue Doppler (s′ e′ a′); m) strain / strain rate and 2D speckle tracking; n) limitations of applying adult techniques to the fetus; o) conclusions (part 3). Point a done (the user moved on with «Point 2», 2026-12-13). Point b done (the user moved on with «C»). Point c done (the user moved on with «D»). Point d done (the user moved on with «E»). Point e done (the user moved on with «F»). Point f done (the user moved on with «G»). Point g done (the user moved on with «H»). Point h done (the user moved on with «I»). **Point i explained 2026-12-13; waiting for the user** | **CURRENT** |
+| ▶ 1A | **Understand lecture L1, Cardiac function (Crispi), point by point.** The user chose this order on 2026-12-13: «نمشوا لمحاضرة cardiac function و بعد نحلوها ترجعوا ل Fgr». Sub-points: a) what the heart does (diastole/systole); b) insult → adaptation → failure, diastole first; c) the 3 movements, longitudinal first; d) techniques list; e) EF/SF by M-mode; f) cardiac output; g) DV; h) E/A; i) MPI; j) myocardial motility; k) MAPSE/TAPSE; l) tissue Doppler (s′ e′ a′); m) strain / strain rate and 2D speckle tracking; n) limitations of applying adult techniques to the fetus; o) conclusions (part 3). Point a done (the user moved on with «Point 2», 2026-12-13). Point b done (the user moved on with «C»). Point c done (the user moved on with «D»). Point d done (the user moved on with «E»). Point e done (the user moved on with «F»). Point f done (the user moved on with «G»). Point g done (the user moved on with «H»). Point h done (the user moved on with «I»). **Point i explained 2026-12-13**. The user asked for more on the MPI «بالفيديو»: made the animated explainer [visuals/mpi-animation.html](visuals/mpi-animation.html). **Waiting for the user to confirm they understood the MPI** | **CURRENT** |
 | 1B | Learning plan, basics ([03](03-learning-plan-and-glossary.md)): point 1 (FGR) explained, **paused** at the user's request; resume after 1A. Not closed | Paused |
 | 2 | FMB Research Methods lecture (voice): receive it, transcribe it, save it verbatim, make notes | Waiting for the user |
 | 3 | Annex 2 (cover template) from the tutor or virtual campus | Waiting for the user |
@@ -55,7 +55,8 @@ Closed tasks (user wrote إنهاء/أنهيته): _none yet_
 3. **Help the user do the research** afterwards.
 4. Keep **one proper system**: check this memory every time the user asks anything, so no information is missed.
 5. **Step by step, no distractions (2026-12-13):** «ما تشتتنيش، خلينا نمشي نقطة نقطة». First make the user understand the basics and terms (MPI, STIC, etc.) in depth, **one point at a time**, then move on to the research work. Plan and progress: [03-learning-plan-and-glossary.md](03-learning-plan-and-glossary.md).
-6. Language: the user writes in Libyan Arabic and English. Reply in the language the user used. Keep medical terms in English.
+6. **Likes visual explanations** (asked for the MPI «بالفيديو», 2026-12-13). Animated HTML explainers live in `docs/research/visuals/`.
+7. Language: the user writes in Libyan Arabic and English. Reply in the language the user used. Keep medical terms in English.
 
 ## 3. Material received (index)
 
@@ -69,6 +70,7 @@ Closed tasks (user wrote إنهاء/أنهيته): _none yet_
 | L1-p2 | 2026-12-13 | [lecture-01-part2-fetal-cardiac-function-transcript.md](lecture-01-part2-fetal-cardiac-function-transcript.md) | Verbatim part 2 of L1: overlaps from E/A onward, plus new myocardial motility, MAPSE/TAPSE, TDI, strain/speckle tracking. Corrections table at the end | **Incomplete**: ends mid-sentence |
 | L1-p3 | 2026-12-13 | [lecture-01-part3-fetal-cardiac-function-transcript.md](lecture-01-part3-fetal-cardiac-function-transcript.md) | Verbatim end of L1: limitations in the fetus, physiology by trimester, conclusions | Complete (lecture ends) |
 | L1-p2b | 2026-12-13 | [lecture-01-part2b-gap-fetal-cardiac-function-transcript.md](lecture-01-part2b-gap-fetal-cardiac-function-transcript.md) | Verbatim gap fill between parts 2 and 3: the order of dysfunction (muscle → times → volume) | Complete. **L1 is now complete** |
+| V1 | 2026-12-13 | [visuals/mpi-animation.html](visuals/mpi-animation.html) | Animated MPI explainer: valves, LV volume, pressure and a live Doppler trace with ICT/ET/IRT; healthy vs FGR (longer IRT) | Done |
 | L1-notes | 2026-12-12 | [../FETAL_CARDIAC_FUNCTION.md](../FETAL_CARDIAC_FUNCTION.md) | Structured, corrected notes of L1 | Complete for the part received |
 
 ## 4. Key facts learned so far (quick reference)
@@ -123,6 +125,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-13 | User asked for the MPI explained with video. Built the animated explainer visuals/mpi-animation.html and sent it. |
 | 2026-12-13 | User wrote «I»: point h counted as understood. Explained point i (MPI). |
 | 2026-12-13 | User wrote «H»: point g counted as understood. Explained point h (E/A ratio). |
 | 2026-12-13 | User wrote «G»: point f counted as understood. Explained point g (ductus venosus). |
