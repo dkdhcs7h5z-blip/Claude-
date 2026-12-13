@@ -15,12 +15,12 @@ Rule (user, 2026-12-13): «ما عادش ننتقلوا لمهمة إلا لما
 
 | # | Task | Status |
 |---|---|---|
-| ▶ 1A | **Understand lecture L1, Cardiac function (Crispi), point by point.** The user chose this order on 2026-12-13: «نمشوا لمحاضرة cardiac function و بعد نحلوها ترجعوا ل Fgr». Sub-points: a) what the heart does (diastole/systole); b) insult → adaptation → failure, diastole first; c) the 3 movements, longitudinal first; d) techniques list; e) EF/SF by M-mode; f) cardiac output; g) DV; h) E/A; i) MPI; j) myocardial motility; k) MAPSE/TAPSE; l) tissue Doppler (s′ e′ a′); m) strain / strain rate and 2D speckle tracking (part 2 ends here, mid-sentence). **Point a explained 2026-12-13; waiting for the user** | **CURRENT** |
+| ▶ 1A | **Understand lecture L1, Cardiac function (Crispi), point by point.** The user chose this order on 2026-12-13: «نمشوا لمحاضرة cardiac function و بعد نحلوها ترجعوا ل Fgr». Sub-points: a) what the heart does (diastole/systole); b) insult → adaptation → failure, diastole first; c) the 3 movements, longitudinal first; d) techniques list; e) EF/SF by M-mode; f) cardiac output; g) DV; h) E/A; i) MPI; j) myocardial motility; k) MAPSE/TAPSE; l) tissue Doppler (s′ e′ a′); m) strain / strain rate and 2D speckle tracking; n) limitations of applying adult techniques to the fetus; o) conclusions (part 3). **Point a explained 2026-12-13; waiting for the user** | **CURRENT** |
 | 1B | Learning plan, basics ([03](03-learning-plan-and-glossary.md)): point 1 (FGR) explained, **paused** at the user's request; resume after 1A. Not closed | Paused |
 | 2 | FMB Research Methods lecture (voice): receive it, transcribe it, save it verbatim, make notes | Waiting for the user |
 | 3 | Annex 2 (cover template) from the tutor or virtual campus | Waiting for the user |
 | 4 | Tutor's name, plus questions for the tutor (systematic-style review with PRISMA? meta-analysis? date range? early only?) | Waiting for the user |
-| 5 | Rest of lecture L1: **part 2 received 2026-12-13** (motility, MAPSE/TAPSE, TDI, strain/speckle tracking). It still **ends mid-sentence** («First are muscles changes, whether it's motility»): the remainder and the other relevant lectures are still needed | Waiting for the user |
+| 5 | Lecture L1: **received to the end** (parts 1–3, 2026-12-12/13); a short gap is possible between parts 2 and 3. Still wanted: **Module 5 L4** (Crispi, "Study of Fetal Cardiac Function: Indications and Considerations", the "next lesson" L1 refers to), Module 2 L5, L7, L9 | Waiting for the user |
 | 6 | Hypothesis and objectives (final) | Not started. After task 1 |
 | 7 | Search strategy, finding and screening papers, data-extraction table | Not started |
 | 8 | Verify every reference before citing | Not started |
@@ -67,6 +67,7 @@ Closed tasks (user wrote إنهاء/أنهيته): _none yet_
 | G | 2026-12-12 | [02-course-requirements.md](02-course-requirements.md) | Official final-project requirements from the FMB academic guide (format, structure, rubric, dates, relevant lectures) | Complete. **Annex 2 (cover) is missing from the PDF** |
 | P | 2026-12-13 | [03-learning-plan-and-glossary.md](03-learning-plan-and-glossary.md) | Step-by-step learning plan (points 0–10) and the explanations given | In progress: points 0–1 done |
 | L1-p2 | 2026-12-13 | [lecture-01-part2-fetal-cardiac-function-transcript.md](lecture-01-part2-fetal-cardiac-function-transcript.md) | Verbatim part 2 of L1: overlaps from E/A onward, plus new myocardial motility, MAPSE/TAPSE, TDI, strain/speckle tracking. Corrections table at the end | **Incomplete**: ends mid-sentence |
+| L1-p3 | 2026-12-13 | [lecture-01-part3-fetal-cardiac-function-transcript.md](lecture-01-part3-fetal-cardiac-function-transcript.md) | Verbatim end of L1: limitations in the fetus, physiology by trimester, conclusions | Complete (lecture ends). Possible small gap before it |
 | L1-notes | 2026-12-12 | [../FETAL_CARDIAC_FUNCTION.md](../FETAL_CARDIAC_FUNCTION.md) | Structured, corrected notes of L1 | Complete for the part received |
 
 ## 4. Key facts learned so far (quick reference)
@@ -92,6 +93,7 @@ From L1. Details and formulas are in the notes file.
   - **Velocity:** **tissue Doppler** filters out high blood velocities and keeps the low muscle velocities (about 10 cm/s or less), giving the waves **s′** (systole), **e′** and **a′** (diastole). "Very clear in the deterioration of the fetus."
   - **Deformation:** two points instead of one. **Strain** (shortening between them) and **strain rate**, by TDI or **2D speckle tracking**. Gives **regional** function. **Altered early**, but offline, technically demanding, steep learning curve, needs special software, not feasible in every fetus, limited clinical use.
   - In the scheme, **muscle changes (motility, deformation) are among the first** to be altered in cardiac dysfunction.
+- **From L1 part 3 (end):** these are **adult** techniques applied to the fetus, so they have **limitations**: fetal position and movement, small heart, **high heart rate** (needs a high frame rate and zoom), **no ECG** (the cycle phase must be identified from the image), different software and algorithms, and a myocardium and geometry that **mature with gestational age**. Physiology matters: in the **first trimester** the heart is stiffer, so a **reversed DV a-wave can be normal**; in the **third trimester** it is not. Still, **with strict criteria and trained operators, the measurements are reliable and reproducible**. Don't measure everything in every fetus. **Conclusion:** fetal cardiac function is a **promising tool for fetal monitoring and for predicting postnatal cardiovascular health** after an insult. (Useful for the research's discussion and limitations sections.)
 - **Research link:** early FGR causes afterload and hypoxia, which leads to remodeling (globular heart) and diastolic/longitudinal dysfunction first. That makes MPI (IRT), MAPSE/TAPSE, TDI and longitudinal strain the candidate "early" markers ahead of DV and UA changes. Early FGR definition: Delphi consensus (Gordijn 2016, verify).
 - Transcript corrections: N mode = **M-mode**; S-stick/4D stick = **STIC**; Tay = **Tei**; "millimeters" of blood = **mL**. **SF ≠ EF** (different scales).
 
@@ -119,6 +121,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-13 | User pasted L1 part 3 (end of the lecture: limitations, conclusions). Saved verbatim. L1 is now complete apart from a possible small gap. Added sub-points n–o to task 1A. |
 | 2026-12-13 | User pasted L1 part 2 (motility, MAPSE/TAPSE, TDI, strain/speckle tracking). Saved verbatim with a corrections table. Added sub-points k–m to task 1A. The lecture still ends mid-sentence. |
 | 2026-12-13 | User asked to do the cardiac-function lecture first, then return to FGR. FGR is paused (not closed). Started 1A, point a. |
 | 2026-12-13 | User set rules: one task at a time; remind them of unfinished tasks in every conversation; a task closes only when they write إنهاء/أنهيته. Added the §0 tracker and the rule to CLAUDE.md. |
