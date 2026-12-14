@@ -136,3 +136,12 @@ A literature review: read the published studies on heart function in early FGR, 
 | **Color TDI** | **Yes**: offline analysis on the vendor workstation | Needs a high frame rate and stored cine loops |
 | **2D speckle tracking (strain)** | **Yes**: **offline** dedicated software, vendor-specific (e.g. GE EchoPAC) or vendor-independent (e.g. TomTec); fetal-specific tools exist (e.g. fetalHQ on GE Voluson). All vendor names to verify | Needs a high frame rate, stored loops, and manual cycle timing because there is no fetal ECG. Steep learning curve (lecture) |
 - Research link: in the extraction table, record the **machine/vendor and software** for TDI and STE. **Strain values differ between vendors and software**, a source of heterogeneity for the Discussion.
+
+### L1-k. MAPSE / TAPSE
+- **MAPSE** = mitral annular plane systolic excursion; **TAPSE** = tricuspid. The distance (mm) the AV annulus moves towards the apex in systole. **Longitudinal systolic** function.
+- **Technique:** apical (or basal) four-chamber view; M-mode cursor through the **lateral** annulus (also septal for MAPSE), as **parallel** as possible to the wall's motion (angle < 30°). Measure from the end-diastolic trough to the end-systolic peak. Average about 3 beats. STIC can help align a perfect longitudinal plane (lecture).
+- **Normal values:** they **increase with GA**; TAPSE > MAPSE; use GA-specific z-scores (no fixed cut-off). Real image example: TAPSE 10 mm (Rocha 2019 fig. 4).
+- **In early FGR:** **reduced MAPSE/TAPSE** (Barcelona group, e.g. Cruz-Lemini et al. 2013–2014, UOG/AJOG, **verify**). It reflects the longitudinal (subendocardial) fibres failing first.
+- **Strengths:** any machine, online, simple, quick, reproducible, little training.
+- **Limitations:** angle-dependent; one point only (regional, not the whole ventricle); GA- and size-dependent (needs z-scores); load-dependent; a fetus in an unfavourable position.
+- Analogy: a ruler next to a lift. How many floors (mm) it climbs each beat.
