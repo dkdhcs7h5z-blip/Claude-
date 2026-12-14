@@ -83,6 +83,7 @@ Closed tasks (user wrote إنهاء/أنهيته): _none yet_
 | V7 | 2026-12-14 | [visuals/strain-animation.html](visuals/strain-animation.html) | Animation: strain (2 points) vs TDI velocity (1 point); a tethering demo where velocity ≠ 0 but strain = 0 | Done |
 | L2 | 2026-12-14 | [lecture-02-research-methods-study-design-transcript.md](lecture-02-research-methods-study-design-transcript.md) | Research Methods lecture, **study design** (verbatim, in parts). Part 1: observation → hypothesis → objective; case report, case series, start of case–control. Part 2: case–control (retrospective), cohort (exposure → outcome, e.g. IUGR → cardiac changes), observational = association not causality (coffee/smoking bias), experimental research, RCT (randomisation). Part 3: CPR history example, summary (do a literature review first, add something new, adapt to your setting and sample size). **Lecture complete** (probable gap between parts 2 and 3) | Saved |
 | L3 | 2026-12-14 | [lecture-03-research-methods-draft-and-present-proposal-transcript.md](lecture-03-research-methods-draft-and-present-proposal-transcript.md) | Research Methods, **draft and present the proposal** (verbatim, in parts). Part 1: proposal scheme (title, abstract, background, hypotheses and objectives, methodology, analysis, time schedule); writing order (methods first, title and abstract last); background 2–3 pages; Zotero/Mendeley; Gantt; budget; be realistic; common mistakes (copying, inconsistency, poor English); start of presenting. Part 2: presenting (concise background/aim/method/expected results; 40% negative space; standard fonts; 1 minute per slide; don't read slides; practise with timing). **Lecture complete** | Saved |
+| A1 | 2026-12-14 | [08-research-methods-expert-analysis.md](08-research-methods-expert-analysis.md) | Expert analysis of L2 and L3 applied to the review: designs of the included studies, bias, proposal → FMB mapping, writing order, draft Gantt to 17 Mar 2027 | Done |
 | L1-notes | 2026-12-12 | [../FETAL_CARDIAC_FUNCTION.md](../FETAL_CARDIAC_FUNCTION.md) | Structured, corrected notes of L1 | Complete for the part received |
 
 ## 4. Key facts learned so far (quick reference)
@@ -128,6 +129,8 @@ From L1. Details and formulas are in the notes file.
 - [ ] **Annex 2 (cover template)**: get it from the tutor or virtual campus
 - [ ] Tutor's name. Does the tutor accept a systematic-style review with PRISMA? Is a meta-analysis expected? Date range (guide: preferably the last 10 years)? Early-only, or early vs late?
 - [ ] **Coming next: FMB "Research Methods" lecture** (how to do research, from the FMB fetal medicine course). The user will send it as a **voice recording**. Save the transcript **verbatim** as `lecture-02-research-methods-transcript.md`, then make notes and apply its rules to this project (methods, hypothesis, objectives). Transcription: this container has ffmpeg but **no speech-to-text model** (huggingface.co is blocked). Options: the user sends the text transcript or captions, or allows huggingface.co so a local Whisper model can run.
+- [ ] Does FMB require an oral defence or a poster of the final project? (L3 covers presenting)
+- [ ] Draft Gantt in [08](08-research-methods-expert-analysis.md) §C: confirm with the user
 - [ ] Other relevant course lectures to save verbatim if available: Module 5 L4 (Crispi, cardiac function indications), Module 2 L5 (DV/UV), L7 (integrated FGR protocol), L9 (early-onset FGR management, Gratacós)
 - [ ] Final abstract must be rewritten in the structured format (≤ 350 words). The FMB text is a proposal abstract
 - [ ] Verify every reference in the brief §7 against the original papers before citing
@@ -137,6 +140,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-14 | User asked whether the lectures were saved, understood and analysed as an expert → wrote 08 (analysis). User: «توا ح مبعت المحاضره لي بعدها و خزنها ختي هيا» → receiving the next lecture. |
 | 2026-12-14 | Proposal lecture part 2 (end) received and saved verbatim, with a correction table. L3 complete; explanation not yet given. |
 | 2026-12-14 | Research Methods lecture "draft and present your proposal", part 1 received and saved verbatim (L3). |
 | 2026-12-14 | User: «لا. توا المحاضرة لي بعدها». No explanation of the study-design lecture now (points a–h deferred). Next: the following Research Methods lecture, recorded with the same rule (verbatim, no questions, reminders yes). |
