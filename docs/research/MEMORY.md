@@ -130,6 +130,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-14 | User asked whether myocardial motility needs special software. Answered per technique (M-mode no; spectral TDI needs the machine option; colour TDI and speckle tracking need offline software). The extraction table must record vendor/software. |
 | 2026-12-14 | User asked for a video for point j. Made myocardial-motility.html and recorded the MP4 (V4). |
 | 2026-12-14 | User wrote «J»: point i (MPI) counted as understood. Explained point j (myocardial motility: from blood to muscle; motion vs velocity vs deformation). |
 | 2026-12-14 | Got real images: Europe PMC API gave the article XML (with the user's one-time permission), and the publisher site e-ultrasonography.org gave the figures. Built mpi-real-images.html. Saved all 9 figures with SOURCE.md. The environment now allows PMC, Europe PMC and e-ultrasonography (persists). |

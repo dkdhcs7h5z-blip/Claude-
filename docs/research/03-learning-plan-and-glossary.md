@@ -127,3 +127,12 @@ A literature review: read the published studies on heart function in early FGR, 
 - Three families: **motion** = displacement in mm (M-mode: MAPSE/TAPSE, point k); **velocity** = cm/s (tissue Doppler: s′ e′ a′, point l); **deformation** = 2 points, strain % (TDI or speckle tracking, point m).
 - It measures **longitudinal** function, the first to fail (point c). So muscle parameters are among the **earliest** to change (part 2b order: muscle → times → volume).
 - Analogy: instead of judging a rower by how much water the boat moves (blood), watch the rower's arm (muscle): how far it moves and how fast.
+
+#### L1-j (extra). Does it need special software? (user asked 2026-12-14)
+| Technique | Special software? | Detail |
+|---|---|---|
+| **MAPSE/TAPSE (M-mode)** | **No** | Any machine with M-mode, measured online on the scan. Optional via STIC, which needs a 4D probe and offline 4D software |
+| **Spectral (pulsed) TDI**: s′ e′ a′ | **No offline software**, but the machine needs the **TDI option/preset** (usually in cardiac presets; on some obstetric machines it is an add-on) | Measured online |
+| **Color TDI** | **Yes**: offline analysis on the vendor workstation | Needs a high frame rate and stored cine loops |
+| **2D speckle tracking (strain)** | **Yes**: **offline** dedicated software, vendor-specific (e.g. GE EchoPAC) or vendor-independent (e.g. TomTec); fetal-specific tools exist (e.g. fetalHQ on GE Voluson). All vendor names to verify | Needs a high frame rate, stored loops, and manual cycle timing because there is no fetal ECG. Steep learning curve (lecture) |
+- Research link: in the extraction table, record the **machine/vendor and software** for TDI and STE. **Strain values differ between vendors and software**, a source of heterogeneity for the Discussion.
