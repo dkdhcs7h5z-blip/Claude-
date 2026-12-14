@@ -41,3 +41,22 @@ Analysis of [L2, study design](lecture-02-research-methods-study-design-transcri
 
 ## D. Presentation (end of L3)
 Concise background, aim, methods, results; **40% empty space**; standard fonts; **1 minute per slide**; don't read the slides; practise with a timer. **Open question:** does FMB require an oral defence or a poster of the final project?
+
+## E. L4, critical literature review: applied to our project (added 2026-12-14)
+
+**Critical appraisal = validity + results + relevance** for every paper we include.
+
+1. **Research question (PICO/PECO), not too broad and not too narrow (draft):**
+   - **P:** singleton fetuses with **early-onset FGR** (diagnosed < 32 weeks; Delphi criteria where possible)
+   - **E/I:** fetal echocardiographic assessment of cardiac function (MPI/modified MPI, E/A, DV, MAPSE/TAPSE, TDI, strain/speckle tracking, CO)
+   - **C:** gestational-age-matched AGA fetuses (and/or late FGR)
+   - **O:** differences in the cardiac parameters; temporal relation to Doppler/DV deterioration; prediction of adverse perinatal outcome
+   - Draft question: *"In fetuses with early-onset FGR, which cardiac-function parameters are altered, when relative to Doppler deterioration, and do they predict adverse perinatal outcome?"*
+2. **Databases:** PubMed/MEDLINE + Embase (+ Cochrane, Scopus/WOS if available).
+3. **Draft PubMed string (to be tested and refined):**
+   `("fetal growth retardation"[MeSH] OR "fetal growth restriction" OR FGR OR IUGR OR "intrauterine growth restriction") AND (heart OR cardiac OR "myocardial performance index" OR "Tei index" OR "speckle tracking" OR strain OR "tissue Doppler" OR TAPSE OR MAPSE OR echocardiograph*) AND (fetus OR fetal OR prenatal)`
+   Limiters: humans, English, last ~10 years (2016–2026; confirm with the tutor).
+4. **Selection:** title/abstract first → full text (as the lecture says). Record the numbers for the **PRISMA flow diagram**.
+5. **Reading order (lecture):** abstract → methods → results → introduction/discussion.
+6. **Literature table (Excel), adapting the lecture's columns:** No. (= PDF file number) | title | journal (+ IF) | year | first author / group / country | article type (O/R/L) | design (prospective/retrospective; cohort/case-control/cross-sectional) | P: FGR definition, GA at diagnosis and at scan, n FGR / n controls | parameters and technique (MPI original/modified, vendor/software, fps, ROI) | main results | association with Doppler/DV and timing | perinatal outcome | feasibility / ICC | strengths | weaknesses | **mark** (quality score, e.g. NOS) | notes (**bold** key terms).
+7. **Checklists:** PRISMA 2020 (our reporting), NOS or similar (quality of the included studies).
