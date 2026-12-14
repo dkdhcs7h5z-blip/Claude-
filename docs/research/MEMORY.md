@@ -77,6 +77,7 @@ Closed tasks (user wrote إنهاء/أنهيته): _none yet_
 | V3 | 2026-12-14 | [visuals/mpi-real-images.html](visuals/mpi-real-images.html) + [real-images/](visuals/real-images/SOURCE.md) | **Real fetal ultrasound images** (Rocha 2019, *Ultrasonography*, CC BY-NC): MPI on spectral Doppler (fig. 8) and on tissue Doppler (fig. 9), with Arabic reading guide. Figs. 1–7 saved for later points (EF, CO, TAPSE, E/A) | Done |
 | V4 | 2026-12-14 | [visuals/myocardial-motility.mp4](visuals/myocardial-motility.mp4) + [interactive .html](visuals/myocardial-motility.html) | **Video (~1:06, Arabic captions)** for point j: annulus motion in a four-chamber view with 3 synced traces (M-mode MAPSE, TDI s′ e′ a′, strain), healthy vs FGR | Done. Schematic |
 | E1 | 2026-12-14 | [06-evidence-why-speckle-tracking-is-difficult.md](06-evidence-why-speckle-tracking-is-difficult.md) | Evidence table: why fetal STE is difficult (frame rate ≥ 80 fps, angle dependence, feasibility 36% at 12–14 w, vendor/software differences, ROI, ICC variability, inconsistent data). Key FGR systematic review (EJOGRB 2020) + conflicting FetalHQ result | From search summaries. Read full texts before citing |
+| I1 | 2026-12-14 | [07-innovation-idea-early-cardiac-marker.md](07-innovation-idea-early-cardiac-marker.md) | Claude's innovation idea (unvalidated): LALF-T, a load-adjusted longitudinal function trajectory (MAPSE/IRT′ ÷ UA PI MoM, serial slope, fetal-ECG timing, AI automation) with a study design to test it | Idea only. For the 'future directions' section |
 | L1-notes | 2026-12-12 | [../FETAL_CARDIAC_FUNCTION.md](../FETAL_CARDIAC_FUNCTION.md) | Structured, corrected notes of L1 | Complete for the part received |
 
 ## 4. Key facts learned so far (quick reference)
@@ -131,6 +132,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-14 | User asked what new method Claude would invent to predict cardiac compromise in IUGR earlier than any parameter. Proposed LALF-T (07), clearly labelled as an unvalidated hypothesis. |
 | 2026-12-14 | User asked if speckle tracking is for adults. Explained: developed in adult cardiology, routine there (GLS, cardio-oncology, HCM/amyloid, HFpEF), with an adult-vs-fetal comparison table. Added to 06. |
 | 2026-12-14 | User asked for internet evidence on why speckle tracking is difficult in the fetus. Searched and saved the evidence table (06). Added extraction fields: vendor/software, fps, ROI, feasibility, ICC. Flagged the EJOGRB 2020 STE-in-FGR systematic review as a key paper. |
 | 2026-12-14 | User asked whether myocardial motility needs special software. Answered per technique (M-mode no; spectral TDI needs the machine option; colour TDI and speckle tracking need offline software). The extraction table must record vendor/software. |
