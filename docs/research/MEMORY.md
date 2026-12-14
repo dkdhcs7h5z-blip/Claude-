@@ -72,6 +72,7 @@ Closed tasks (user wrote إنهاء/أنهيته): _none yet_
 | L1-p2b | 2026-12-13 | [lecture-01-part2b-gap-fetal-cardiac-function-transcript.md](lecture-01-part2b-gap-fetal-cardiac-function-transcript.md) | Verbatim gap fill between parts 2 and 3: the order of dysfunction (muscle → times → volume) | Complete. **L1 is now complete** |
 | V1 | 2026-12-13 | [visuals/mpi-animation.html](visuals/mpi-animation.html) | Animated MPI explainer: valves, LV volume, pressure and a live Doppler trace with ICT/ET/IRT; healthy vs FGR (longer IRT) | Done |
 | R1 | 2026-12-13 | [04-resources-real-images-videos.md](04-resources-real-images-videos.md) | Trusted sources with real ultrasound images and videos (MPI focus): pictorial review, PMC reviews, Fetal Heart Society guidance, Barcelona papers, ISUOG lecture | Found by search. **Pages not opened by Claude** (network blocks them) |
+| S1 | 2026-12-14 | [05-mpi-consultant-summary.md](05-mpi-consultant-summary.md) | Professional English MPI summary at consultant level: definition, physiology, Mod-MPI technique and settings, interpretation by component, clinical uses, strengths and limitations, take-home messages, research use | Done. References marked (verify) |
 | L1-notes | 2026-12-12 | [../FETAL_CARDIAC_FUNCTION.md](../FETAL_CARDIAC_FUNCTION.md) | Structured, corrected notes of L1 | Complete for the part received |
 
 ## 4. Key facts learned so far (quick reference)
@@ -126,6 +127,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-14 | User asked for a professional English MPI summary at the level of a senior fetal medicine consultant (they named Gratacós and Crispi as the level). Wrote 05-mpi-consultant-summary.md, not attributed to any named clinician. |
 | 2026-12-13 | User asked for real ultrasound images and trusted educational videos. Searched the web and saved the sources (04). The pages could not be opened from this session. No good free society MPI video was found. |
 | 2026-12-13 | User asked for the MPI explained with video. Built the animated explainer visuals/mpi-animation.html and sent it. |
 | 2026-12-13 | User wrote «I»: point h counted as understood. Explained point i (MPI). |
