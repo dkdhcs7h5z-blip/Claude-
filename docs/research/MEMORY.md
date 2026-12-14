@@ -128,6 +128,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-14 | User asked for real ultrasound images from the web. The user approved adding pmc/cdn/www.ncbi, europepmc.org, www.ebi.ac.uk and e-ultrasonography.org to the environment. PMC returns a reCAPTCHA to scripts. The Europe PMC API fetch was blocked pending the user's approval. Gave direct figure links (04 §D). |
 | 2026-12-14 | User asked for a video showing the original vs modified MPI difference precisely and practically. Built an interactive page and recorded it as an MP4 with Arabic captions (V2). |
 | 2026-12-14 | User asked what the "modified" MPI is. Explained original vs modified (valve clicks, one recording, settings). Added to 03. Extraction table must record the MPI technique (modified vs original). |
 | 2026-12-14 | User asked for a professional English MPI summary at the level of a senior fetal medicine consultant (they named Gratacós and Crispi as the level). Wrote 05-mpi-consultant-summary.md, not attributed to any named clinician. |

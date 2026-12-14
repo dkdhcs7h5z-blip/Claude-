@@ -29,3 +29,10 @@ The user asked on 2026-12-13: «طلع من الإنترنت صور حقيقية
 - **ISUOG** (above): a high-quality society lecture, for members.
 - A YouTube Short titled "Myocardial Performance Index" exists (https://www.youtube.com/shorts/ZSeWS241WpU), but its source **is not verified and it is not from a recognised institution**. Not recommended as a reference.
 - No free, full-length, society-made MPI video was found in the search.
+
+## D. Direct links to real image figures (open them in a browser)
+
+- Pictorial review (Ultrasonography 2019), **figure 9, MPI**: https://pmc.ncbi.nlm.nih.gov/articles/PMC6773963/figure/f9-usg-18065/ (all its figures are in the article: https://pmc.ncbi.nlm.nih.gov/articles/PMC6773963/)
+- Lee & Won technique review (Obstet Gynecol Sci 2013), **figure 14, caliper placement**: https://pmc.ncbi.nlm.nih.gov/articles/PMC3784141/figure/F14/
+
+**Note (2026-12-14):** the network was opened for PMC, Europe PMC and e-ultrasonography.org, but PMC answers automated requests with a **reCAPTCHA** page, so Claude cannot download the figures directly from PMC. Fetching them through the Europe PMC API (the official open-access route) is **waiting for the user's approval**.
