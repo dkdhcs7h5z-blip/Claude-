@@ -120,3 +120,10 @@ A literature review: read the published studies on heart function in early FGR, 
   3. settings chosen to make the clicks visible: low wall filter (about 300 Hz), fast sweep, angle < 30°.
 - Result: **better reproducibility** (less inter- and intra-observer variability). It is the standard in fetal studies, and the Barcelona group uses it.
 - Research use: in the data-extraction table, record **whether each study used the modified or the original technique**. The difference explains some of the heterogeneity between studies.
+
+### L1-j. Myocardial motility: looking at the muscle instead of the blood
+- All the earlier parameters (EF, CO, DV, E/A, MPI) look at **blood**. About 15–20 years ago the idea became: **look at the muscle directly**.
+- Take **one point** of the myocardium, usually at the **AV ring (annulus)**, in an apical or basal four-chamber view. In diastole it sits in one place; in systole it moves towards the apex. Measure **how far** it moved (mm) or **how fast** (cm/s).
+- Three families: **motion** = displacement in mm (M-mode: MAPSE/TAPSE, point k); **velocity** = cm/s (tissue Doppler: s′ e′ a′, point l); **deformation** = 2 points, strain % (TDI or speckle tracking, point m).
+- It measures **longitudinal** function, the first to fail (point c). So muscle parameters are among the **earliest** to change (part 2b order: muscle → times → volume).
+- Analogy: instead of judging a rower by how much water the boat moves (blood), watch the rower's arm (muscle): how far it moves and how fast.
