@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPI الأصلي مقابل الـ Modified MPI</title>
+<style>
+  :root { --ink:#1d2433; --muted:#667085; --bg:#f7f8fb; --card:#fff; --red:#d63b3b; --blue:#2f6fd6; --green:#2e9e6a; --amber:#e8a33d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Tahoma, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:16px 20px 0; max-width:1200px; }
+  h1 { font-size:21px; margin:0 0 4px; }
+  header p { margin:0; color:var(--muted); font-size:14px; }
+  .tabs { display:flex; gap:8px; padding:12px 20px 0; flex-wrap:wrap; }
+  .tab { font:inherit; font-size:15px; padding:8px 14px; border-radius:999px; border:1px solid #d0d5dd; background:#fff; cursor:pointer; }
+  .tab.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  section.page { display:none; padding:12px 20px 24px; max-width:1200px; }
+  section.page.on { display:block; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+  .card { background:var(--card); border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); padding:12px; }
+  .card h2 { font-size:17px; margin:0 0 4px; }
+  .card .sub { font-size:13px; color:var(--muted); margin:0 0 8px; }
+  svg { width:100%; height:auto; display:block; direction:ltr; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0; }
+  button { font:inherit; font-size:14px; border:1px solid #d0d5dd; background:#fff; border-radius:8px; padding:6px 12px; cursor:pointer; }
+  button.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .seg button.on { background:#e8f0ff; border-color:var(--blue); color:var(--blue); font-weight:700; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:6px 8px; border-bottom:1px solid #eef0f4; text-align:center; }
+  th { color:var(--muted); font-weight:600; }
+  .spread { font-size:15px; margin-top:8px; padding:8px 10px; border-radius:8px; }
+  .bad { background:#fdecec; color:#9b1c1c; } .good { background:#e7f6ee; color:#14653f; }
+  .explain { font-size:15px; line-height:1.75; }
+  .ltr { direction:ltr; unicode-bidi:isolate; }
+  .status { font-size:16px; font-weight:700; padding:8px 12px; border-radius:8px; margin-top:8px; }
+  .row { display:flex; gap:16px; flex-wrap:wrap; align-items:center; margin:6px 0; }
+  .row label { font-size:14px; color:var(--muted); min-width:120px; }
+  ol.steps { padding-inline-start:22px; line-height:1.9; font-size:15px; margin:6px 0; }
+  ol.steps li.cur { background:#fff6df; border-radius:6px; }
+  .legend { font-size:13px; color:var(--muted); }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-inline-end:4px; vertical-align:middle; }
+</style>
+</head>
+<body>
+<header>
+  <h1>الـ MPI الأصلي مقابل الـ Modified MPI: الفرق بالضبط، وبالتطبيق</h1>
+  <p>المعادلة نفسها في الاثنين. الفرق في <b>وين نحطوا الـ calipers</b> و<b>كيف نضبطوا الجهاز</b>. الموجات مرسومة للتوضيح، والأرقام توضيحية.</p>
+</header>
+
+<div class="tabs">
+  <button class="tab on" data-p="p1">١. المقارنة: ٣ دكاترة يقيسوا نفس الجنين</button>
+  <button class="tab" data-p="p2">٢. معمل الإعدادات: خلّي التكات تبان</button>
+  <button class="tab" data-p="p3">٣. الخطوات العملية خطوة بخطوة</button>
+</div>
+
+<!-- PAGE 1 -->
+<section class="page on" id="p1">
+  <div class="controls">
+    <button class="primary" id="run">▶ شغّل: الـ 3 دكاترة يقيسوا</button>
+    <button id="reset">↺ من الأول</button>
+    <span class="legend"><span class="dot" style="background:#ffd166"></span>دكتور 1 &nbsp; <span class="dot" style="background:#7ee0a8"></span>دكتور 2 &nbsp; <span class="dot" style="background:#ff9ad5"></span>دكتور 3</span>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h2>❌ الـ MPI الأصلي (Tei، عند الكبار)</h2>
+      <p class="sub">صورتين منفصلتين. الـ calipers على <b>حواف موجات الدم</b>، والحواف مغبشة. <span class="ltr">MPI = (a − b) / b</span></p>
+      <svg id="o1" viewBox="0 0 600 170"></svg>
+      <svg id="o2" viewBox="0 0 600 170"></svg>
+      <table id="tO"><thead><tr><th>الدكتور</th><th class="ltr">a (ms)</th><th class="ltr">b = ET (ms)</th><th>MPI</th></tr></thead><tbody></tbody></table>
+      <div class="spread bad" id="sO"></div>
+    </div>
+    <div class="card">
+      <h2>✅ الـ Modified MPI (Hernández-Andrade، 2005)</h2>
+      <p class="sub">صورة <b>وحدة</b> فيها الدخول والخروج. الـ calipers في <b>بداية تكات الصمامات</b>، والتكات حادة. <span class="ltr">MPI = (ICT + IRT) / ET</span></p>
+      <svg id="m1" viewBox="0 0 600 340"></svg>
+      <table id="tM"><thead><tr><th>الدكتور</th><th class="ltr">ICT</th><th class="ltr">ET</th><th class="ltr">IRT</th><th>MPI</th></tr></thead><tbody></tbody></table>
+      <div class="spread good" id="sM"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="explain" id="p1text">
+      اضغطي <b>▶ شغّل</b> وتابعي: كل دكتور يحط الـ calipers على نفس الجنين.
+      في <b>الأصلي</b> كل واحد يختار نقطة مختلفة على الحافة المغبشة، فالأرقام <b>تختلف</b>.
+      في الـ <b>Modified</b> الكل يحط على <b>بداية التكة</b>، فالأرقام <b>تقريباً متطابقة</b>.
+    </div>
+  </div>
+</section>
+
+<!-- PAGE 2 -->
+<section class="page" id="p2">
+  <div class="card">
+    <h2>معمل الإعدادات: جربي الأزرار وشوفي شن يصير للتكات</h2>
+    <p class="sub">هذي هي الإعدادات اللي تفرق بين صورة تقدري تقيسي عليها Modified MPI وصورة ما تنفعش.</p>
+    <div class="row"><label>Wall filter</label>
+      <span class="seg" data-k="filter"><button data-v="high">عالي (600 Hz+)</button><button data-v="low" class="on">منخفض (~300 Hz)</button></span></div>
+    <div class="row"><label>Sweep speed</label>
+      <span class="seg" data-k="sweep"><button data-v="slow">بطيء</button><button data-v="fast" class="on">سريع (~15 cm/s)</button></span></div>
+    <div class="row"><label>Gain</label>
+      <span class="seg" data-k="gain"><button data-v="high">عالي</button><button data-v="ok" class="on">مضبوط</button></span></div>
+    <div class="row"><label>Angle</label>
+      <span class="seg" data-k="angle"><button data-v="bad">60°</button><button data-v="ok" class="on">أقل من 30°</button></span></div>
+    <div class="row"><label>الجنين</label>
+      <span class="seg" data-k="fetus"><button data-v="moving">يتحرك / يتنفس</button><button data-v="rest" class="on">مرتاح</button></span></div>
+    <svg id="lab" viewBox="0 0 1000 300"></svg>
+    <div class="status" id="labStatus"></div>
+    <div class="explain" id="labText"></div>
+  </div>
+</section>
+
+<!-- PAGE 3 -->
+<section class="page" id="p3">
+  <div class="grid">
+    <div class="card">
+      <h2>الخطوات (Modified MPI، البطين الأيسر)</h2>
+      <ol class="steps" id="steps">
+        <li><b>المقطع:</b> four-chamber view (apical أو transverse)، أو five-chamber</li>
+        <li><b>الـ gate:</b> pulsed Doppler على الجدار الجانبي للـ aorta، تحت الـ aortic valve بشوية وقريب من الـ mitral، بحجم 3–4 mm</li>
+        <li><b>الزاوية:</b> أقل من 30°</li>
+        <li><b>الإعدادات:</b> wall filter منخفض (~300 Hz)، sweep سريع (~15 cm/s)، gain مضبوط</li>
+        <li><b>الجنين مرتاح:</b> ما يتحركش وما يتنفسش، والنبض ثابت</li>
+        <li><b>Freeze</b> وتأكدي أن الـ 4 تكات باينين</li>
+        <li><b>الـ calipers في بداية كل تكة:</b> ICT ثم ET ثم IRT</li>
+        <li><b>كرري على 3 دورات</b> وخذي المتوسط، وسجلي الـ ICT والـ ET والـ IRT بالـ ms، مش بس الـ MPI</li>
+      </ol>
+      <div class="controls"><button class="primary" id="stepBtn">⏭ الخطوة الجاية</button><button id="stepReset">↺ من الأول</button></div>
+    </div>
+    <div class="card">
+      <h2 id="stepTitle">-</h2>
+      <svg id="stepSvg" viewBox="0 0 600 360"></svg>
+      <div class="explain" id="stepText"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  // ---------- shared timing (ms) ----------
+  const T = { E0:0, E1:110, A0:120, A1:230, AO:260, AC:430, MO:470 }; // MC = A1
+  const T_ICT = T.AO - T.A1, T_ET = T.AC - T.AO, T_IRT = T.MO - T.AC;
+  const DOM = 600; // ms shown
+  const $ = id => document.getElementById(id);
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+  function rng(seed){ let s=seed; return ()=>{ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+
+  // velocity shapes (normalised)
+  function inflow(t){ // E/A, repeats next cycle from MO
+    const tt = t >= T.MO ? t - T.MO : t;
+    if (tt>=T.E0 && tt<T.E1) return 0.62*Math.sin(Math.PI*tt/T.E1);
+    if (tt>=T.A0 && tt<T.A1) return 0.85*Math.sin(Math.PI*(tt-T.A0)/(T.A1-T.A0));
+    return 0;
+  }
+  function outflow(t){ if (t>=T.AO && t<T.AC) return -Math.pow(Math.sin(Math.PI*(t-T.AO)/T_ET),1.2); return 0; }
+
+  // ---------- PAGE 1 ----------
+  const W=600;
+  function tx(t,x0=30,x1=580){ return x0 + (x1-x0)*t/DOM; }
+
+  function drawBlurTrace(svg, fn, color, label, sign){
+    svg.innerHTML='';
+    el('rect',{x:0,y:0,width:600,height:170,rx:8,fill:'#0f1420'},svg);
+    const defs=el('defs',{},svg); const f=el('filter',{id:svg.id+'b',x:'-5%',y:'-20%',width:'110%',height:'140%'},defs);
+    el('feGaussianBlur',{stdDeviation:'3.2'},f);
+    const mid=85, amp=62;
+    el('line',{x1:30,y1:mid,x2:580,y2:mid,stroke:'#5b6375'},svg);
+    let d=''; const r=rng(sign>0?7:11);
+    for(let t=0;t<=DOM;t+=2){ let v=fn(t); if(v!==0) v+= (r()-0.5)*0.07; const y=mid - v*amp; d+=(t?'L':'M')+tx(t).toFixed(1)+' '+y.toFixed(1)+' '; }
+    el('path',{d:d+`L ${tx(DOM)} ${mid} L ${tx(0)} ${mid} Z`,fill:color,opacity:.55,filter:`url(#${svg.id}b)`},svg);
+    // speckle noise
+    for(let i=0;i<220;i++){ el('circle',{cx:30+r()*550,cy:mid+(r()-0.5)*120,r:r()*1.3+0.3,fill:'#ffffff',opacity:r()*0.25},svg); }
+    el('text',{x:570,y:22,fill:'#c9d1e0','font-size':14,direction:'rtl'},svg).textContent=label;
+    return {mid};
+  }
+
+  function caliper(svg, x, color, y0, y1, label, idx){
+    const g=el('g',{opacity:0},svg);
+    el('line',{x1:x,y1:y0,x2:x,y2:y1,stroke:color,'stroke-width':2.2},g);
+    el('path',{d:`M ${x-5} ${y0} L ${x+5} ${y0} L ${x} ${y0+8} Z`,fill:color},g);
+    if(label) { const t=el('text',{x:x,y:y0-4,fill:color,'font-size':11,'text-anchor':'middle'},g); t.textContent=label; }
+    return g;
+  }
+
+  const obsColors=['#ffd166','#7ee0a8','#ff9ad5'];
+  // Original: blurred edges -> each observer picks a different point (ms offsets)
+  const origOffsets=[ {aEnd:-5,eStart:+5,bS:+4,bE:-4}, {aEnd:+4,eStart:-4,bS:-3,bE:+3}, {aEnd:0,eStart:+6,bS:+5,bE:-2} ];
+  const modOffsets=[ {mc:0,ao:1,ac:0,mo:1}, {mc:1,ao:0,ac:1,mo:0}, {mc:0,ao:1,ac:1,mo:1} ];
+
+  let animTimers=[];
+  function clearTimers(){ animTimers.forEach(clearTimeout); animTimers=[]; }
+
+  function setupPage1(){
+    clearTimers();
+    drawBlurTrace($('o1'), inflow, '#d63b3b', 'الصورة 1: الدم الداخل (mitral inflow) فقط', 1);
+    drawBlurTrace($('o2'), outflow, '#2f6fd6', 'الصورة 2 (منفصلة): الدم الطالع (aortic outflow) فقط', -1);
+    // modified single trace with clicks
+    const s=$('m1'); s.innerHTML='';
+    el('rect',{x:0,y:0,width:600,height:340,rx:8,fill:'#0f1420'},s);
+    const mid=170, amp=110;
+    el('line',{x1:30,y1:mid,x2:580,y2:mid,stroke:'#5b6375'},s);
+    let din='', dout='';
+    for(let t=0;t<=DOM;t+=1){ const x=tx(t).toFixed(1); din+=(t?'L':'M')+x+' '+(mid-inflow(t)*amp).toFixed(1)+' '; dout+=(t?'L':'M')+x+' '+(mid-outflow(t)*amp).toFixed(1)+' '; }
+    el('path',{d:din+`L ${tx(DOM)} ${mid} L ${tx(0)} ${mid} Z`,fill:'rgba(214,59,59,.55)',stroke:'#f3c4c4','stroke-width':1.2},s);
+    el('path',{d:dout+`L ${tx(DOM)} ${mid} L ${tx(0)} ${mid} Z`,fill:'rgba(47,111,214,.6)',stroke:'#c4d6f3','stroke-width':1.2},s);
+    // valve clicks: bright short spikes crossing the baseline
+    const clicks=[[T.A1,'Mitral يتسكر'],[T.AO,'Aortic يتفتح'],[T.AC,'Aortic يتسكر'],[T.MO,'Mitral يتفتح']];
+    clicks.forEach(([t,n],i)=>{ const x=tx(t);
+      el('rect',{x:x-1,y:mid-46,width:3,height:92,fill:'#ffffff',opacity:.95},s);
+      el('rect',{x:x+2,y:mid-30,width:2,height:60,fill:'#ffffff',opacity:.55},s);
+      const tt=el('text',{x:x,y:i%2? mid+70: mid-56,fill:'#ffffff','font-size':11,'text-anchor':'middle',direction:'rtl'},s); tt.textContent='تكة: '+n; });
+    el('text',{x:570,y:22,fill:'#c9d1e0','font-size':14,direction:'rtl'},s).textContent='صورة وحدة: الدخول فوق الخط والخروج تحته، والتكات البيضا حادة';
+    $('tO').querySelector('tbody').innerHTML=''; $('tM').querySelector('tbody').innerHTML='';
+    $('sO').textContent=''; $('sM').textContent='';
+  }
+
+  function runPage1(){
+    setupPage1();
+    const o1=$('o1'), o2=$('o2'), m1=$('m1');
+    const oRes=[], mRes=[];
+    origOffsets.forEach((o,i)=>{
+      const c=obsColors[i];
+      const aEnd=T.A1+o.aEnd, eStart=T.MO+o.eStart, bS=T.AO+o.bS, bE=T.AC+o.bE;
+      const g=[caliper(o1,tx(aEnd),c,30+i*6,150), caliper(o1,tx(eStart),c,30+i*6,150), caliper(o2,tx(bS),c,30+i*6,150), caliper(o2,tx(bE),c,30+i*6,150)];
+      g.forEach((gg,j)=>animTimers.push(setTimeout(()=>gg.setAttribute('opacity',1), 400+i*1600+j*300)));
+      const a=eStart-aEnd, b=bE-bS, mpi=(a-b)/b; oRes.push(mpi);
+      animTimers.push(setTimeout(()=>{
+        $('tO').querySelector('tbody').insertAdjacentHTML('beforeend',`<tr><td style="color:${c};font-weight:700">دكتور ${i+1}</td><td>${a}</td><td>${b}</td><td><b>${mpi.toFixed(2)}</b></td></tr>`);
+      }, 400+i*1600+1300));
+    });
+    modOffsets.forEach((o,i)=>{
+      const c=obsColors[i], y0=60+i*8;
+      const mc=T.A1+o.mc, ao=T.AO+o.ao, ac=T.AC+o.ac, mo=T.MO+o.mo;
+      const g=[caliper(m1,tx(mc),c,y0,290), caliper(m1,tx(ao),c,y0,290), caliper(m1,tx(ac),c,y0,290), caliper(m1,tx(mo),c,y0,290)];
+      g.forEach((gg,j)=>animTimers.push(setTimeout(()=>gg.setAttribute('opacity',1), 400+i*1600+j*300)));
+      const ict=ao-mc, et=ac-ao, irt=mo-ac, mpi=(ict+irt)/et; mRes.push(mpi);
+      animTimers.push(setTimeout(()=>{
+        $('tM').querySelector('tbody').insertAdjacentHTML('beforeend',`<tr><td style="color:${c};font-weight:700">دكتور ${i+1}</td><td>${ict}</td><td>${et}</td><td>${irt}</td><td><b>${mpi.toFixed(2)}</b></td></tr>`);
+      }, 400+i*1600+1300));
+    });
+    animTimers.push(setTimeout(()=>{
+      const r=a=>(Math.max(...a)-Math.min(...a));
+      $('sO').innerHTML=`نفس الجنين، 3 دكاترة: الـ MPI من <b>${Math.min(...oRes).toFixed(2)}</b> لـ <b>${Math.max(...oRes).toFixed(2)}</b> (فرق ${r(oRes).toFixed(2)}). ما تعرفيش هل الجنين طبيعي ولا لا! ❌`;
+      $('sM').innerHTML=`نفس الجنين، 3 دكاترة: الـ MPI من <b>${Math.min(...mRes).toFixed(2)}</b> لـ <b>${Math.max(...mRes).toFixed(2)}</b> (فرق ${r(mRes).toFixed(2)}). النتيجة <b>reproducible</b> ✅`;
+    }, 400+3*1600+200));
+  }
+  $('run').onclick=runPage1; $('reset').onclick=setupPage1;
+
+  // ---------- PAGE 2: settings lab ----------
+  const lab={filter:'low',sweep:'fast',gain:'ok',angle:'ok',fetus:'rest'};
+  document.querySelectorAll('.seg').forEach(seg=>{
+    seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      seg.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+      lab[seg.dataset.k]=b.dataset.v; drawLab();
+    });
+  });
+  function drawLab(){
+    const s=$('lab'); s.innerHTML='';
+    el('rect',{x:0,y:0,width:1000,height:300,rx:8,fill:'#0f1420'},s);
+    const mid=150, cycles = lab.sweep==='fast'? 1.6 : 4.5, span=T.MO*cycles;
+    const ampScale = lab.angle==='ok'? 1 : 0.5;
+    const amp=110*ampScale;
+    el('line',{x1:20,y1:mid,x2:980,y2:mid,stroke:'#5b6375'},s);
+    const r=rng(3);
+    const X=t=>20+960*t/span;
+    let din='',dout='';
+    for(let t=0;t<=span;t+= lab.sweep==='fast'?1:2){
+      const c=t%T.MO; let vi=inflow(c), vo=outflow(c);
+      if(lab.fetus==='moving'){ const w=0.25*Math.sin(2*Math.PI*t/900); vi*= (1+w); vo*=(1-w); }
+      if(lab.filter==='high'){ // cuts low velocities near baseline
+        const cut=0.18; vi = vi>cut? vi: 0; vo = vo<-cut? vo: 0; }
+      din+=(t?'L':'M')+X(t).toFixed(1)+' '+(mid-vi*amp).toFixed(1)+' ';
+      dout+=(t?'L':'M')+X(t).toFixed(1)+' '+(mid-vo*amp).toFixed(1)+' ';
+    }
+    const blur = lab.gain==='high'? 'url(#gb)': '';
+    const defs=el('defs',{},s); const f=el('filter',{id:'gb'},defs); el('feGaussianBlur',{stdDeviation:'2.5'},f);
+    el('path',{d:din+`L ${X(span)} ${mid} L 20 ${mid} Z`,fill:'rgba(214,59,59,.55)',stroke:'#f3c4c4',filter:blur},s);
+    el('path',{d:dout+`L ${X(span)} ${mid} L 20 ${mid} Z`,fill:'rgba(47,111,214,.6)',stroke:'#c4d6f3',filter:blur},s);
+    if(lab.gain==='high'){ for(let i=0;i<700;i++) el('circle',{cx:20+r()*960,cy:mid+(r()-0.5)*260,r:r()*1.6+0.3,fill:'#fff',opacity:r()*0.35},s); }
+    if(lab.filter==='low'){
+      for(let k=0;k<cycles+1;k++){ [T.A1,T.AO,T.AC,T.MO].forEach(tc=>{ const t=k*T.MO+tc; if(t<=span){ const x=X(t);
+        el('rect',{x:x-1,y:mid-40,width: lab.sweep==='fast'?3:1.6,height:80,fill:'#fff',opacity: lab.gain==='high'?0.4:0.95,filter:blur},s);} }); }
+    }
+    // status
+    const issues=[];
+    if(lab.filter==='high') issues.push('الـ <b>wall filter العالي مسح التكات</b> ومسح بداية ونهاية الموجات. ما عندكش وين تحطي الـ calipers.');
+    if(lab.sweep==='slow') issues.push('الـ <b>sweep البطيء ضغط الدورات</b>، فالتكات لاصقة في بعض. الـ ICT (~30 ms) والـ IRT (~40 ms) ما تقدريش تقيسيهم بدقة.');
+    if(lab.gain==='high') issues.push('الـ <b>gain العالي غبّش الصورة</b> وطلّع noise، فالتكات ما عادش حادة.');
+    if(lab.angle==='bad') issues.push('<b>الزاوية الكبيرة</b> صغّرت الإشارة. الـ MPI نسبة أوقات ومش سرعات، لكن الإشارة الضعيفة تخلي الحواف والتكات مش واضحة.');
+    if(lab.fetus==='moving') issues.push('<b>الجنين يتحرك أو يتنفس</b>، فالموجات تتغير من دورة لدورة. استني لين يرتاح.');
+    const st=$('labStatus');
+    if(!issues.length){ st.className='status good'; st.textContent='✅ جاهزة للقياس: الـ 4 تكات حادة وواضحة، والدورة متمدة'; $('labText').innerHTML='هذي الصورة اللي تبيها: تكات بيضا حادة، وموجة حمرا فوق، وموجة زرقا تحت، وفراغين صغار (ICT وIRT) باينين. دوري Freeze وحطي الـ calipers في <b>بداية كل تكة</b>.'; }
+    else { st.className='status bad'; st.textContent='❌ مش جاهزة للقياس ('+issues.length+' مشكلة)'; $('labText').innerHTML='<ul><li>'+issues.join('</li><li>')+'</li></ul>'; }
+  }
+
+  // ---------- PAGE 3: step-by-step ----------
+  let step=0;
+  const stepData=[
+    ['1) المقطع: four-chamber view','تبدي بمقطع الأربع غرف. الـ septum موازي تقريباً لخط الـ ultrasound، والـ mitral والـ aorta الاثنين باينين.', 'view'],
+    ['2) وين تحطي الـ gate','الـ gate (المربع الأصفر) على <b>الجدار الجانبي للـ aorta تحت الصمام بشوية</b>، وقريب من الـ mitral. كبريه لـ 3–4 mm باش يلقط الدخول والخروج مع بعض.', 'gate'],
+    ['3) الزاوية أقل من 30°','خط الـ Doppler لازم يكون تقريباً موازي لاتجاه الدم. الخط الأخضر = اتجاه الدم، والأصفر = خط الـ Doppler.', 'angle'],
+    ['4) الإعدادات','<span class="ltr">Wall filter ~300 Hz</span>، <span class="ltr">sweep ~15 cm/s</span>، gain مضبوط. جربيها في تبويب "معمل الإعدادات".', 'settings'],
+    ['5) الجنين مرتاح','ما يتحركش وما يتنفسش، والنبض ثابت. لو يتحرك، استني.', 'rest'],
+    ['6) Freeze: لازم تشوفي الـ 4 تكات','على الشاشة: موجة حمرا (E وA) فوق، وزرقا تحت، و<b>4 تكات بيضا</b>. لو تكة وحدة مش باينة، عاودي.', 'trace'],
+    ['7) الـ calipers في بداية كل تكة','<b>ICT:</b> بداية تكة سكير الـ mitral ← بداية تكة فتح الـ aortic<br><b>ET:</b> فتح الـ aortic ← سكير الـ aortic<br><b>IRT:</b> سكير الـ aortic ← فتح الـ mitral', 'calipers'],
+    ['8) 3 دورات وسجلي كل شيء','كرري على 3 دورات وخذي المتوسط. سجلي <b>الـ ICT والـ ET والـ IRT بالـ ms</b> والـ MPI. مثال: <span class="ltr">(30 + 40) / 170 = 0.41</span>', 'result']
+  ];
+  function drawStep(){
+    const s=$('stepSvg'); s.innerHTML='';
+    const [title,text,kind]=stepData[step];
+    $('stepTitle').textContent=title; $('stepText').innerHTML=text;
+    document.querySelectorAll('#steps li').forEach((li,i)=>li.classList.toggle('cur',i===step));
+    el('rect',{x:0,y:0,width:600,height:360,rx:8,fill:'#0f1420'},s);
+    if(['view','gate','angle','rest','settings'].includes(kind)){
+      // schematic 4-chamber
+      const g=el('g',{},s);
+      el('path',{d:'M300 40 L470 200 Q300 340 130 200 Z',fill:'#2a3142',stroke:'#7a8399','stroke-width':3},g);
+      el('line',{x1:300,y1:60,x2:300,y2:300,stroke:'#9aa3b5','stroke-width':6},g);
+      el('line',{x1:150,y1:200,x2:450,y2:200,stroke:'#9aa3b5','stroke-width':3},g);
+      [['LV',230,150],['RV',370,150],['LA',230,260],['RA',370,260]].forEach(([n,x,y])=>{ el('text',{x,y,fill:'#cfd6e4','font-size':16,'text-anchor':'middle'},g).textContent=n; });
+      el('path',{d:'M284 205 Q284 240 292 272',fill:'none',stroke:'#c9ced8','stroke-width':12,opacity:.6},g);
+      el('text',{x:196,y:300,fill:'#cfd6e4','font-size':12},g).textContent='Aorta (LVOT) →';
+      el('text',{x:160,y:196,fill:'#ffb3b3','font-size':12},g).textContent='mitral';
+      el('text',{x:300,y:30,fill:'#9aa3b5','font-size':12,'text-anchor':'middle'},g).textContent='apex (transducer)';
+      if(kind!=='view'){
+        el('rect',{x:266,y:178,width:22,height:22,fill:'none',stroke:'#ffd166','stroke-width':3},g);
+        el('line',{x1:277,y1:40,x2:277,y2:178,stroke:'#ffd166','stroke-width':2,'stroke-dasharray':'6 4'},g);
+      }
+      if(kind==='angle'){
+        el('line',{x1:262,y1:230,x2:290,y2:60,stroke:'#7ee0a8','stroke-width':3},g);
+        el('text',{x:298,y:75,fill:'#7ee0a8','font-size':14},g).textContent='< 30°';
+      }
+      if(kind==='settings'){
+        el('text',{x:300,y:330,fill:'#ffd166','font-size':16,'text-anchor':'middle'},g).textContent='Wall filter ~300 Hz · Sweep ~15 cm/s · Gain OK';
+      }
+      if(kind==='rest'){
+        el('text',{x:300,y:330,fill:'#7ee0a8','font-size':16,'text-anchor':'middle',direction:'rtl'},g).textContent='✔ ما فيش حركة · ✔ ما فيش تنفس · ✔ نبض ثابت';
+      }
+      return;
+    }
+    // trace views
+    const mid=180, amp=120, X=t=>30+540*t/DOM;
+    el('line',{x1:30,y1:mid,x2:570,y2:mid,stroke:'#5b6375'},s);
+    let din='',dout='';
+    for(let t=0;t<=DOM;t++){ din+=(t?'L':'M')+X(t).toFixed(1)+' '+(mid-inflow(t)*amp).toFixed(1)+' '; dout+=(t?'L':'M')+X(t).toFixed(1)+' '+(mid-outflow(t)*amp).toFixed(1)+' '; }
+    el('path',{d:din+`L ${X(DOM)} ${mid} L 30 ${mid} Z`,fill:'rgba(214,59,59,.55)',stroke:'#f3c4c4'},s);
+    el('path',{d:dout+`L ${X(DOM)} ${mid} L 30 ${mid} Z`,fill:'rgba(47,111,214,.6)',stroke:'#c4d6f3'},s);
+    [T.A1,T.AO,T.AC,T.MO].forEach(t=>el('rect',{x:X(t)-1,y:mid-44,width:3,height:88,fill:'#fff'},s));
+    el('text',{x:X(55),y:mid-82,fill:'#ffb3b3','font-size':16,'text-anchor':'middle'},s).textContent='E';
+    el('text',{x:X(175),y:mid-108,fill:'#ffb3b3','font-size':16,'text-anchor':'middle'},s).textContent='A';
+    if(kind==='calipers'||kind==='result'){
+      const br=(t0,t1,lab,col,y)=>{ const a=X(t0),b=X(t1);
+        el('line',{x1:a,y1:y,x2:b,y2:y,stroke:col,'stroke-width':3},s);
+        el('line',{x1:a,y1:y-8,x2:a,y2:y+8,stroke:col,'stroke-width':3},s); el('line',{x1:b,y1:y-8,x2:b,y2:y+8,stroke:col,'stroke-width':3},s);
+        el('text',{x:(a+b)/2,y:y-12,fill:col,'font-size':15,'font-weight':700,'text-anchor':'middle'},s).textContent=lab; };
+      br(T.A1,T.AO,'ICT '+T_ICT,'#ffd166',60);
+      br(T.AO,T.AC,'ET '+T_ET,'#7fb0ff',330);
+      br(T.AC,T.MO,'IRT '+T_IRT,'#ff8f8f',60);
+      [T.A1,T.AO,T.AC,T.MO].forEach(t=>el('line',{x1:X(t),y1:70,x2:X(t),y2:320,stroke:'#ffd166','stroke-width':1.5,'stroke-dasharray':'4 3'},s));
+    }
+    if(kind==='result'){
+      el('text',{x:300,y:30,fill:'#7ee0a8','font-size':18,'text-anchor':'middle'},s).textContent='MPI = (30 + 40) / 170 = 0.41';
+    }
+  }
+  $('stepBtn').onclick=()=>{ step=(step+1)%stepData.length; drawStep(); };
+  $('stepReset').onclick=()=>{ step=0; drawStep(); };
+
+  // tabs
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on')); t.classList.add('on');
+    document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===t.dataset.p));
+  });
+
+  setupPage1(); drawLab(); drawStep();
+})();
+</script>
+</body>
+</html>
