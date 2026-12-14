@@ -75,6 +75,7 @@ Closed tasks (user wrote إنهاء/أنهيته): _none yet_
 | S1 | 2026-12-14 | [05-mpi-consultant-summary.md](05-mpi-consultant-summary.md) | Professional English MPI summary at consultant level: definition, physiology, Mod-MPI technique and settings, interpretation by component, clinical uses, strengths and limitations, take-home messages, research use | Done. References marked (verify) |
 | V2 | 2026-12-14 | [visuals/mpi-original-vs-modified.mp4](visuals/mpi-original-vs-modified.mp4) + [interactive .html](visuals/mpi-original-vs-modified.html) | **Video (~1:44, Arabic captions)**: original vs modified MPI. 3 observers on the same fetus (blurred wave edges vs valve clicks), a settings lab (wall filter, sweep, gain, angle, fetal movement), and the 8 practical steps | Done. Schematic, not real ultrasound |
 | V3 | 2026-12-14 | [visuals/mpi-real-images.html](visuals/mpi-real-images.html) + [real-images/](visuals/real-images/SOURCE.md) | **Real fetal ultrasound images** (Rocha 2019, *Ultrasonography*, CC BY-NC): MPI on spectral Doppler (fig. 8) and on tissue Doppler (fig. 9), with Arabic reading guide. Figs. 1–7 saved for later points (EF, CO, TAPSE, E/A) | Done |
+| V4 | 2026-12-14 | [visuals/myocardial-motility.mp4](visuals/myocardial-motility.mp4) + [interactive .html](visuals/myocardial-motility.html) | **Video (~1:06, Arabic captions)** for point j: annulus motion in a four-chamber view with 3 synced traces (M-mode MAPSE, TDI s′ e′ a′, strain), healthy vs FGR | Done. Schematic |
 | L1-notes | 2026-12-12 | [../FETAL_CARDIAC_FUNCTION.md](../FETAL_CARDIAC_FUNCTION.md) | Structured, corrected notes of L1 | Complete for the part received |
 
 ## 4. Key facts learned so far (quick reference)
@@ -129,6 +130,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-14 | User asked for a video for point j. Made myocardial-motility.html and recorded the MP4 (V4). |
 | 2026-12-14 | User wrote «J»: point i (MPI) counted as understood. Explained point j (myocardial motility: from blood to muscle; motion vs velocity vs deformation). |
 | 2026-12-14 | Got real images: Europe PMC API gave the article XML (with the user's one-time permission), and the publisher site e-ultrasonography.org gave the figures. Built mpi-real-images.html. Saved all 9 figures with SOURCE.md. The environment now allows PMC, Europe PMC and e-ultrasonography (persists). |
 | 2026-12-14 | User asked for real ultrasound images from the web. The user approved adding pmc/cdn/www.ncbi, europepmc.org, www.ebi.ac.uk and e-ultrasonography.org to the environment. PMC returns a reCAPTCHA to scripts. The Europe PMC API fetch was blocked pending the user's approval. Gave direct figure links (04 §D). |

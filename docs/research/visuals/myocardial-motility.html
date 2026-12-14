@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Myocardial motility: حركة عضلة القلب</title>
+<style>
+  :root { --ink:#1d2433; --muted:#667085; --bg:#f7f8fb; --card:#fff; --red:#d63b3b; --blue:#2f6fd6; --green:#2e9e6a; --amber:#e8a33d; --violet:#8b5cf6; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Tahoma, Arial, sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:14px 20px 0; }
+  h1 { font-size:21px; margin:0 0 4px; }
+  header p { margin:0; color:var(--muted); font-size:14px; }
+  main { display:grid; grid-template-columns: 420px 1fr; gap:14px; padding:12px 20px 18px; max-width:1280px; }
+  @media (max-width:950px) { main { grid-template-columns:1fr; } }
+  .card { background:var(--card); border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); padding:10px 12px; }
+  .card h2 { font-size:15px; margin:0 0 6px; color:var(--muted); font-weight:600; }
+  svg { width:100%; height:auto; display:block; direction:ltr; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
+  button, select { font:inherit; font-size:14px; border:1px solid #d0d5dd; background:#fff; border-radius:8px; padding:6px 12px; cursor:pointer; }
+  button.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
+  button.on { background:#fde8e8; border-color:var(--red); color:var(--red); }
+  .phase { font-size:19px; font-weight:700; margin:6px 0 2px; }
+  .explain { font-size:15px; line-height:1.7; }
+  .tracehead { display:flex; justify-content:space-between; align-items:baseline; font-size:14px; margin:6px 2px 2px; }
+  .tracehead b { font-size:15px; }
+  .val { direction:ltr; font-weight:700; }
+  .ltr { direction:ltr; unicode-bidi:isolate; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Myocardial motility: نشوفوا <u>العضلة</u> بدل الدم</h1>
+  <p>نتبعوا <b>نقطة وحدة</b> في حلقة الصمام (annulus) وهي تطلع وتنزل مع كل نبضة، ونقيسوا عليها ثلاث حاجات: <b>المسافة</b>، و<b>السرعة</b>، و<b>التشوه</b>. الحركة مبطأة، والأرقام توضيحية.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>القلب: four-chamber view (الـ apex فوق، عند الـ transducer)</h2>
+    <svg id="heart" viewBox="0 0 400 420"></svg>
+    <div class="phase" id="phase">-</div>
+    <div class="explain" id="ptext">-</div>
+    <div class="controls">
+      <button class="primary" id="play">⏸ وقف</button>
+      <select id="speed"><option value="0.06">بطيء جداً</option><option value="0.12" selected>بطيء</option><option value="0.3">متوسط</option><option value="1">الحقيقية</option></select>
+      <button id="fgr">🫀 ورّيني قلب جنين FGR</button>
+    </div>
+  </section>
+  <section class="card">
+    <div class="tracehead"><b>1) المسافة (motion): M-mode على الـ annulus ← <span class="ltr">MAPSE / TAPSE</span></b><span class="ltr">MAPSE = <span class="val" id="vMapse">-</span></span></div>
+    <svg id="tM" viewBox="0 0 800 150"></svg>
+    <div class="tracehead"><b>2) السرعة (velocity): Tissue Doppler ← <span class="ltr">s′ e′ a′</span></b><span>s′: <span id="vS">-</span></span></div>
+    <svg id="tV" viewBox="0 0 800 150"></svg>
+    <div class="tracehead"><b>3) التشوه (deformation): نقطتين ← <span class="ltr">Strain</span></b><span class="ltr">Strain = <span class="val" id="vStrain">-</span></span></div>
+    <svg id="tS" viewBox="0 0 800 150"></svg>
+  </section>
+</main>
+<script>
+(function(){
+  const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+  const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+  // cycle (ms): diastole E 0-110, A 120-230, systole 230-430 (ICT+ET), IRT 430-470
+  const CYC=470;
+  let fgr=false;
+  const AMP=()=>fgr?0.62:1;           // FGR: reduced longitudinal motion
+  // displacement 0 (base, end-diastole) .. 1 (toward apex, end-systole)
+  function disp(t){
+    t=((t%CYC)+CYC)%CYC;
+    const a=AMP(); let d;
+    if(t<110) d=1-0.4*(0.5-0.5*Math.cos(Math.PI*t/110));         // e' : falls 1 -> .6 (fetus: e' < a')
+    else if(t<120) d=0.6;
+    else if(t<230) d=0.6-0.6*(0.5-0.5*Math.cos(Math.PI*(t-120)/110)); // a' : .6 -> 0
+    else if(t<260) d=0;                                              // ICT (tiny)
+    else if(t<430) d=0.5-0.5*Math.cos(Math.PI*(t-260)/170);          // s' : 0 -> 1
+    else d=1;                                                        // IRT
+    return d*a;
+  }
+  const vel=t=>(disp(t+0.5)-disp(t-0.5));    // per ms
+  const MAPSE_MM=()=> (7*AMP()).toFixed(1);   // illustrative
+  const STRAIN=()=> Math.round(-20*AMP());     // illustrative %
+
+  function phase(t){ t=((t%CYC)+CYC)%CYC;
+    if(t<115) return ['E','e′'];
+    if(t<230) return ['A','a′'];
+    if(t<260) return ['ICT','—'];
+    if(t<430) return ['S','s′'];
+    return ['IRT','—']; }
+  const texts={
+    E:['Diastole: الاسترخاء الأول (e′)','البطين يرتاح والـ annulus <b>يرجع لورا</b> ناحية الأذين بسرعة. هذي سرعة <b>e′</b>، تحت الخط في الـ Tissue Doppler.'],
+    A:['Diastole: انقباض الأذين (a′)','الأذين ينقبض ويدفع الـ annulus <b>شوية لورا</b> زيادة. هذي <b>a′</b>.'],
+    ICT:['ICT','الصمامات مسكرة، والعضلة تجهز روحها. حركة صغيرة جداً.'],
+    S:['Systole: الانقباض (s′)','البطين <b>يقصر</b>، والـ annulus <b>يطلع ناحية الـ apex</b>. المسافة اللي قطعها هي الـ <b>MAPSE</b>، وأقصى سرعة هي <b>s′</b>، والنقطتين يقربوا لبعض فالـ <b>Strain</b> يصير سالب.'],
+    IRT:['IRT','الصمامات مسكرة، والعضلة تبدأ ترتاح. الـ annulus واقف فوق قبل ما يرجع.']};
+
+  // ---------- heart ----------
+  const H=$('heart');
+  function drawHeart(t){
+    H.innerHTML='';
+    el('rect',{x:0,y:0,width:400,height:420,rx:10,fill:'#0f1420'},H);
+    el('text',{x:200,y:20,fill:'#9aa3b5','font-size':12,'text-anchor':'middle'},H).textContent='apex (transducer)';
+    const d=disp(t), shift=d*34;        // px movement toward apex
+    const apexY=40, baseY=250-shift;    // annulus line moves up
+    // ventricles (walls) from apex to annulus
+    const lvPath=`M200 ${apexY} C 120 ${apexY+40}, 95 ${baseY-60}, 105 ${baseY}`;
+    const rvPath=`M200 ${apexY} C 280 ${apexY+40}, 305 ${baseY-60}, 295 ${baseY}`;
+    el('path',{d:`${lvPath} L 200 ${baseY} Z`,fill:'#f8e3e3',opacity:.18},H);
+    el('path',{d:`${rvPath} L 200 ${baseY} Z`,fill:'#dfe8fb',opacity:.18},H);
+    el('path',{d:lvPath,fill:'none',stroke:'#e9c3c3','stroke-width':10,'stroke-linecap':'round'},H);
+    el('path',{d:rvPath,fill:'none',stroke:'#c8d6f2','stroke-width':10,'stroke-linecap':'round'},H);
+    el('line',{x1:200,y1:apexY+6,x2:200,y2:baseY+120,stroke:'#cfd6e4','stroke-width':9},H); // septum
+    // atria below (fixed-ish)
+    el('ellipse',{cx:150,cy:baseY+62,rx:48,ry:52,fill:'none',stroke:'#9a6d6d','stroke-width':6},H);
+    el('ellipse',{cx:250,cy:baseY+62,rx:48,ry:52,fill:'none',stroke:'#6d7d9a','stroke-width':6},H);
+    el('text',{x:150,y:150,fill:'#ffd9d9','font-size':15,'text-anchor':'middle'},H).textContent='LV';
+    el('text',{x:250,y:150,fill:'#d9e5ff','font-size':15,'text-anchor':'middle'},H).textContent='RV';
+    el('text',{x:150,y:baseY+68,fill:'#c9a9a9','font-size':14,'text-anchor':'middle'},H).textContent='LA';
+    el('text',{x:250,y:baseY+68,fill:'#a9b6c9','font-size':14,'text-anchor':'middle'},H).textContent='RA';
+    // annulus line (AV plane)
+    el('line',{x1:100,y1:baseY,x2:300,y2:baseY,stroke:'#ffffff','stroke-width':2,'stroke-dasharray':'5 4',opacity:.6},H);
+    // reference (end-diastole) position
+    el('line',{x1:60,y1:250,x2:115,y2:250,stroke:'#667085','stroke-width':1.5,'stroke-dasharray':'3 3'},H);
+    el('text',{x:58,y:246,fill:'#8a93a6','font-size':10,'text-anchor':'end'},H).textContent='ED';
+    // tracked annulus point (lateral mitral annulus)
+    el('circle',{cx:105,cy:baseY,r:9,fill:'#ffd166',stroke:'#fff','stroke-width':2},H);
+    // MAPSE arrow
+    if(shift>2){ el('line',{x1:85,y1:250,x2:85,y2:baseY+4,stroke:'#ffd166','stroke-width':3},H);
+      el('path',{d:`M79 ${baseY+10} L85 ${baseY} L91 ${baseY+10} Z`,fill:'#ffd166'},H); }
+    el('text',{x:70,y:baseY-14,fill:'#ffd166','font-size':12,'text-anchor':'middle'},H).textContent='annulus';
+    // second point for strain (mid lateral wall)
+    const p2y = 150 - shift*0.35, p2x = 112 - (1-d)*2;
+    el('circle',{cx:p2x,cy:p2y,r:7,fill:'#c4a8ff',stroke:'#fff','stroke-width':2},H);
+    el('line',{x1:105,y1:baseY,x2:p2x,y2:p2y,stroke:'#c4a8ff','stroke-width':2.5,'stroke-dasharray':'2 3'},H);
+    // M-mode cursor + TDI gate
+    el('line',{x1:105,y1:28,x2:105,y2:330,stroke:'#7ee0a8','stroke-width':1.5,'stroke-dasharray':'6 4',opacity:.8},H);
+    el('rect',{x:97,y:baseY-8,width:16,height:16,fill:'none',stroke:'#7ee0a8','stroke-width':2},H);
+    el('text',{x:120,y:405,fill:'#7ee0a8','font-size':11},H).textContent='M-mode line / TDI gate';
+  }
+
+  // ---------- traces ----------
+  const SPAN=CYC*2; // two cycles on screen
+  const X=t=>20+760*(t%SPAN)/SPAN;
+  function drawTraces(t){
+    const tt=t%SPAN;
+    // M-mode: position over time (up = toward apex)
+    const M=$('tM'); M.innerHTML='';
+    el('rect',{x:0,y:0,width:800,height:150,rx:8,fill:'#0f1420'},M);
+    for(let i=0;i<120;i++) el('line',{x1:20,y1:20+i,x2:780,y2:20+i,stroke:'#1b2233','stroke-width':1},M);
+    let d='';
+    for(let s=0;s<=tt;s+=2){ const y=120-disp(s)*85; d+=(s?'L':'M')+X(s).toFixed(1)+' '+y.toFixed(1)+' '; }
+    el('path',{d,fill:'none',stroke:'#ffd166','stroke-width':4},M);
+    el('path',{d,fill:'none',stroke:'#fff3c4','stroke-width':1.2},M);
+    // MAPSE bracket at first systole end
+    if(tt>430){ const x=X(430)+8, y0=120, y1=120-AMP()*85;
+      el('line',{x1:x,y1:y0,x2:x,y2:y1,stroke:'#7ee0a8','stroke-width':3},M);
+      el('line',{x1:x-6,y1:y0,x2:x+6,y2:y0,stroke:'#7ee0a8','stroke-width':3},M);
+      el('line',{x1:x-6,y1:y1,x2:x+6,y2:y1,stroke:'#7ee0a8','stroke-width':3},M);
+      el('text',{x:x+10,y:(y0+y1)/2+4,fill:'#7ee0a8','font-size':14,'font-weight':700},M).textContent='MAPSE '+MAPSE_MM()+' mm'; }
+    el('line',{x1:X(tt),y1:8,x2:X(tt),y2:142,stroke:'#ff8f8f','stroke-width':1.5},M);
+    // TDI: velocity
+    const V=$('tV'); V.innerHTML='';
+    el('rect',{x:0,y:0,width:800,height:150,rx:8,fill:'#0f1420'},V);
+    el('line',{x1:20,y1:75,x2:780,y2:75,stroke:'#5b6375'},V);
+    let dv='M20 75 '; const K=6000;
+    for(let s=0;s<=tt;s+=1){ dv+='L'+X(s).toFixed(1)+' '+(75-vel(s)*K).toFixed(1)+' '; }
+    dv+='L'+X(tt).toFixed(1)+' 75 Z';
+    el('path',{d:dv,fill:'rgba(255,255,255,.75)',stroke:'#fff','stroke-width':1},V);
+    const lab=(s,txt,up)=>{ if(tt>s) el('text',{x:X(s),y:up?20:140,fill:'#ffd166','font-size':15,'font-weight':700,'text-anchor':'middle'},V).textContent=txt; };
+    lab(55,'e′',false); lab(175,'a′',false); lab(345,'s′',true);
+    lab(CYC+55,'e′',false); lab(CYC+175,'a′',false); lab(CYC+345,'s′',true);
+    el('line',{x1:X(tt),y1:8,x2:X(tt),y2:142,stroke:'#ff8f8f','stroke-width':1.5},V);
+    // Strain: % shortening between 2 points
+    const S=$('tS'); S.innerHTML='';
+    el('rect',{x:0,y:0,width:800,height:150,rx:8,fill:'#0f1420'},S);
+    el('line',{x1:20,y1:30,x2:780,y2:30,stroke:'#5b6375'},S);
+    el('text',{x:24,y:24,fill:'#8a93a6','font-size':11},S).textContent='0 %';
+    let ds='';
+    for(let s=0;s<=tt;s+=2){ const st=STRAIN()*disp(s)/AMP(); ds+=(s?'L':'M')+X(s).toFixed(1)+' '+(30-st*5).toFixed(1)+' '; }
+    el('path',{d:ds,fill:'none',stroke:'#c4a8ff','stroke-width':3.5},S);
+    if(tt>430){ el('text',{x:X(430)+8,y:30-STRAIN()*5+4,fill:'#c4a8ff','font-size':14,'font-weight':700},S).textContent=STRAIN()+' %'; }
+    el('line',{x1:X(tt),y1:8,x2:X(tt),y2:142,stroke:'#ff8f8f','stroke-width':1.5},S);
+  }
+
+  function render(t){
+    drawHeart(t); drawTraces(t);
+    const [ph]=phase(t);
+    $('phase').textContent=texts[ph][0];
+    $('ptext').innerHTML=texts[ph][1]+(fgr?' <b style="color:#d63b3b">قلب FGR: الحركة أقل والسرعات أبطأ.</b>':'');
+    $('vMapse').textContent=MAPSE_MM()+' mm';
+    $('vS').textContent=(fgr?'أبطأ ⬇':'طبيعية');
+    $('vStrain').textContent=STRAIN()+' %';
+  }
+
+  let t=0, last=null, playing=true;
+  function frame(ts){ if(last===null) last=ts; const dt=ts-last; last=ts;
+    if(playing){ t+=dt*parseFloat($('speed').value); if(t>=SPAN) t=0; }
+    render(t); requestAnimationFrame(frame); }
+  $('play').onclick=()=>{ playing=!playing; $('play').textContent=playing?'⏸ وقف':'▶ شغّل'; };
+  $('fgr').onclick=()=>{ fgr=!fgr; t=0; $('fgr').classList.toggle('on',fgr); $('fgr').textContent=fgr?'✅ رجّعني للقلب السليم':'🫀 ورّيني قلب جنين FGR'; };
+  window.__motility={ setFGR:v=>{ if(v!==fgr) $('fgr').click(); }, restart:()=>{t=0;} };
+  render(0); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
