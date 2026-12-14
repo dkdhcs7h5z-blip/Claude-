@@ -76,6 +76,7 @@ Closed tasks (user wrote إنهاء/أنهيته): _none yet_
 | V2 | 2026-12-14 | [visuals/mpi-original-vs-modified.mp4](visuals/mpi-original-vs-modified.mp4) + [interactive .html](visuals/mpi-original-vs-modified.html) | **Video (~1:44, Arabic captions)**: original vs modified MPI. 3 observers on the same fetus (blurred wave edges vs valve clicks), a settings lab (wall filter, sweep, gain, angle, fetal movement), and the 8 practical steps | Done. Schematic, not real ultrasound |
 | V3 | 2026-12-14 | [visuals/mpi-real-images.html](visuals/mpi-real-images.html) + [real-images/](visuals/real-images/SOURCE.md) | **Real fetal ultrasound images** (Rocha 2019, *Ultrasonography*, CC BY-NC): MPI on spectral Doppler (fig. 8) and on tissue Doppler (fig. 9), with Arabic reading guide. Figs. 1–7 saved for later points (EF, CO, TAPSE, E/A) | Done |
 | V4 | 2026-12-14 | [visuals/myocardial-motility.mp4](visuals/myocardial-motility.mp4) + [interactive .html](visuals/myocardial-motility.html) | **Video (~1:06, Arabic captions)** for point j: annulus motion in a four-chamber view with 3 synced traces (M-mode MAPSE, TDI s′ e′ a′, strain), healthy vs FGR | Done. Schematic |
+| E1 | 2026-12-14 | [06-evidence-why-speckle-tracking-is-difficult.md](06-evidence-why-speckle-tracking-is-difficult.md) | Evidence table: why fetal STE is difficult (frame rate ≥ 80 fps, angle dependence, feasibility 36% at 12–14 w, vendor/software differences, ROI, ICC variability, inconsistent data). Key FGR systematic review (EJOGRB 2020) + conflicting FetalHQ result | From search summaries. Read full texts before citing |
 | L1-notes | 2026-12-12 | [../FETAL_CARDIAC_FUNCTION.md](../FETAL_CARDIAC_FUNCTION.md) | Structured, corrected notes of L1 | Complete for the part received |
 
 ## 4. Key facts learned so far (quick reference)
@@ -130,6 +131,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-14 | User asked for internet evidence on why speckle tracking is difficult in the fetus. Searched and saved the evidence table (06). Added extraction fields: vendor/software, fps, ROI, feasibility, ICC. Flagged the EJOGRB 2020 STE-in-FGR systematic review as a key paper. |
 | 2026-12-14 | User asked whether myocardial motility needs special software. Answered per technique (M-mode no; spectral TDI needs the machine option; colour TDI and speckle tracking need offline software). The extraction table must record vendor/software. |
 | 2026-12-14 | User asked for a video for point j. Made myocardial-motility.html and recorded the MP4 (V4). |
 | 2026-12-14 | User wrote «J»: point i (MPI) counted as understood. Explained point j (myocardial motility: from blood to muscle; motion vs velocity vs deformation). |
