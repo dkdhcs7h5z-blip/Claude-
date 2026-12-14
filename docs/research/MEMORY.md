@@ -81,6 +81,7 @@ Closed tasks (user wrote إنهاء/أنهيته): _none yet_
 | V5 | 2026-12-14 | [visuals/tapse-real-image.html](visuals/tapse-real-image.html) | Real fetal TAPSE M-mode image (Rocha 2019 fig. 4) with an Arabic reading guide | Done |
 | V6 | 2026-12-14 | [visuals/tdi-real-image.html](visuals/tdi-real-image.html) | Real fetal TDI image (Rocha 2019 fig. 9: Sa/Ea/Aa, MPI′) with an Arabic reading guide | Done |
 | V7 | 2026-12-14 | [visuals/strain-animation.html](visuals/strain-animation.html) | Animation: strain (2 points) vs TDI velocity (1 point); a tethering demo where velocity ≠ 0 but strain = 0 | Done |
+| L2 | 2026-12-14 | [lecture-02-research-methods-study-design-transcript.md](lecture-02-research-methods-study-design-transcript.md) | Research Methods lecture, **study design** (verbatim, in parts). Part 1: observation → hypothesis → objective; case report, case series, start of case–control | In progress |
 | L1-notes | 2026-12-12 | [../FETAL_CARDIAC_FUNCTION.md](../FETAL_CARDIAC_FUNCTION.md) | Structured, corrected notes of L1 | Complete for the part received |
 
 ## 4. Key facts learned so far (quick reference)
@@ -135,6 +136,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-14 | Research Methods lecture (study design), part 1 received and saved verbatim (ends mid-sentence at "association between smoking"). |
 | 2026-12-14 | User: «إلا التدبيرات تقدري تبعتيهم», then «التذكيرات». During the Research Methods lecture: no questions, but keep sending the reminders. |
 | 2026-12-14 | User switched to task 2 (Research Methods lecture): «خلينا توا نسمعوا محاضرة طرق البحت و شن يبوا. سجليها و متابعتي و لا سوال لعند نكمل». Task 1A paused after point n (point o left). Rule for this task: save each part verbatim, no questions until the user says the lecture is finished. |
 | 2026-12-14 | User wrote «N»: point m counted as understood. Explained point n (limitations of adult techniques in the fetus). |
