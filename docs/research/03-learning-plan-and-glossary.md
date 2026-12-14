@@ -110,3 +110,13 @@ A literature review: read the published studies on heart function in early FGR, 
 - Worked example: ICT 30 ms + IRT 40 ms = 70; ET 170 → MPI ≈ 0.41. If IRT rises to 60 → (30 + 60) / 170 ≈ 0.53.
 - In early FGR the change is mainly a **prolonged IRT** (impaired relaxation, diastole first), from the literature. **It is named in the research abstract.**
 - Analogy: a car at traffic lights. ET is the time driving; ICT and IRT are the time stopped at the lights. More time stopped for the same driving = a worse journey.
+
+#### L1-i (extra). What does "modified" MPI mean? (user asked 2026-12-14)
+- **Original Tei index** (adults, 1995): the times were taken from the **edges of the blood-flow waves** (the end of the A wave → the start of the next E wave = "a"; the aortic flow duration = "b"), often from **two separate recordings**. MPI = (a − b) / b, which equals (ICT + IRT) / ET.
+- In the fetus the wave edges are **blurred** (small heart, fast rate, noise), so the measurements were variable.
+- **Modified MPI** (Hernández-Andrade et al. 2005, verify): the **same formula**, but:
+  1. **one recording** that shows inflow and outflow together (sample over mitral inflow and aortic outflow);
+  2. **valve clicks** used as landmarks: the short bright vertical lines produced by the valves opening and closing. Calipers go at the **start** of each click;
+  3. settings chosen to make the clicks visible: low wall filter (about 300 Hz), fast sweep, angle < 30°.
+- Result: **better reproducibility** (less inter- and intra-observer variability). It is the standard in fetal studies, and the Barcelona group uses it.
+- Research use: in the data-extraction table, record **whether each study used the modified or the original technique**. The difference explains some of the heterogeneity between studies.

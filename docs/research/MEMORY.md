@@ -127,6 +127,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-14 | User asked what the "modified" MPI is. Explained original vs modified (valve clicks, one recording, settings). Added to 03. Extraction table must record the MPI technique (modified vs original). |
 | 2026-12-14 | User asked for a professional English MPI summary at the level of a senior fetal medicine consultant (they named Gratacós and Crispi as the level). Wrote 05-mpi-consultant-summary.md, not attributed to any named clinician. |
 | 2026-12-13 | User asked for real ultrasound images and trusted educational videos. Searched the web and saved the sources (04). The pages could not be opened from this session. No good free society MPI video was found. |
 | 2026-12-13 | User asked for the MPI explained with video. Built the animated explainer visuals/mpi-animation.html and sent it. |
