@@ -145,3 +145,12 @@ A literature review: read the published studies on heart function in early FGR, 
 - **Strengths:** any machine, online, simple, quick, reproducible, little training.
 - **Limitations:** angle-dependent; one point only (regional, not the whole ventricle); GA- and size-dependent (needs z-scores); load-dependent; a fetus in an unfavourable position.
 - Analogy: a ruler next to a lift. How many floors (mm) it climbs each beat.
+
+### L1-l. Tissue Doppler imaging (TDI)
+- **Principle:** the same Doppler, but tuned to the **muscle**. Blood is fast with a weak signal; muscle is **slow (about 10 cm/s or less) with a strong signal**. TDI filters out the high velocities and amplifies the low ones (lecture).
+- **Spectral (pulsed) TDI:** gate on the lateral mitral, septal or tricuspid annulus in a four-chamber view. Online; peak velocities. **Colour TDI:** offline, several segments, needs a high frame rate.
+- **Waves:** **s′ (Sa)** systole, towards the apex, above the baseline; **e′ (Ea)** early diastolic relaxation; **a′ (Aa)** atrial contraction, both below. Fetus: **a′ > e′**.
+- **Derived:** **E/e′** (blood E ÷ muscle e′) ≈ filling pressure; **MPI′** (tissue-Doppler MPI) from the same beat.
+- **In early FGR:** **reduced annular velocities**, which TDI detects more sensitively than conventional echo (Comas et al., AJOG 2010, Barcelona, **verify**).
+- **Limitations:** angle-dependent; one point; **velocity is affected by whole-heart translation and tethering** (a point can move because its neighbour pulls it), which is why **strain** (2 points) was developed (point m); the machine needs the TDI option; frame rate.
+- Analogy: a car's speedometer (velocity), compared with the odometer (MAPSE = distance).
