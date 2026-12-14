@@ -26,3 +26,18 @@ User's request (2026-12-14): «أبحت في الإنترنت و علي واقع
 ## Use in the written review
 - **Discussion → limitations of the evidence:** heterogeneity in vendor and software, frame rate, ROI and definitions; variable reproducibility; feasibility; conflicting FGR results.
 - **Extraction table fields to add:** vendor and software, frame rate (fps), ROI settings, GA at scan, feasibility (% analysable), reproducibility (ICC).
+
+## Adult vs fetal speckle tracking (user asked 2026-12-14: «هل specie tacking for adult»)
+- **Yes: STE was developed and validated in adult cardiology** (mid-2000s) and is in **routine clinical use** there. Lecture L1: "all these parameters were described in adult cardiology and are being tried to be applied in fetal cardiology".
+- **Adult clinical uses** (general knowledge, verify before citing): GLS as an early marker of LV dysfunction with preserved EF; **cardio-oncology** (a relative GLS fall of more than about 15% from baseline suggests cardiotoxicity, ASE/EACVI consensus); cardiomyopathies (HCM, **amyloidosis "apical sparing"**); valve disease; heart failure with preserved EF; ischaemia.
+- **Adult normal GLS** is about **−18% to −20%** or more negative (more negative = better). It is vendor-dependent; the EACVI/ASE/industry task force worked on standardisation.
+- **Why it works in adults but is hard in fetuses:**
+
+| | Adult | Fetus |
+|---|---|---|
+| ECG for timing | ✅ Yes | ❌ No |
+| Heart size | Large | Very small (mm) |
+| Heart rate | 60–80 | 120–160, so a higher frame rate is needed |
+| Position / movement | The patient lies still and holds their breath | The fetus moves and breathes; position is not controllable |
+| Standardisation | Task force, consensus normal values | Not standardised; inconsistent data |
+| Clinical use | Routine | Mostly research |

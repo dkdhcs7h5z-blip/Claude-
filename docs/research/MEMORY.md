@@ -131,6 +131,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-14 | User asked if speckle tracking is for adults. Explained: developed in adult cardiology, routine there (GLS, cardio-oncology, HCM/amyloid, HFpEF), with an adult-vs-fetal comparison table. Added to 06. |
 | 2026-12-14 | User asked for internet evidence on why speckle tracking is difficult in the fetus. Searched and saved the evidence table (06). Added extraction fields: vendor/software, fps, ROI, feasibility, ICC. Flagged the EJOGRB 2020 STE-in-FGR systematic review as a key paper. |
 | 2026-12-14 | User asked whether myocardial motility needs special software. Answered per technique (M-mode no; spectral TDI needs the machine option; colour TDI and speckle tracking need offline software). The extraction table must record vendor/software. |
 | 2026-12-14 | User asked for a video for point j. Made myocardial-motility.html and recorded the MP4 (V4). |
