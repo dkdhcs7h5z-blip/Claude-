@@ -163,3 +163,18 @@ A literature review: read the published studies on heart function in early FGR, 
 - **Fetal difficulties (evidence):** see [06](06-evidence-why-speckle-tracking-is-difficult.md): ≥80 fps / ≥40 frames per cycle, no ECG, small heart and fast FHR, vendor/software variability, conflicting FGR results.
 - **For the review:** strain is part of the hypothesis ("speckle tracking may detect subclinical impairment earlier"). Extraction fields: software/vendor, fps, ROI, feasibility %, ICC, GLS values in FGR vs controls.
 - Analogy: a rubber band. TDI says how fast one end moves; strain says how much the rubber band itself shortened.
+
+### L1-n. Limitations of applying adult techniques to the fetus (lecture part 3)
+All the parameters come from adult cardiology. The fetal limitations, in the lecture's order:
+1. **Fetal position**: the fetus lies however it wants, so the angle and views may be poor.
+2. **Fetal movement** (plus maternal breathing).
+3. **Small heart**: a few mm per wall, so small errors matter (worst for TDI gate and ROI).
+4. **High FHR (120–160 bpm)** → **high frame rate** needed; zoom and narrow sector.
+5. **No ECG**: adult algorithms time the cycle from the ECG; in the fetus the phase is estimated from the images (valve clicks, M-mode, Doppler).
+6. **Need for pathophysiological understanding**.
+7. **Processing and algorithm differences** between vendors and software.
+8. **Myocardium matures and geometry changes with GA**, so GA-specific reference ranges (z-scores/centiles) are needed.
+- **However:** strict criteria plus trained operators → **reliable and reproducible**.
+- **Physiology example:** first trimester, stiff heart → a reversed DV a-wave can be normal; third trimester → abnormal.
+- "Use them wisely, not every parameter in every fetus" (next lesson, M5 L4).
+- **For the review:** these limitations go into the **Discussion** (limitations of the evidence) and into the extraction fields (GA at scan, operator training, reproducibility/ICC, feasibility, use of GA-adjusted z-scores).
