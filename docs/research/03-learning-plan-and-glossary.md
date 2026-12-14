@@ -154,3 +154,12 @@ A literature review: read the published studies on heart function in early FGR, 
 - **In early FGR:** **reduced annular velocities**, which TDI detects more sensitively than conventional echo (Comas et al., AJOG 2010, Barcelona, **verify**).
 - **Limitations:** angle-dependent; one point; **velocity is affected by whole-heart translation and tethering** (a point can move because its neighbour pulls it), which is why **strain** (2 points) was developed (point m); the machine needs the TDI option; frame rate.
 - Analogy: a car's speedometer (velocity), compared with the odometer (MAPSE = distance).
+
+### L1-m. Strain, strain rate and 2D speckle tracking (deformation)
+- **Velocity (TDI) = 1 point; deformation = 2 points** (lecture). Strain = % change in length between 2 points: (L − L0)/L0 × 100. In systole the segment shortens, so longitudinal strain is **negative** (more negative = better). **Strain rate** = speed of the deformation (s⁻¹).
+- **Why it exists:** velocity is contaminated by whole-heart translation and tethering; strain measures what the muscle itself does → **regional** function.
+- **How:** (1) TDI-derived strain (angle-dependent); (2) **2D speckle tracking**: software tracks the natural grey-scale speckles frame by frame on a B-mode clip, gives global and segmental strain (colour curves per segment, as in the lecture slide).
+- **In the lecture:** among the **earliest** parameters to change ("first are muscle changes"), BUT offline only, high technical requirements, long learning curve, not obtainable in all fetuses, special software, limited clinical applicability.
+- **Fetal difficulties (evidence):** see [06](06-evidence-why-speckle-tracking-is-difficult.md): ≥80 fps / ≥40 frames per cycle, no ECG, small heart and fast FHR, vendor/software variability, conflicting FGR results.
+- **For the review:** strain is part of the hypothesis ("speckle tracking may detect subclinical impairment earlier"). Extraction fields: software/vendor, fps, ROI, feasibility %, ICC, GLS values in FGR vs controls.
+- Analogy: a rubber band. TDI says how fast one end moves; strain says how much the rubber band itself shortened.

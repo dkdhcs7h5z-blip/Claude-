@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strain و Speckle tracking: شرح متحرك</title><style>
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#f7f8fb;color:#1d2433}main{max-width:980px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:14px;margin:12px 0}
+svg{width:100%;height:auto;direction:ltr;background:#0d1220;border-radius:10px}.btns button{font-size:15px;padding:8px 14px;margin:4px;border-radius:8px;border:1px solid #c9d0dc;background:#fff;cursor:pointer}
+.btns button.on{background:#2453d6;color:#fff;border-color:#2453d6}.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}p,li{line-height:1.85;font-size:16px}
+.big{font-size:18px;font-weight:600}</style></head><body><main>
+<h1 style="font-size:22px">النقطة m: الـ Strain والـ Speckle tracking</h1>
+<div class="card"><div class="btns"><button id="b1" class="on">1) انقباض حقيقي</button><button id="b2">2) القلب كله يتحرك بس (tethering)</button></div>
+<svg id="s" viewBox="0 0 900 380"></svg>
+<p class="big" id="cap"></p></div>
+<div class="card"><ul>
+<li><b>TDI (النقطة l):</b> يشوف <b>نقطة وحدة</b> ويقول قداش سرعتها. لو القلب كله تحرك، النقطة تتحرك حتى لو العضلة مش تنقبض.</li>
+<li><b>Strain:</b> يشوف <b>نقطتين</b>، ويقيس قداش المسافة بيناتهم قصرت: <span class="ltr">Strain = (L − L0) / L0 × 100%</span>. القيمة سالبة لأن الطول ينقص.</li>
+<li><b>Strain rate:</b> قداش <b>بسرعة</b> صار هذا القصر (s⁻¹).</li>
+<li><b>Speckle tracking:</b> الجهاز يتبع "النقط" الطبيعية (speckles) اللي في صورة العضلة من frame لـ frame، من غير Doppler، فيحسب الـ strain في كل segment.</li></ul></div>
+</main><script>
+const s=document.getElementById('s'),cap=document.getElementById('cap');let mode=1,t0=performance.now();
+document.getElementById('b1').onclick=()=>{mode=1;sw()};document.getElementById('b2').onclick=()=>{mode=2;sw()};
+function sw(){document.getElementById('b1').className=mode==1?'on':'';document.getElementById('b2').className=mode==2?'on':''}
+function f(){const t=(performance.now()-t0)/1000,ph=(Math.sin(t*2.2-Math.PI/2)+1)/2;
+const L0=220;let shift,L;if(mode==1){L=L0*(1-0.2*ph);shift=40*ph}else{L=L0;shift=40*ph}
+const yA=300-shift,yB=yA-L,x=250;const strain=((L-L0)/L0*100).toFixed(0),vel=(Math.cos(t*2.2-Math.PI/2)*40*1.1).toFixed(0);
+let h=`<rect x="180" y="${yB-20}" width="140" height="${L+40}" rx="40" fill="#7a2f3b" opacity=".85"/>`;
+for(let i=0;i<14;i++){const yy=yB+((i*37)%L);h+=`<circle cx="${200+(i*53)%100}" cy="${yy}" r="2.5" fill="#f3c9a8"/>`}
+h+=`<line x1="${x}" y1="${yA}" x2="${x}" y2="${yB}" stroke="#ffd34d" stroke-width="3" stroke-dasharray="6 5"/>
+<circle cx="${x}" cy="${yA}" r="10" fill="#33d17a"/><circle cx="${x}" cy="${yB}" r="10" fill="#33d17a"/>
+<text x="345" y="${yA+5}" fill="#33d17a" font-size="16">point A</text><text x="345" y="${yB+5}" fill="#33d17a" font-size="16">point B</text>
+<line x1="140" y1="300" x2="160" y2="300" stroke="#888"/><text x="20" y="305" fill="#aaa" font-size="14">start (A)</text>
+<text x="500" y="90" fill="#9ecbff" font-size="22">TDI velocity at A: ${vel} mm/s</text>
+<text x="500" y="150" fill="#ffd34d" font-size="22">Length A→B: ${L.toFixed(0)} (L0 = 220)</text>
+<text x="500" y="210" fill="${mode==1?'#ff7b7b':'#33d17a'}" font-size="26" font-weight="700">Strain = ${strain}%</text>
+<text x="500" y="270" fill="#ccc" font-size="16">${mode==1?'Muscle really shortens → strain negative':'Whole heart moves → velocity ≠ 0, strain = 0'}</text>`;
+s.innerHTML=h;cap.textContent=mode==1?'العضلة تنقبض فعلاً: النقطتين يقربوا لبعض، فالـ strain يولي سالب (حوالي −20%). الـ TDI كمان يشوف سرعة.':'القلب كله يتحرك لفوق، والعضلة مش تنقبض: الـ TDI يقرا سرعة (يتغلط)، لكن الـ strain يقعد صفر لأن المسافة بين النقطتين ما تغيرتش.';requestAnimationFrame(f)}f();
+</script></body></html>

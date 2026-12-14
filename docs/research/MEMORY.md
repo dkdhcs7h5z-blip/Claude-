@@ -15,7 +15,7 @@ Rule (user, 2026-12-13): «ما عادش ننتقلوا لمهمة إلا لما
 
 | # | Task | Status |
 |---|---|---|
-| ▶ 1A | **Understand lecture L1, Cardiac function (Crispi), point by point.** The user chose this order on 2026-12-13: «نمشوا لمحاضرة cardiac function و بعد نحلوها ترجعوا ل Fgr». Sub-points: a) what the heart does (diastole/systole); b) insult → adaptation → failure, diastole first; c) the 3 movements, longitudinal first; d) techniques list; e) EF/SF by M-mode; f) cardiac output; g) DV; h) E/A; i) MPI; j) myocardial motility; k) MAPSE/TAPSE; l) tissue Doppler (s′ e′ a′); m) strain / strain rate and 2D speckle tracking; n) limitations of applying adult techniques to the fetus; o) conclusions (part 3). Point a done (the user moved on with «Point 2», 2026-12-13). Point b done (the user moved on with «C»). Point c done (the user moved on with «D»). Point d done (the user moved on with «E»). Point e done (the user moved on with «F»). Point f done (the user moved on with «G»). Point g done (the user moved on with «H»). Point h done (the user moved on with «I»). Point i done (MPI, plus modified MPI, animation, video, real images; the user moved on with «J», 2026-12-14). Point j done (the user moved on with «K»). Point k done (the user moved on with «L»). **Point l explained 2026-12-14 with a real TDI image; waiting for the user** | **CURRENT** |
+| ▶ 1A | **Understand lecture L1, Cardiac function (Crispi), point by point.** The user chose this order on 2026-12-13: «نمشوا لمحاضرة cardiac function و بعد نحلوها ترجعوا ل Fgr». Sub-points: a) what the heart does (diastole/systole); b) insult → adaptation → failure, diastole first; c) the 3 movements, longitudinal first; d) techniques list; e) EF/SF by M-mode; f) cardiac output; g) DV; h) E/A; i) MPI; j) myocardial motility; k) MAPSE/TAPSE; l) tissue Doppler (s′ e′ a′); m) strain / strain rate and 2D speckle tracking; n) limitations of applying adult techniques to the fetus; o) conclusions (part 3). Point a done (the user moved on with «Point 2», 2026-12-13). Point b done (the user moved on with «C»). Point c done (the user moved on with «D»). Point d done (the user moved on with «E»). Point e done (the user moved on with «F»). Point f done (the user moved on with «G»). Point g done (the user moved on with «H»). Point h done (the user moved on with «I»). Point i done (MPI, plus modified MPI, animation, video, real images; the user moved on with «J», 2026-12-14). Point j done (the user moved on with «K»). Point k done (the user moved on with «L»). Point l done (the user moved on with «M»). **Point m (strain / speckle tracking) explained 2026-12-14 with an animation (V7); waiting for the user** | **CURRENT** |
 | 1B | Learning plan, basics ([03](03-learning-plan-and-glossary.md)): point 1 (FGR) explained, **paused** at the user's request; resume after 1A. Not closed | Paused |
 | 2 | FMB Research Methods lecture (voice): receive it, transcribe it, save it verbatim, make notes | Waiting for the user |
 | 3 | Annex 2 (cover template) from the tutor or virtual campus | Waiting for the user |
@@ -80,6 +80,7 @@ Closed tasks (user wrote إنهاء/أنهيته): _none yet_
 | I1 | 2026-12-14 | [07-innovation-idea-early-cardiac-marker.md](07-innovation-idea-early-cardiac-marker.md) | Claude's innovation idea (unvalidated): LALF-T, a load-adjusted longitudinal function trajectory (MAPSE/IRT′ ÷ UA PI MoM, serial slope, fetal-ECG timing, AI automation) with a study design to test it | Idea only. For the 'future directions' section |
 | V5 | 2026-12-14 | [visuals/tapse-real-image.html](visuals/tapse-real-image.html) | Real fetal TAPSE M-mode image (Rocha 2019 fig. 4) with an Arabic reading guide | Done |
 | V6 | 2026-12-14 | [visuals/tdi-real-image.html](visuals/tdi-real-image.html) | Real fetal TDI image (Rocha 2019 fig. 9: Sa/Ea/Aa, MPI′) with an Arabic reading guide | Done |
+| V7 | 2026-12-14 | [visuals/strain-animation.html](visuals/strain-animation.html) | Animation: strain (2 points) vs TDI velocity (1 point); a tethering demo where velocity ≠ 0 but strain = 0 | Done |
 | L1-notes | 2026-12-12 | [../FETAL_CARDIAC_FUNCTION.md](../FETAL_CARDIAC_FUNCTION.md) | Structured, corrected notes of L1 | Complete for the part received |
 
 ## 4. Key facts learned so far (quick reference)
@@ -134,6 +135,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-14 | User wrote «M»: point l counted as understood. Explained point m (strain, strain rate, 2D speckle tracking) with animation V7. |
 | 2026-12-14 | User wrote «L»: point k counted as understood. Explained point l (tissue Doppler) with a real image. |
 | 2026-12-14 | User wrote «K»: point j counted as understood. Explained point k (MAPSE/TAPSE) with a real image. |
 | 2026-12-14 | User asked what new method Claude would invent to predict cardiac compromise in IUGR earlier than any parameter. Proposed LALF-T (07), clearly labelled as an unvalidated hypothesis. |
