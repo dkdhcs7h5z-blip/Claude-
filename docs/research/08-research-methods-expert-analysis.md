@@ -60,3 +60,16 @@ Concise background, aim, methods, results; **40% empty space**; standard fonts; 
 5. **Reading order (lecture):** abstract → methods → results → introduction/discussion.
 6. **Literature table (Excel), adapting the lecture's columns:** No. (= PDF file number) | title | journal (+ IF) | year | first author / group / country | article type (O/R/L) | design (prospective/retrospective; cohort/case-control/cross-sectional) | P: FGR definition, GA at diagnosis and at scan, n FGR / n controls | parameters and technique (MPI original/modified, vendor/software, fps, ROI) | main results | association with Doppler/DV and timing | perinatal outcome | feasibility / ICC | strengths | weaknesses | **mark** (quality score, e.g. NOS) | notes (**bold** key terms).
 7. **Checklists:** PRISMA 2020 (our reporting), NOS or similar (quality of the included studies).
+
+## F. L4 summary and key points (asked by the user 2026-12-15: "Give me summary and important points in lecture of محاضرة systematically literary")
+1. **Definition:** a literature review is a **critical appraisal**: systematically examining evidence to assess its **validity, results and relevance** before using it.
+2. **Research question:** not too broad (thousands of results) and not too narrow (zero). Example: "Does SARS-CoV-2 affect pregnancy outcome?"
+3. **Databases:** Medline/PubMed, Embase.
+4. **Search terms:** keywords + synonyms, Boolean AND/OR, parentheses, subject headings (MeSH), limiters (language, date, article type). Start broad, then restrict (1,400 → 110 with one filter), without over-filtering.
+5. **Credibility of sources:** journal impact (IF = citations ÷ citable items over 2 years), year, study type, group; peer-reviewed journals. The publication process: technical check → editor → peer review (1–3 rounds) → accept or reject.
+6. **Selection:** read **abstracts first** to decide relevance. Questions: main findings? similar setting? reasons to doubt? want to know more?
+7. **Reading order:** abstract → **methods** (sample size, design, data collection, statistics, bias, population, intervention) → **results** (the core: measures, data, limitations, validity) → introduction and discussion last.
+8. **Take notes** while reading; it is the most time-consuming part.
+9. **Summary table** (e.g. Excel): No. (= PDF number in the folder), title, journal, year, author/group, article type, main outcome, methods, sample size, results, strengths, mark. Use **PICO**, very short notes, bold key terms.
+10. **Checklists and diagrams** (PRISMA, etc.) help appraise and report.
+11. **Six steps:** question → search → keywords → credibility → reading + table → appraisal tools. Search, reading and the table take the most time, and are fundamental.

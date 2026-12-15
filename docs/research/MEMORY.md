@@ -152,6 +152,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-15 | User asked for a summary and the key points of the literature-review lecture (L4) → added 08 §F; answered in English. Paper 043 not yet confirmed as clear. |
 | 2026-12-15 | User: «Come back to paper 1» → re-explained paper 043 in English, organised by the 3 questions (what / when / prediction) + techniques. |
 | 2026-12-15 | User asked for the start-here explanation «بالإنجليزي» (in English). Replied in English. |
 | 2026-12-15 | User: «اني تلخبطت. ممكن نعاودها من الأول و تشوفوا شن المطلوب مني بدقة بحسب المحاضرة و عنوان البحت متاعي» → wrote 11-START-HERE (overview, draft hypothesis and 4 specific objectives). Going step by step from here. |
