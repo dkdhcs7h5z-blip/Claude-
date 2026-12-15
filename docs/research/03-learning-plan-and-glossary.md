@@ -178,3 +178,11 @@ All the parameters come from adult cardiology. The fetal limitations, in the lec
 - **Physiology example:** first trimester, stiff heart → a reversed DV a-wave can be normal; third trimester → abnormal.
 - "Use them wisely, not every parameter in every fetus" (next lesson, M5 L4).
 - **For the review:** these limitations go into the **Discussion** (limitations of the evidence) and into the extraction fields (GA at scan, operator training, reproducibility/ICC, feasibility, use of GA-adjusted z-scores).
+
+### PRISMA (asked by the user 2026-12-15: «شن معناها prisma»)
+- **P**referred **R**eporting **I**tems for **S**ystematic reviews and **M**eta-**A**nalyses. The international reporting guideline for systematic reviews (current version **PRISMA 2020**, Page MJ et al., BMJ 2021;372:n71, verify).
+- It is **not** a research method in itself; it is a **standard for writing up** a review honestly and transparently, so another person could repeat the search and get the same papers.
+- Two parts: (1) a **27-item checklist** (title, abstract, rationale, objectives, eligibility criteria, information sources, search strategy, selection process, data collection, risk of bias, synthesis, results, discussion, registration…); (2) the **flow diagram**: identified → screened → excluded (with reasons) → full text assessed → included.
+- For us: the flow diagram goes in **Results** (first figure); the checklist guides **Materials & Methods**; the filled checklist can go in an **annex**. Lecture L4 mentions "free available checklists… and diagrams".
+- Our current numbers: [visuals/prisma-flow-current.html](visuals/prisma-flow-current.html).
+- Analogy: a recipe card. It tells the examiner exactly where every paper came from, and why each one was kept or dropped.

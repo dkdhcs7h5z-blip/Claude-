@@ -89,6 +89,7 @@ Closed tasks (user wrote إنهاء/أنهيته): _none yet_
 | S3 | 2026-12-14 | [search/screening-title-abstract.md](search/screening-title-abstract.md) | Title/abstract screening: criteria, PRISMA numbers, exclusion reasons, 46 records for full text, late-onset comparators, SR/MA list | Done (single reviewer, needs a user spot-check) |
 | X1 | 2026-12-14 | [extraction/](extraction/) | Full-text reading notes (one per paper) + extraction-table.csv; full-text availability list | In progress (1/46) |
 | PX | 2026-12-15 | [conversation-export/](conversation-export/) | Pack to move the work into a Claude Project: instructions, 2 knowledge bundles, full conversation export | Done |
+| V8 | 2026-12-15 | [visuals/prisma-flow-current.html](visuals/prisma-flow-current.html) | PRISMA flow diagram with our current numbers (561 → 343 → 46 → 1) | Update as we go |
 | A1 | 2026-12-14 | [08-research-methods-expert-analysis.md](08-research-methods-expert-analysis.md) | Expert analysis of L2 and L3 applied to the review: designs of the included studies, bias, proposal → FMB mapping, writing order, draft Gantt to 17 Mar 2027 | Done |
 | L1-notes | 2026-12-12 | [../FETAL_CARDIAC_FUNCTION.md](../FETAL_CARDIAC_FUNCTION.md) | Structured, corrected notes of L1 | Complete for the part received |
 
@@ -149,6 +150,7 @@ From L1. Details and formulas are in the notes file.
 
 | Date | What happened |
 |---|---|
+| 2026-12-15 | User asked «أيهن احسن نكمل البحت في كود و الي في project» → Claude recommended Code as the master (saving, search, extraction, writing) and the Project for quick questions; no decision recorded yet. User asked «شن معناها prisma» → explained (glossary in 03) + flow diagram V8. |
 | 2026-12-15 | User: «أريد ان انقل هذه المحادثة بالكامل الي project». Built `conversation-export/` (project instructions, knowledge bundles, full conversation export with all user messages verbatim). |
 | 2026-12-14 | User: «نعم» to retrieving free full texts and reading them one by one. 19 free texts downloaded. Read paper 043 (Domínguez-Gallardo 2024, STE across FGR stages) → INCLUDE; extraction table started. |
 | 2026-12-14 | User: «أبدا في الفرز». Screened 343 records on title/abstract: 297 excluded (reasons recorded), 46 sent to full text. User did not explicitly answer the originality question; screening used the proposed focus (early-onset, all modalities) as working criteria, keeping mixed/unclear onset for full text. |
